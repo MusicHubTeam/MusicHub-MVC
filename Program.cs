@@ -1,7 +1,20 @@
+using DotNetEnv;
+using Microsoft.EntityFrameworkCore;
+using MusicHub.Data;
+
+Env.Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Configura a conexão com o banco de dados.
+builder.Services.AddDbContext<MusicHubContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("ConexaoPadrao")
+    )
+);
 
 var app = builder.Build();
 
