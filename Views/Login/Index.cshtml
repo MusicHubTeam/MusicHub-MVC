@@ -1,0 +1,338 @@
+@model MusicHub.ViewModels.LoginViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entrar - MusicHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: var(--font-main);
+            color: var(--color-white);
+            background-color: var(--color-wine);
+        }
+
+        img {
+            display: block;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .tela-login {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+        }
+
+        .tela-fundo-login {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2)),var(--color-wine);
+        }
+
+        .tela-fundo-login__pattern {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tela-fundo-login__overlay {
+            position: absolute;
+            inset: 0;
+
+            backdrop-filter: blur(2.5px);
+            -webkit-backdrop-filter: blur(2.5px);
+        }
+
+        .card-login {
+            position: relative;
+            width: 430px;
+            max-width: 100%;
+            min-height: 530px;
+            padding: 50px 24px 41px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow:
+                inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.199),
+                inset 2px 2px 1px -2px #666,
+                inset -2px -2px 1px -2px #666,
+                inset 0 0 22px 0 rgba(242, 242, 242, 0.35);
+        }
+
+        .card-login::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--color-wine-dark);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            mix-blend-mode: plus-lighter;
+        }
+
+        .card-login__brand {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card-login__logo {
+            width: 102px;
+            height: 40px;
+        }
+
+        .card-login__title {
+            width: 102px;
+            margin-top: -1px;
+            font-family: var(--font-sf);
+            font-size: 19.8px;
+            font-weight: 590;
+            line-height: normal;
+            text-align: center;
+            background: linear-gradient(to right, var(--color-pink), var(--color-pink-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .form-login {
+            width: var(--campo-width);
+            max-width: 100%;
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo+.campo {
+            margin-top: 10px;
+        }
+
+        .campo__label {
+            padding-left: 10px;
+            margin: 5px 0 10px;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 19px;
+        }
+
+        .campo__input {
+            width: 100%;
+            height: 35px;
+            padding: 0 21px;
+            border: none;
+            border-radius: var(--radius-pill);
+            background: var(--color-white);
+            color: var(--color-black);
+            font-size: 10px;
+            outline: none;
+        }
+
+        .campo__input::placeholder {
+            color: var(--color-placeholder);
+        }
+
+        .campo__input:focus-visible {
+            box-shadow: 0 0 0 2px var(--color-pink-light);
+        }
+
+        .form-login__forgot {
+            align-self: flex-start;
+            margin: 10px 0 0 10px;
+            font-size: 10px;
+            line-height: 14px;
+            color: var(--color-white);
+            text-decoration: underline;
+        }
+
+        .btn-entrar {
+            align-self: center;
+            margin-top: 20px;
+            padding: 5px 25px;
+            border: none;
+            border-radius: 10px;
+            background: var(--color-pink);
+            box-shadow: inset 4px 4px 4px 0 rgba(217, 217, 217, 0.25);
+            color: var(--color-white);
+            font-family: var(--font-sf);
+            font-size: 1em;
+            text-shadow: 5px 5px 5px rgba(217, 217, 217, 0.25);
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        .btn-entrar:hover {
+            filter: brightness(1.1);
+        }
+
+        .card-login__ou {
+            margin-top: 10px;
+            font-size: 10px;
+            line-height: 14px;
+            text-decoration: underline;
+        }
+
+        .social-login {
+            width: var(--campo-width);
+            max-width: 100%;
+            margin-top: 9px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-social {
+            position: relative;
+            width: 100%;
+            height: 35px;
+            padding-left: 47px;
+            border: none;
+            border-radius: var(--radius-pill);
+            display: flex;
+            align-items: center;
+            font-size: 0.6em;
+            text-align: left;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        .btn-social:hover {
+            filter: brightness(1.08);
+        }
+
+        .btn-social__icon {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+        }
+
+        .btn-social--google {
+            background: var(--color-white);
+            color: var(--color-black);
+            box-shadow: inset 3px 2px 4px 0 #c8c7c7;
+        }
+
+        .btn-social--google .btn-social__icon {
+            left: 16px;
+            width: 14px;
+            height: 16px;
+        }
+
+        .btn-social--apple {
+            background: var(--color-black);
+            color: var(--color-white);
+            box-shadow: inset 4px 4px 4px 0 rgba(217, 217, 217, 0.25);
+        }
+
+        .btn-social--apple .btn-social__icon {
+            left: 15px;
+            width: 16px;
+            height: 20px;
+        }
+
+        .btn-social--facebook {
+            background: var(--color-facebook);
+            color: var(--color-white);
+            box-shadow: inset 4px 4px 4px 0 rgba(217, 217, 217, 0.25);
+        }
+
+        .btn-social--facebook .btn-social__icon {
+            left: 13px;
+            width: 21px;
+            height: 22px;
+        }
+    </style>
+</head>
+
+<body class="tela-login">
+
+    <div class="tela-fundo-login" aria-hidden="true">
+        
+    </div>
+
+    <main class="card-login">
+        <header class="card-login__brand">
+            <img class="card-login__logo" src="../assets/logo-hub.svg" alt="" width="102" height="40">
+            <h1 class="card-login__title">MusicHub</h1>
+        </header>
+
+        <form class="form-login" id="form-login" novalidate>
+            <div class="campo">
+                <label class="campo__label" for="login-email">E-mail/usuário</label>
+                <input class="campo__input" type="text" id="login-email" name="email"
+                       placeholder="Ex.: exemple@gmail.com" autocomplete="username" required>
+            </div>
+
+            <div class="campo">
+                <label class="campo__label" for="login-senha">Senha</label>
+                <input class="campo__input" type="password" id="login-senha" name="senha" placeholder="Senha"
+                       autocomplete="current-password" required>
+            </div>
+
+            <a class="form-login__forgot" href="#" id="link-esqueci-senha">Esqueceu sua senha?</a>
+
+            <button class="btn-entrar" type="submit" id="btn-entrar">Entrar</button>
+            <div class="cadastrar">
+            <span style="color: #e0e0e0; font-size: 0.9rem;">Não tem uma conta? </span>
+            <a asp-controller="Login" asp-action="Cadastrar"
+               style="color: #ffffff; font-weight: 600; text-decoration: underline; font-size: 0.9rem;">
+                Cadastre-se
+            </a>
+        </div>
+        </form>
+
+        <span class="card-login__ou">ou</span>
+
+        <div class="social-login">
+            <button class="btn-social btn-social--google" type="button" id="btn-google">
+                <img class="btn-social__icon" src="../assets/login/icon-google.svg" alt="">
+                <span>Continuar com o Google</span>
+            </button>
+
+            <button class="btn-social btn-social--apple" type="button" id="btn-apple">
+                <img class="btn-social__icon" src="../assets/login/icon-apple.svg" alt="">
+                <span>Continuar com o Apple</span>
+            </button>
+
+            <button class="btn-social btn-social--facebook" type="button" id="btn-facebook">
+                <img class="btn-social__icon" src="../assets/login/icon-facebook.svg" alt="">
+                <span>Continuar com o Facebook</span>
+            </button>
+        </div>
+    </main>
+
+</body>
+
+</html>
