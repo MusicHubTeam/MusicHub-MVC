@@ -1,0 +1,77 @@
+@using MusicHub.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+@model MusicHub.ViewModels.EditarMusicaViewModel
+
+@{
+    ViewData["Title"] = "Editar música";
+    var generos = new SelectList((IEnumerable<Genero>)ViewBag.Generos, "IdGenero", "Nome", Model.IdGenero);
+}
+
+<link rel="stylesheet" href="~/css/musica-crud.css" asp-append-version="true" />
+
+<div class="crud-page">
+    <div class="page-bg"></div>
+
+    <main class="crud crud--form">
+        <div class="crud__topo">
+            <div>
+                <h1 class="crud__titulo">Editar música</h1>
+                <p class="crud__sub">Altere os dados e salve.</p>
+            </div>
+        </div>
+
+        <form class="form vidro" method="post" asp-action="Editar">
+            <div class="form__erros" asp-validation-summary="ModelOnly"></div>
+
+            <input type="hidden" asp-for="IdMusica" />
+            <input type="hidden" asp-for="CapaUrl" />
+
+            @if (!string.IsNullOrWhiteSpace(Model.CapaUrl))
+            {
+                <div class="capa-atual">
+                    <img src="@Model.CapaUrl" alt="Capa atual de @Model.Titulo" />
+                    <span class="grupo__dica">Capa atual. Ela não é alterada nesta tela.</span>
+                </div>
+            }
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="Titulo">Título</label>
+                <input class="campo" asp-for="Titulo" placeholder="Nome da música" />
+                <span class="grupo__erro" asp-validation-for="Titulo"></span>
+            </div>
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="IdGenero">Gênero</label>
+                <select class="campo" asp-for="IdGenero" asp-items="generos">
+                    <option value="0">Selecione um gênero</option>
+                </select>
+                <span class="grupo__erro" asp-validation-for="IdGenero"></span>
+            </div>
+
+            <div class="form__duplo">
+                <div class="grupo">
+                    <label class="grupo__label" asp-for="DataLancamento">Data de lançamento</label>
+                    <input class="campo" asp-for="DataLancamento" type="date" />
+                    <span class="grupo__erro" asp-validation-for="DataLancamento"></span>
+                </div>
+
+                <div class="grupo">
+                    <label class="grupo__label" asp-for="DuracaoSeg">Duração (hh:mm:ss)</label>
+                    <input class="campo" asp-for="DuracaoSeg" type="time" step="1" />
+                    <span class="grupo__erro" asp-validation-for="DuracaoSeg"></span>
+                </div>
+            </div>
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="Letra">Letra</label>
+                <textarea class="campo" asp-for="Letra" placeholder="Cole a letra da música"></textarea>
+                <span class="grupo__erro" asp-validation-for="Letra"></span>
+            </div>
+
+            <div class="form__acoes">
+                <a class="botao" asp-action="Index">Cancelar</a>
+                <button type="submit" class="botao botao--principal">Salvar alterações</button>
+            </div>
+        </form>
+    </main>
+</div>

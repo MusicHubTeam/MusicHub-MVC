@@ -35,5 +35,5 @@ public partial class Musica
 
     public virtual ICollection<PlaylistMusica> PlaylistMusica { get; set; } = new List<PlaylistMusica>();
 
-    public virtual Artista IdArtistaNavigation { get; set; } = null!;
+   
 }
