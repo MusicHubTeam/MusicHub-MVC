@@ -20,4 +20,5 @@ public partial class Assinatura
     public virtual Plano IdPlanoNavigation { get; set; } = null!;
 
     public virtual Usuario IdUsuarioNavigation { get; set; } = null!;
+    public object Plano { get; internal set; }
 }
