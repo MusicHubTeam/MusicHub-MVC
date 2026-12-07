@@ -13,11 +13,11 @@
 <nav class="sidebar" aria-label="Navegação principal">
     @foreach (var item in itens)
     {
-        var classeAtivo = item.Id == ativo ? " sidebar__item--active" : "";
-        var href = ViewData[$"Href-{item.Id}"] as string ?? "#";
         var atual = item.Id == ativo;
+        var classeAtivo = atual ? "sidebar__item--active" : "";
+        var href = ViewData[$"Href-{item.Id}"] as string ?? "#";
 
-        <a class="sidebar__item@classeAtivo"
+        <a class="sidebar__item @classeAtivo"
            href="@href"
            id="nav-@item.Id"
            aria-label="@item.Rotulo"
