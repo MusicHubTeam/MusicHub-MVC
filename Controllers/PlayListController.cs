@@ -1,35 +1,137 @@
-using MusicHub_MVC.Data;
-using MusicHub_MVC.Models;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MusicHub.Data;
+using MusicHub.Models;
+using MusicHub_MVC.ViewModels;
 
 namespace MusicHub_MVC.Controllers;
 
-[Authorize(Roles = "Administrador", "Ouvinte")]
+[Authorize(Roles = "Administrador, Ouvinte")]
 
-public class PlaylistController : Controllers
+public class PlaylistController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly MusicHubContext _context;
 
     public PlaylistController(MusicHubContext context)
     {
         _context = context;
     }
+    private int ObterUsuarioLogadoId()
+    {
+        var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return int.TryParse(claim, out int id) ? id : 0;
+    }
+
+    //-------------------------------------------------------------------- Criar ------------------------------------------------------
 
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        List<Musica> musicas = await _context.Musica
-        .Include(m => m.IdMusicaNavigation)
-        .OrderBy(m => m.Titulo)
+        List<Playlist> playlists = await _context.Playlist
+        .Include(p => p.IdMusicaNavigation)
+        .Include(p => p.IdOuvinteNavigation)
+        .OrderBy(p => p.Titulo)
         .ToListAsync();
+
+        if (User.IsInRole("Administrador"))
+        {
+            return View("PlaylistAdministrador", playlists);
+        }
+
+        return View("PlaylistOuvinte", playlists);
     }
 
     [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel model)
     {
-        if(!ModelState.Value)
+        if (!ModelState.IsValid)
         {
-            return View(Playlist);
+            return View(model);
         }
-         return RedirectionToAction(Playlist);
+
+        var novaPlaylist = new Playlist
+        {
+            Titulo = model.Nome,
+            Publica = model.Publica
+
+        };
+        _context.Playlist.Add(novaPlaylist);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("Index");
+
     }
+
+    //-------------------------------------------------------------------- Editar ------------------------------------------------------
+
+    [HttpGet]
+    public async Task<IActionResult> EditarPlaylist(int id)
+    {
+       int usuarioLogadoId = ObterUsuarioLogadoId();
+
+        var playlist = await _context.Playlist.FindAsync(id);
+
+        if (playlist == null)
+        {
+            return NotFound();
+        }
+
+        // Verifica se a playlist pertence a outro usuário
+        if (playlist.IdOuvinte != usuarioLogadoId)
+        {
+            TempData["Erro"] = "Você não tem permissão para editar a playlist de outro usuário.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(playlist);
+    }
+
+     [HttpPost]
+    public async Task<IActionResult> EditarPlaylist(int id, Playlist playlistAtualizada)
+    {
+        if (id != playlistAtualizada.IdPlaylist)
+        {
+            return BadRequest();
+        }
+
+        int usuarioLogadoId = ObterUsuarioLogadoId();
+
+        // Busca no banco sem rastreamento para conferir o dono real antes de salvar
+        var playlistBanco = await _context.Playlist
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.IdPlaylist == id);
+
+        if (playlistBanco == null)
+        {
+            return NotFound();
+        }
+
+        // Bloqueia a edição caso alguém tente forçar o envio do formulário para playlist de terceiros
+        if (playlistBanco.IdOuvinte != usuarioLogadoId)
+        {
+            TempData["Erro"] = "Ação negada: esta playlist pertence a outro usuário.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (ModelState.IsValid)
+        {
+            // Mantém o dono original intacto
+            playlistAtualizada.IdOuvinte = playlistBanco.IdOuvinte;
+
+            _context.Update(playlistAtualizada);
+            await _context.SaveChangesAsync();
+
+            TempData["Sucesso"] = "Playlist atualizada com sucesso!";
+            return RedirectToAction(nameof(Index));
+        }
+
+        return View(playlistAtualizada);
+    }
+
+    //-------------------------------------------------------------------- Favoritar ------------------------------------------------------
+    
+
 }

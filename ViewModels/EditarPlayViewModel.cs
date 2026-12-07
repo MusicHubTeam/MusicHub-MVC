@@ -13,7 +13,6 @@ namespace MusicHub_MVC.ViewModels;
         [StringLength(255)]
         public string Titulo { get; set; }
         public bool RemoverMusica { get; set; }
-        public bool AdicionarMusica { get; set; }
         public string? CaminhoFoto { get; set; }
         public IFormFile? Foto { get; set; }
     }
