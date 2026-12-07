@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using MusicHub.Models;
 
 namespace MusicHub.Controllers;
+using Microsoft.AspNetCore.Authorization;
 
 public class HomeController : Controller
 {
