@@ -24,9 +24,9 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("wwwroot/imgs/bg-textura.png") center / cover no-repeat;
+  background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
   mix-blend-mode: multiply;
-  opacity: 0.1;
+  opacity: 0.15;
 }
 
 .musica {

@@ -1,22 +1,14 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+  ViewData["Title"] = "Home Page";
 }
 
-<partial name="_Sidebar" />
-<partial name="_Header" />
-<partial name="_Player" />
 
 <body class="musica-page">
-
-  <mh-header></mh-header>
   <div class="page-bg">
   </div>
 
-
-  <mh-sidebar></mh-sidebar>
-
   <main class="musica">
-    <mh-album-3d class="musica__album" id="album-3d" src="~/imgs/capa.png" alt="Capa do álbum"
+    <mh-album-3d class="musica__album" id="album-3d" src="@Url.Content("~/imgs/capas/8a18cc9a-78a0-4347-a1d0-3943c040b58c.png")" alt="Capa do álbum"
       data-cor-dinamica></mh-album-3d>
 
     <section class="letra" id="letra" aria-label="Letra da música">
