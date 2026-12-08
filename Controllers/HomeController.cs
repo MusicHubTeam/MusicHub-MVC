@@ -4,12 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 using MusicHub.Models;
 
 namespace MusicHub.Controllers;
-<<<<<<< HEAD
+HEAD
 [Authorize]
-=======
 using Microsoft.AspNetCore.Authorization;
 
->>>>>>> origin/develop
 public class HomeController : Controller
 {
     public IActionResult Index()
