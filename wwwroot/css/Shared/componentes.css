@@ -11,6 +11,7 @@ mh-album-3d {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
+  z-index: 1;
 }
 
 .topbar__logo img {

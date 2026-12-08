@@ -31,8 +31,8 @@
 
 .musica {
   width: 1200px;
-  height: 100vh;
-  margin: -70px auto 0;
+  height: 85vh;
+  margin: 0px auto 0;
   padding-left: 61px;
   display: grid;
   grid-template-columns: 500px 519px;
