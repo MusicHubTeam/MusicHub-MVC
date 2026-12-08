@@ -346,4 +346,26 @@ public class PerfilController : Controller
             _logger.LogWarning(ex, "Não foi possível apagar a foto antiga {Arquivo}", arquivo);
         }
     }
+    [HttpGet]
+    public IActionResult Configuracoes()
+    {
+        var model = new ConfiguracoesViewModel
+        {
+            // Preencha o Menu usando o mesmo método auxiliar que você já usa em Conta() e Informacoes()
+            AjusteGrave = 50,
+            Notificacoes = true,
+            SincronizacaoNuvem = true
+        };
+        return View(model);
+    }
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Configuracoes(ConfiguracoesViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+        return RedirectToAction(nameof(Configuracoes));
+    }
 }
