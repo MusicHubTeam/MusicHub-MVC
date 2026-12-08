@@ -1,18 +1,23 @@
+namespace MusicHub.ViewModels;
 
-namespace MusicHub.ViewModels
+public class ArtistaPerfilViewModel
 {
-    public class ArtistaPerfilViewModel
-    {
-        public int IdArtista { get; set; }
+    public int IdArtista { get; set; }
+    public string NomeArtistico { get; set; } = string.Empty;
+    public string? Biografia { get; set; }
+    public bool EmailVerif { get; set; }
+    public int TotalSeguidores { get; set; }
+    public int TotalReproducoes { get; set; }
+    public bool Seguindo { get; set; }
+    public MusicaPerfilArtistaViewModel? UltimoLancamento { get; set; }
+    public List<MusicaPerfilArtistaViewModel> MusicasPopulares { get; set; } = new();
+}
 
-        public string? NomeArtistico { get; set; }
-
-        public string? Caeipi { get; set; }
-
-        public DateTime? DataNasc { get; set; }
-
-        public string? Biografia { get; set; }
-
-        public string? CaminhoFoto { get; set; }
-    }
+public class MusicaPerfilArtistaViewModel
+{
+    public int IdMusica { get; set; }
+    public string Titulo { get; set; } = string.Empty;
+    public string? CapaUrl { get; set; }
+    public DateTime? DataLancamento { get; set; }
+    public int Reproducoes { get; set; }
 }

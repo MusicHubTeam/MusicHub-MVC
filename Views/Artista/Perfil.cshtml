@@ -1,108 +1,147 @@
-
 @model MusicHub.ViewModels.ArtistaPerfilViewModel
 
 @{
     ViewData["Title"] = Model.NomeArtistico;
+    var iniciais = string.Join("", Model.NomeArtistico
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+        .Take(2)
+        .Select(p => char.ToUpperInvariant(p[0])));
 }
 
-<link rel="stylesheet"
-      href="~/css/perfil-artista.css"
-      asp-append-version="true" />
+<link rel="stylesheet" href="~/css/artista-perfil.css" asp-append-version="true" />
 
-<div class="perfil-artista">
+<div class="artista-perfil-page">
+    <main class="artista-perfil">
+        <section class="artista-hero">
+            <div class="artista-hero__arte" aria-hidden="true">
+                <div class="artista-hero__iniciais">@iniciais</div>
+                <div class="artista-hero__nome-fundo">@Model.NomeArtistico</div>
+            </div>
 
-    <header class="perfil-header">
-        <a asp-controller="Home"
-           asp-action="Index"
-           class="logo">
-            HUb
-        </a>
-
-        <div class="perfil-busca">
-            <span>⌕</span>
-            <input type="text"
-                   placeholder="Buscar artistas, músicas, playlists..." />
-        </div>
-
-        <div class="perfil-usuario">◉</div>
-    </header>
-
-    <main class="perfil-container">
-
-        <section class="artista-banner">
-
-            <div class="banner-conteudo">
-
-                <div class="banner-nome">
-                    <h1>@Model.NomeArtistico</h1>
+            <div class="artista-hero__rodape">
+                <div>
+                    <p class="artista-eyebrow">ARTISTA</p>
+                    <h1>
+                        @Model.NomeArtistico
+                        @if (Model.EmailVerif)
+                        {
+                            <span class="artista-verificado" title="Artista verificado">✓</span>
+                        }
+                    </h1>
+                    <p class="artista-estatisticas">
+                        <strong>@Model.TotalSeguidores.ToString("N0")</strong> seguidores
+                        <span>•</span>
+                        <strong>@Model.TotalReproducoes.ToString("N0")</strong> reproduções
+                    </p>
                 </div>
 
-                @if (!string.IsNullOrEmpty(Model.CaminhoFoto))
+                @if (User.Identity?.IsAuthenticated == true)
                 {
-                    <img class="artista-foto"
-                         src="~/imgs/usuarios/@Model.CaminhoFoto"
-                         alt="@Model.NomeArtistico" />
+                    if (Model.Seguindo)
+                    {
+                        <form asp-action="DeixarDeSeguir" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.IdArtista" />
+                            <button class="artista-botao artista-botao--seguindo" type="submit">
+                                Seguindo
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Seguir" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.IdArtista" />
+                            <button class="artista-botao" type="submit">Seguir</button>
+                        </form>
+                    }
                 }
-
+                else
+                {
+                    <a class="artista-botao" asp-controller="Login" asp-action="Index">Entrar para seguir</a>
+                }
             </div>
-
-            <div class="banner-acoes">
-                <button type="button" class="btn-seguir">
-                    Seguir
-                </button>
-            </div>
-
         </section>
 
-        <section class="perfil-conteudo">
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="artista-aviso" role="status">@TempData["Sucesso"]</div>
+        }
 
-            <div class="perfil-coluna-esquerda">
+        <div class="artista-conteudo">
+            <section class="artista-card artista-sobre">
+                <h2>Sobre</h2>
+                @if (!string.IsNullOrWhiteSpace(Model.Biografia))
+                {
+                    <p>@Model.Biografia</p>
+                }
+                else
+                {
+                    <p class="artista-vazio">Este artista ainda não adicionou uma biografia.</p>
+                }
+            </section>
 
-                <article class="perfil-card sobre">
-                    <h2>Sobre</h2>
+            <section class="artista-card artista-populares">
+                <div class="artista-card__topo">
+                    <h2>Populares</h2>
+                    <span>Mais reproduzidas</span>
+                </div>
 
-                    <p>
-                        @(string.IsNullOrWhiteSpace(Model.Biografia)
-                            ? "Este artista ainda não possui uma biografia."
-                            : Model.Biografia)
-                    </p>
-                </article>
+                @if (Model.MusicasPopulares.Any())
+                {
+                    <ol class="artista-musicas">
+                        @foreach (var musica in Model.MusicasPopulares)
+                        {
+                            <li>
+                                <span class="artista-musicas__posicao">@((Model.MusicasPopulares.IndexOf(musica)) + 1)</span>
+                                @if (!string.IsNullOrWhiteSpace(musica.CapaUrl))
+                                {
+                                    <img src="@musica.CapaUrl" alt="Capa de @musica.Titulo" />
+                                }
+                                else
+                                {
+                                    <div class="artista-musicas__sem-capa" aria-hidden="true">♪</div>
+                                }
+                                <div class="artista-musicas__info">
+                                    <strong>@musica.Titulo</strong>
+                                    <small>@musica.Reproducoes.ToString("N0") reproduções</small>
+                                </div>
+                            </li>
+                        }
+                    </ol>
+                }
+                else
+                {
+                    <p class="artista-vazio">Ainda não há reproduções registradas para este artista.</p>
+                }
+            </section>
 
-                <article class="perfil-card dados">
-                    <h2>Informações do artista</h2>
-
-                    <p>
-                        <strong>Nome artístico:</strong>
-                        @Model.NomeArtistico
-                    </p>
-
-                    <p>
-                        <strong>Nome Caeipi:</strong>
-                        @Model.Caeipi
-                    </p>
-
-                    <p>
-                        <strong>Data de nascimento:</strong>
-                        @(Model.DataNasc?.ToString("dd/MM/yyyy") ?? "-")
-                    </p>
-                </article>
-
-            </div>
-
-            <div class="perfil-coluna-direita">
-
-                <article class="perfil-card populares">
-                    <h2>Músicas populares</h2>
-
-                    <p class="sem-musicas">
-                        As músicas deste artista aparecerão aqui.
-                    </p>
-                </article>
-
-            </div>
-
-        </section>
-
+            <section class="artista-card artista-lancamento">
+                <h2>Último lançamento</h2>
+                @if (Model.UltimoLancamento != null)
+                {
+                    <div class="artista-lancamento__item">
+                        @if (!string.IsNullOrWhiteSpace(Model.UltimoLancamento.CapaUrl))
+                        {
+                            <img src="@Model.UltimoLancamento.CapaUrl" alt="Capa de @Model.UltimoLancamento.Titulo" />
+                        }
+                        else
+                        {
+                            <div class="artista-musicas__sem-capa" aria-hidden="true">♪</div>
+                        }
+                        <div>
+                            <strong>@Model.UltimoLancamento.Titulo</strong>
+                            <small>
+                                @(Model.UltimoLancamento.DataLancamento?.ToString("dd/MM/yyyy") ?? "Data não informada")
+                            </small>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <p class="artista-vazio">Nenhum lançamento cadastrado.</p>
+                }
+            </section>
+        </div>
     </main>
-
 </div>

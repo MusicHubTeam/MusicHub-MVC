@@ -17,6 +17,8 @@ public partial class Ouvinte
 
     public virtual ICollection<Favorito> Favorito { get; set; } = new List<Favorito>();
 
+    public virtual ICollection<ArtistaSeguidor> ArtistaSeguidor { get; set; } = new List<ArtistaSeguidor>();
+
     public virtual Usuario IdOuvinteNavigation { get; set; } = null!;
 
     public virtual ICollection<Playlist> Playlist { get; set; } = new List<Playlist>();

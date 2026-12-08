@@ -1,0 +1,140 @@
+:root {
+    --artista-red: #a71922;
+    --artista-red-dark: #35080d;
+    --artista-card: #a91c25;
+    --artista-text: #fff;
+}
+
+.artista-perfil-page {
+    min-height: 100vh;
+    padding: 42px 24px 64px;
+    color: var(--artista-text);
+    background:
+        radial-gradient(ellipse at 20% 10%, rgba(185, 28, 39, .34), transparent 45%),
+        linear-gradient(145deg, #651016 0%, #39090e 58%, #160407 100%);
+}
+
+.artista-perfil { width: min(100%, 1000px); margin: 0 auto; }
+
+.artista-hero {
+    min-height: 270px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-radius: 22px;
+    background: linear-gradient(120deg, rgba(172, 25, 34, .95), rgba(105, 12, 20, .96));
+    box-shadow: 0 18px 45px rgba(0,0,0,.2);
+}
+
+.artista-hero__arte {
+    position: relative;
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 70% 35%, rgba(255, 194, 0, .15), transparent 28%),
+        linear-gradient(120deg, rgba(190, 31, 39, .75), rgba(119, 11, 20, .4));
+}
+
+.artista-hero__iniciais {
+    position: relative;
+    z-index: 1;
+    color: rgba(255,255,255,.9);
+    font-size: clamp(76px, 14vw, 150px);
+    line-height: 1;
+    font-weight: 900;
+    letter-spacing: -.08em;
+    text-shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+.artista-hero__nome-fundo {
+    position: absolute;
+    inset: auto 18px 10px;
+    overflow: hidden;
+    color: rgba(255,255,255,.07);
+    font-size: clamp(28px, 7vw, 76px);
+    font-weight: 900;
+    white-space: nowrap;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.artista-hero__rodape {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 24px 22px;
+}
+
+.artista-eyebrow { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; opacity: .7; }
+.artista-hero h1 { margin: 0; font-size: clamp(27px, 4vw, 38px); font-weight: 800; }
+.artista-verificado { display: inline-grid; place-items: center; width: 19px; height: 19px; border-radius: 50%; background: #f4d52d; color: #641018; font-size: 13px; vertical-align: middle; }
+.artista-estatisticas { display: flex; flex-wrap: wrap; gap: 7px; margin: 7px 0 0; font-size: 13px; color: rgba(255,255,255,.78); }
+.artista-estatisticas strong { color: #fff; }
+
+.artista-botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 0 22px;
+    border: 1px solid #fff;
+    border-radius: 999px;
+    background: #fff;
+    color: #8f111b;
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .16s ease, background .16s ease;
+}
+.artista-botao:hover { transform: translateY(-2px); background: #ffe9e9; color: #7b0e17; }
+.artista-botao--seguindo { color: #fff; background: transparent; }
+.artista-botao--seguindo:hover { color: #fff; background: rgba(255,255,255,.14); }
+
+.artista-conteudo {
+    display: grid;
+    grid-template-columns: minmax(250px, .85fr) minmax(0, 1.35fr);
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.artista-card {
+    min-width: 0;
+    padding: 22px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #b01d27, #94151e);
+    box-shadow: 0 12px 30px rgba(0,0,0,.12);
+}
+.artista-card h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
+.artista-sobre { grid-column: 1; grid-row: 1; }
+.artista-sobre p { margin: 0; font-size: 13px; line-height: 1.65; color: rgba(255,255,255,.9); white-space: pre-line; }
+.artista-vazio { margin: 0; font-size: 13px; color: rgba(255,255,255,.68); }
+.artista-populares { grid-column: 2; grid-row: 1 / span 2; }
+.artista-card__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.artista-card__topo span { font-size: 11px; color: rgba(255,255,255,.65); }
+.artista-musicas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.artista-musicas li { display: grid; grid-template-columns: 22px 42px minmax(0,1fr); align-items: center; gap: 12px; min-height: 48px; padding: 5px 8px; border-radius: 9px; background: rgba(94, 5, 13, .22); }
+.artista-musicas__posicao { text-align: center; color: rgba(255,255,255,.7); font-size: 13px; }
+.artista-musicas img, .artista-musicas__sem-capa { width: 42px; height: 42px; border-radius: 7px; object-fit: cover; }
+.artista-musicas__sem-capa { display: grid; place-items: center; background: rgba(255,255,255,.13); font-size: 23px; }
+.artista-musicas__info { display: grid; min-width: 0; gap: 3px; }
+.artista-musicas__info strong { overflow: hidden; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.artista-musicas__info small { font-size: 10px; color: rgba(255,255,255,.6); }
+.artista-lancamento { grid-column: 1; grid-row: 2; }
+.artista-lancamento__item { display: flex; align-items: center; gap: 13px; }
+.artista-lancamento__item img, .artista-lancamento__item .artista-musicas__sem-capa { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 9px; object-fit: cover; }
+.artista-lancamento__item div:last-child { display: grid; gap: 5px; min-width: 0; }
+.artista-lancamento__item strong { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.artista-lancamento__item small { font-size: 11px; color: rgba(255,255,255,.65); }
+.artista-aviso { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: rgba(255,255,255,.12); font-size: 13px; }
+
+@media (max-width: 700px) {
+    .artista-perfil-page { padding: 24px 14px 44px; }
+    .artista-conteudo { grid-template-columns: 1fr; }
+    .artista-sobre, .artista-populares, .artista-lancamento { grid-column: 1; grid-row: auto; }
+    .artista-hero__rodape { align-items: flex-start; flex-direction: column; }
+}

@@ -18,6 +18,8 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<Artista> Artista { get; set; }
 
+    public virtual DbSet<ArtistaSeguidor> ArtistaSeguidor { get; set; }
+
     public virtual DbSet<Assinatura> Assinatura { get; set; }
 
     public virtual DbSet<Favorito> Favorito { get; set; }
@@ -103,6 +105,30 @@ public partial class MusicHubContext : DbContext
             entity.Property(e => e.NomeArtistico)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ArtistaSeguidor>(entity =>
+        {
+            entity.HasKey(e => new { e.IdArtista, e.IdOuvinte })
+                .HasName("PK_Artista_Seguidor");
+
+            entity.ToTable("Artista_Seguidor");
+
+            entity.Property(e => e.SeguidoEm)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdArtistaNavigation)
+                .WithMany(p => p.ArtistaSeguidor)
+                .HasForeignKey(d => d.IdArtista)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArtistaSeguidor_Artista");
+
+            entity.HasOne(d => d.IdOuvinteNavigation)
+                .WithMany(p => p.ArtistaSeguidor)
+                .HasForeignKey(d => d.IdOuvinte)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArtistaSeguidor_Ouvinte");
         });
 
         modelBuilder.Entity<Assinatura>(entity =>

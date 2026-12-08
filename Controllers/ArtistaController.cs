@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -5,281 +6,164 @@ using MusicHub.Data;
 using MusicHub.Models;
 using MusicHub.ViewModels;
 
-namespace MusicHub.Controllers
+namespace MusicHub.Controllers;
+
+public class ArtistaController : Controller
 {
-    // [Authorize(Roles = "Artista, Administrador")]
-    public class ArtistaController : Controller
+    private readonly MusicHubContext _context;
+
+    public ArtistaController(MusicHubContext context)
     {
-        private readonly MusicHubContext _context;
-        private readonly IWebHostEnvironment _environment;
-
-        private static readonly string[] ExtensoesPermitidas =
-        {
-            ".jpg", ".jpeg", ".png", ".webp"
-        };
-
-        public ArtistaController(
-            MusicHubContext context,
-            IWebHostEnvironment environment)
-        {
-            _context = context;
-            _environment = environment;
-        }
-
-        private async Task CarregarGeneros()
-        {
-            ViewBag.Generos = await _context.Genero
-                .OrderBy(g => g.Nome)
-                .ToListAsync();
-        }
-
-        // Salva a foto em wwwroot/imgs/usuarios e retorna o nome do arquivo gerado
-        private async Task<string> SalvarFoto(IFormFile foto)
-        {
-            var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
-            Directory.CreateDirectory(pasta);
-
-            var extensao = Path.GetExtension(foto.FileName).ToLower();
-            var nomeArquivo = Guid.NewGuid().ToString() + extensao;
-            var caminho = Path.Combine(pasta, nomeArquivo);
-
-            using (var stream = new FileStream(caminho, FileMode.Create))
-            {
-                await foto.CopyToAsync(stream);
-            }
-
-            return nomeArquivo;
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Cadastrar()
-        {
-            await CarregarGeneros();
-            return View(new CadastrarArtistaViewModel());
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Cadastrar(CadastrarArtistaViewModel model)
-        {
-            if (model.Biografia != null && model.Biografia.Length > 500)
-            {
-                ModelState.AddModelError("Biografia", "A biografia não pode exceder 500 caracteres.");
-            }
-
-            if(model.CodVerifEmail != null && model.CodVerifEmail.Length > 10)
-            {
-                ModelState.AddModelError("CodVerifEmail", "O código de verificação de email não pode exceder 10 caracteres.");
-            }
-
-            if (!string.IsNullOrWhiteSpace(model.CodVerifEmail) &&
-                await _context.Artista.AnyAsync(a => a.CodVerifEmail == model.CodVerifEmail))
-            {
-                ModelState.AddModelError("CodVerifEmail", "O código de verificação de email já está em uso.");
-            }
-
-            if (!string.IsNullOrWhiteSpace(model.Caeipi) &&
-                await _context.Artista.AnyAsync(a => a.Caeipi == model.Caeipi))
-            {
-                ModelState.AddModelError("Caeipi", "O campo Nome Caeipi já está em uso.");
-            }
-
-            if (!string.IsNullOrWhiteSpace(model.NomeArtistico) &&
-                await _context.Artista.AnyAsync(a => a.NomeArtistico == model.NomeArtistico))
-            {
-                ModelState.AddModelError("NomeArtistico", "O campo Nome Artístico já está em uso.");
-            }
-
-            if (!model.DataNasc.HasValue)
-            {
-                ModelState.AddModelError("DataNasc", "Informe a data de nascimento.");
-            }
-            else if (model.DataNasc.Value >= DateTime.Today)
-            {
-                ModelState.AddModelError("DataNasc", "Data de nascimento inválida");
-            }
-
-            if (model.Foto != null)
-            {
-                var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
-
-                if (!ExtensoesPermitidas.Contains(extensao))
-                {
-                    ModelState.AddModelError("Foto", "O arquivo selecionado não é de um formato permitido. Utilize um arquivo .png, .jpg, .jpeg ou .webp");
-                }
-            }
-
-            if (!ModelState.IsValid)
-            {
-                await CarregarGeneros();
-                return View(model);
-            }
-
-            // IdArtista é gerado pelo banco
-            Artista artista = new Artista
-            {
-                Caeipi = model.Caeipi,
-                NomeArtistico = model.NomeArtistico,
-                DataNasc = model.DataNasc,
-                CodVerifEmail = model.CodVerifEmail,
-                EmailVerif = model.EmailVerif,
-                Biografia = model.Biografia,
-                Excluido = model.Excluido
-            };
-
-            if (model.Foto != null)
-            {
-                // Artista não possui propriedade Foto, então o arquivo é salvo
-                // na pasta, mas não é associado à entidade.
-                await SalvarFoto(model.Foto);
-            }
-
-            _context.Artista.Add(artista);
-            await _context.SaveChangesAsync();
-
-            TempData["Sucesso"] = "Artista cadastrado com sucesso!";
-
-            return RedirectToAction("Index");
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Editar(int id)
-        {
-            var artista = await _context.Artista.FindAsync(id);
-
-            if (artista == null)
-            {
-                return NotFound();
-            }
-
-            var model = new EditarArtistaViewModel
-            {
-                IdArtista = artista.IdArtista,
-                Caeipi = artista.Caeipi,
-                NomeArtistico = artista.NomeArtistico,
-                DataNasc = artista.DataNasc,
-                CodVerifEmail = artista.CodVerifEmail,
-                EmailVerif = artista.EmailVerif,
-                Biografia = artista.Biografia,
-                Excluido = artista.Excluido
-            };
-
-            await CarregarGeneros();
-
-            return View(model);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Editar(EditarArtistaViewModel model)
-        {
-            if (model.Biografia != null && model.Biografia.Length > 500)
-            {
-                ModelState.AddModelError("Biografia", "A biografia não pode exceder 500 caracteres.");
-            }
-
-            if (model.DataNasc.HasValue && model.DataNasc.Value >= DateTime.Today)
-            {
-                ModelState.AddModelError("DataNasc", "Data de nascimento inválida");
-            }
-
-            if (model.Foto != null)
-            {
-                var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
-
-                if (!ExtensoesPermitidas.Contains(extensao))
-                {
-                    ModelState.AddModelError("Foto", "O arquivo selecionado não é de um formato permitido. Utilize um arquivo .png, .jpg, .jpeg ou .webp");
-                }
-            }
-
-            if (!ModelState.IsValid)
-            {
-                await CarregarGeneros();
-                return View(model);
-            }
-
-            var artista = await _context.Artista.FindAsync(model.IdArtista);
-
-            if (artista == null)
-            {
-                return NotFound();
-            }
-
-            artista.Caeipi = model.Caeipi;
-            artista.NomeArtistico = model.NomeArtistico;
-            artista.DataNasc = model.DataNasc;
-            artista.CodVerifEmail = model.CodVerifEmail;
-            artista.EmailVerif = model.EmailVerif;
-            artista.Biografia = model.Biografia;
-            artista.Excluido = model.Excluido;
-
-            if (model.Foto != null)
-            {
-                // Artista não possui propriedade Foto, então o arquivo é salvo
-                // na pasta, mas não é associado à entidade.
-                await SalvarFoto(model.Foto);
-            }
-
-            await _context.SaveChangesAsync();
-
-            TempData["Sucesso"] = "Artista atualizado com sucesso!";
-
-            return RedirectToAction("Index");
-        }
-
-        [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            var artistas = await _context.Artista.ToListAsync();
-            return View(artistas);
-        }
-
-        [HttpPost]
-        public async Task<IActionResult> Excluir(int id)
-        {
-            // Busca o artista pelo ID
-            var artista = await _context.Artista.FirstOrDefaultAsync(a => a.IdArtista == id);
-
-            if (artista == null)
-            {
-                return NotFound();
-            }
-
-            // Exclusão lógica
-            artista.Excluido = true;
-
-            await _context.SaveChangesAsync();
-
-            TempData["Sucesso"] = "Artista excluído com sucesso";
-
-            return RedirectToAction("Index");
-        }
-
-
-[HttpGet]
-public async Task<IActionResult> Perfil(int id)
-{
-    var artista = await _context.Artista
-        .AsNoTracking()
-        .FirstOrDefaultAsync(a =>
-            a.IdArtista == id && !a.Excluido);
-
-    if (artista == null)
-    {
-        return NotFound();
+        _context = context;
     }
 
-    var model = new ArtistaPerfilViewModel
+    private async Task CarregarGeneros()
     {
-        IdArtista = artista.IdArtista,
-        NomeArtistico = artista.NomeArtistico,
-        Caeipi = artista.Caeipi,
-        DataNasc = artista.DataNasc,
-        Biografia = artista.Biografia,
-        CaminhoFoto = artista.CaminhoFoto
-    };
+        ViewBag.Generos = await _context.Genero
+            .OrderBy(g => g.Nome)
+            .ToListAsync();
+    }
 
-    return View(model);
-}
+    // Mantém a rota de cadastro que já existia no projeto.
+    [Authorize(Roles = "Artista, Administrador")]
+    [HttpGet]
+    public async Task<IActionResult> Cadastrar()
+    {
+        await CarregarGeneros();
+        return View();
+    }
 
+    // Perfil público e dinâmico: /Artista/Perfil/{id}
+    [HttpGet]
+    public async Task<IActionResult> Perfil(int id)
+    {
+        var artista = await _context.Artista
+            .AsNoTracking()
+            .FirstOrDefaultAsync(a => a.IdArtista == id && !a.Excluido);
+
+        if (artista == null)
+            return NotFound();
+
+        var idsMusicas = _context.MusicaArtista
+            .Where(ma => ma.IdArtista == id)
+            .Select(ma => ma.IdMusica);
+
+        var totalSeguidores = await _context.ArtistaSeguidor
+            .CountAsync(s => s.IdArtista == id);
+
+        // Cada linha de Historico_Musica representa uma reprodução registrada.
+        var totalReproducoes = await _context.HistoricoMusica
+            .CountAsync(hm => idsMusicas.Contains(hm.IdMusica));
+
+        var musicasPopulares = await _context.Musica
+            .AsNoTracking()
+            .Where(m => idsMusicas.Contains(m.IdMusica) && !m.Excluido)
+            .Select(m => new MusicaPerfilArtistaViewModel
+            {
+                IdMusica = m.IdMusica,
+                Titulo = m.Titulo,
+                CapaUrl = m.CapaUrl,
+                DataLancamento = m.DataLancamento,
+                Reproducoes = m.HistoricoMusica.Count()
+            })
+            .OrderByDescending(m => m.Reproducoes)
+            .ThenBy(m => m.Titulo)
+            .Take(5)
+            .ToListAsync();
+
+        var ultimoLancamento = await _context.Musica
+            .AsNoTracking()
+            .Where(m => idsMusicas.Contains(m.IdMusica) && !m.Excluido)
+            .OrderByDescending(m => m.DataLancamento)
+            .Select(m => new MusicaPerfilArtistaViewModel
+            {
+                IdMusica = m.IdMusica,
+                Titulo = m.Titulo,
+                CapaUrl = m.CapaUrl,
+                DataLancamento = m.DataLancamento,
+                Reproducoes = m.HistoricoMusica.Count()
+            })
+            .FirstOrDefaultAsync();
+
+        var seguindo = false;
+        if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+        {
+            seguindo = await _context.ArtistaSeguidor
+                .AnyAsync(s => s.IdArtista == id && s.IdOuvinte == usuarioId);
+        }
+
+        return View(new ArtistaPerfilViewModel
+        {
+            IdArtista = artista.IdArtista,
+            NomeArtistico = artista.NomeArtistico,
+            Biografia = artista.Biografia,
+            EmailVerif = artista.EmailVerif,
+            TotalSeguidores = totalSeguidores,
+            TotalReproducoes = totalReproducoes,
+            Seguindo = seguindo,
+            UltimoLancamento = ultimoLancamento,
+            MusicasPopulares = musicasPopulares
+        });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Seguir(int id)
+    {
+        if (!await _context.Artista.AnyAsync(a => a.IdArtista == id && !a.Excluido))
+            return NotFound();
+
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+            return Challenge();
+
+        // Ouvinte é uma especialização de Usuario e compartilha o mesmo ID.
+        var ouvinte = await _context.Ouvinte
+            .FirstOrDefaultAsync(o => o.IdOuvinte == usuarioId);
+
+        if (ouvinte == null)
+        {
+            ouvinte = new Ouvinte { IdOuvinte = usuarioId };
+            _context.Ouvinte.Add(ouvinte);
+            await _context.SaveChangesAsync();
+        }
+
+        var jaSegue = await _context.ArtistaSeguidor
+            .AnyAsync(s => s.IdArtista == id && s.IdOuvinte == ouvinte.IdOuvinte);
+
+        if (!jaSegue)
+        {
+            _context.ArtistaSeguidor.Add(new ArtistaSeguidor
+            {
+                IdArtista = id,
+                IdOuvinte = ouvinte.IdOuvinte,
+                SeguidoEm = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+            TempData["Sucesso"] = "Você começou a seguir este artista.";
+        }
+
+        return RedirectToAction(nameof(Perfil), new { id });
+    }
+
+    [Authorize]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeixarDeSeguir(int id)
+    {
+        if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var usuarioId))
+            return Challenge();
+
+        var relacionamento = await _context.ArtistaSeguidor
+            .FirstOrDefaultAsync(s => s.IdArtista == id && s.IdOuvinte == usuarioId);
+
+        if (relacionamento != null)
+        {
+            _context.ArtistaSeguidor.Remove(relacionamento);
+            await _context.SaveChangesAsync();
+            TempData["Sucesso"] = "Você deixou de seguir este artista.";
+        }
+
+        return RedirectToAction(nameof(Perfil), new { id });
     }
 }

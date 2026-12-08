@@ -7,8 +7,6 @@ public partial class Artista
 {
     public int IdArtista { get; set; }
 
-    public string? CaminhoFoto { get; set; }
-
     public string? Caeipi { get; set; }
 
     public string NomeArtistico { get; set; } = null!;
@@ -28,6 +26,8 @@ public partial class Artista
     public int Visualicao { get; set; }
 
     public virtual ICollection<Album> Album { get; set; } = new List<Album>();
+
+    public virtual ICollection<ArtistaSeguidor> ArtistaSeguidor { get; set; } = new List<ArtistaSeguidor>();
 
     public virtual ICollection<MusicaArtista> MusicaArtista { get; set; } = new List<MusicaArtista>();
 }
