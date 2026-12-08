@@ -15,7 +15,37 @@
 <body class="perfil-body">
     <div class="perfil-pagina">
         <!-- Menu Lateral (copie/reaproveite exatamente o <aside> de Conta.cshtml ou Informacoes.cshtml, marcando "Configurações" com perfil-nav__item--ativo) -->
-        
+        <aside class="perfil-sidebar">
+            <div class="perfil-usuario">
+                <img src="~/img/perfil/avatar-padrao.png" alt="Foto de perfil" class="perfil-usuario__foto" />
+                <p class="perfil-usuario__nome">Usuário</p>
+                <p class="perfil-usuario__plano">Premium</p>
+            </div>
+
+            <nav class="perfil-nav">
+                <a asp-controller="Perfil" asp-action="Conta" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">👤</span> Conta
+                </a>
+                <a asp-controller="Perfil" asp-action="Configuracoes" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">⚙️</span> Configurações
+                </a>
+                <a asp-controller="Perfil" asp-action="Informacoes" class="perfil-nav__item perfil-nav__item--ativo">
+                    <span class="perfil-nav__icone">ℹ️</span> Informações
+                </a>
+                <a href="#" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">💳</span> Pagamentos
+                </a>
+                <a href="#" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">📍</span> Localização
+                </a>
+                <a asp-controller="Perfil" asp-action="PerguntasFrequentes" class="perfil-nav__item perfil-nav__item--escuro">
+                    <span class="perfil-nav__icone">❓</span> Preciso de ajuda
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="perfil-nav__item perfil-nav__item--escuro perfil-nav__sair">
+                    <span class="perfil-nav__icone">🚪</span> Sair
+                </a>
+            </nav>
+        </aside>
         <main class="perfil-conteudo">
             <h1 class="perfil-titulo">Configurações</h1>
             <form asp-action="Configuracoes" method="post" class="config-form">

@@ -368,4 +368,17 @@ public class PerfilController : Controller
         }
         return RedirectToAction(nameof(Configuracoes));
     }
+    [HttpGet]
+    public IActionResult PerguntasFrequentes()
+    {
+        // Preencha o Menu lateral com o mesmo método auxiliar de Conta() / Informacoes()
+        var model = new PerfilMenuViewModel
+        {
+            // NomeUsuario = ...,
+            // NomePlano = ...
+        };
+
+        return View(model);
+    }
+
 }

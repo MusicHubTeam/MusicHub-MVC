@@ -1,0 +1,127 @@
+@model MusicHub.ViewModels.PerfilMenuViewModel
+@{
+    ViewData["Title"] = "Perguntas Frequentes";
+    Layout = null; // Remova se suas telas de Perfil usarem _Layout
+}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MusicHub</title>
+    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+</head>
+<body class="perfil-body">
+    <div class="perfil-pagina">
+        <!-- Menu Lateral (reaproveite o seu parcial/estrutura atual) -->
+        <aside class="perfil-sidebar">
+            <div class="perfil-usuario">
+                <img src="~/img/perfil/avatar-padrao.png" alt="Foto de perfil" class="perfil-usuario__foto" />
+                <p class="perfil-usuario__nome">Usuário</p>
+                <p class="perfil-usuario__plano">Premium</p>
+            </div>
+
+            <nav class="perfil-nav">
+                <a asp-controller="Perfil" asp-action="Conta" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">👤</span> Conta
+                </a>
+                <a asp-controller="Perfil" asp-action="Configuracoes" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">⚙️</span> Configurações
+                </a>
+                <a asp-controller="Perfil" asp-action="Informacoes" class="perfil-nav__item perfil-nav__item--ativo">
+                    <span class="perfil-nav__icone">ℹ️</span> Informações
+                </a>
+                <a href="#" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">💳</span> Pagamentos
+                </a>
+                <a href="#" class="perfil-nav__item">
+                    <span class="perfil-nav__icone">📍</span> Localização
+                </a>
+                <a asp-controller="Perfil" asp-action="PerguntasFrequentes" class="perfil-nav__item perfil-nav__item--escuro">
+                    <span class="perfil-nav__icone">❓</span> Preciso de ajuda
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="perfil-nav__item perfil-nav__item--escuro perfil-nav__sair">
+                    <span class="perfil-nav__icone">🚪</span> Sair
+                </a>
+            </nav>
+        </aside>
+        <main class="perfil-conteudo">
+            <h1 class="perfil-titulo faq-titulo">Perguntas Frequentes</h1>
+            <p class="faq-subtitulo">Encontre respostas rápidas para suas dúvidas sobre o MusicHub</p>
+            <div class="faq-busca">
+                <input type="text"
+                       id="faqBuscaInput"
+                       class="faq-busca__input"
+                       placeholder="Buscar uma pergunta..."
+                       aria-label="Buscar uma pergunta" />
+                <span class="faq-busca__botao" aria-hidden="true"></span>
+            </div>
+            <div class="faq-lista" id="faqLista">
+                <details class="faq-item" open>
+                    <summary class="faq-item__pergunta">
+                        <span>Como faço para criar uma conta no MusicHub?</span>
+                        <span class="faq-item__icone" aria-hidden="true"></span>
+                    </summary>
+                    <p class="faq-item__resposta">
+                        Acesse a opção de cadastro, preencha seus dados e confirme seu e-mail para começar a usar o MusicHub.
+                    </p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-item__pergunta">
+                        <span>Como altero meu plano Premium?</span>
+                        <span class="faq-item__icone" aria-hidden="true"></span>
+                    </summary>
+                    <p class="faq-item__resposta">
+                        Vá até a aba Conta ou Pagamentos no menu lateral para visualizar os planos disponíveis e fazer a alteração a qualquer momento.
+                    </p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-item__pergunta">
+                        <span>Como adiciono ou altero minha forma de pagamento?</span>
+                        <span class="faq-item__icone" aria-hidden="true"></span>
+                    </summary>
+                    <p class="faq-item__resposta">
+                        Acesse a seção Pagamentos no menu lateral para cadastrar um novo cartão ou atualizar seu método de cobrança atual.
+                    </p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-item__pergunta">
+                        <span>Como altero minha localização?</span>
+                        <span class="faq-item__icone" aria-hidden="true"></span>
+                    </summary>
+                    <p class="faq-item__resposta">
+                        Selecione a opção Localização no menu lateral ou atualize seu país e endereço na aba Informações.
+                    </p>
+                </details>
+                <details class="faq-item">
+                    <summary class="faq-item__pergunta">
+                        <span>Posso cancelar minha assinatura?</span>
+                        <span class="faq-item__icone" aria-hidden="true"></span>
+                    </summary>
+                    <p class="faq-item__resposta">
+                        Sim. Você pode cancelar sua assinatura a qualquer momento na aba Pagamentos e continuará com acesso até o fim do período já pago.
+                    </p>
+                </details>
+            </div>
+            <footer class="faq-contato">
+                <p>Entre em contato conosco</p>
+                <p>Tel: (11) 9000-0000</p>
+                <p>Email: musicHub@musicHub.com</p>
+            </footer>
+        </main>
+    </div>
+    <script>
+        const inputBusca = document.getElementById('faqBuscaInput');
+        const itensFaq = document.querySelectorAll('#faqLista .faq-item');
+
+        inputBusca.addEventListener('input', () => {
+            const termo = inputBusca.value.toLowerCase().trim();
+            itensFaq.forEach(item => {
+                const texto = item.textContent.toLowerCase();
+                item.style.display = texto.includes(termo) ? '' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>
