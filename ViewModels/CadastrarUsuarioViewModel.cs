@@ -20,6 +20,7 @@ namespace MusicHub.ViewModels
 
         public DateOnly? DataNascimento { get; set; }
 
+        [StringLength(100, ErrorMessage = "O país de origem deve ter no máximo 100 caracteres.")]
         public string? PaisOrigem { get; set; }
 
         [Required(ErrorMessage = "Informe uma senha.")]
