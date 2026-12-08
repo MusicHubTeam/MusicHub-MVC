@@ -1,0 +1,108 @@
+
+@model MusicHub.ViewModels.ArtistaPerfilViewModel
+
+@{
+    ViewData["Title"] = Model.NomeArtistico;
+}
+
+<link rel="stylesheet"
+      href="~/css/perfil-artista.css"
+      asp-append-version="true" />
+
+<div class="perfil-artista">
+
+    <header class="perfil-header">
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="logo">
+            HUb
+        </a>
+
+        <div class="perfil-busca">
+            <span>⌕</span>
+            <input type="text"
+                   placeholder="Buscar artistas, músicas, playlists..." />
+        </div>
+
+        <div class="perfil-usuario">◉</div>
+    </header>
+
+    <main class="perfil-container">
+
+        <section class="artista-banner">
+
+            <div class="banner-conteudo">
+
+                <div class="banner-nome">
+                    <h1>@Model.NomeArtistico</h1>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.CaminhoFoto))
+                {
+                    <img class="artista-foto"
+                         src="~/imgs/usuarios/@Model.CaminhoFoto"
+                         alt="@Model.NomeArtistico" />
+                }
+
+            </div>
+
+            <div class="banner-acoes">
+                <button type="button" class="btn-seguir">
+                    Seguir
+                </button>
+            </div>
+
+        </section>
+
+        <section class="perfil-conteudo">
+
+            <div class="perfil-coluna-esquerda">
+
+                <article class="perfil-card sobre">
+                    <h2>Sobre</h2>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(Model.Biografia)
+                            ? "Este artista ainda não possui uma biografia."
+                            : Model.Biografia)
+                    </p>
+                </article>
+
+                <article class="perfil-card dados">
+                    <h2>Informações do artista</h2>
+
+                    <p>
+                        <strong>Nome artístico:</strong>
+                        @Model.NomeArtistico
+                    </p>
+
+                    <p>
+                        <strong>Nome Caeipi:</strong>
+                        @Model.Caeipi
+                    </p>
+
+                    <p>
+                        <strong>Data de nascimento:</strong>
+                        @(Model.DataNasc?.ToString("dd/MM/yyyy") ?? "-")
+                    </p>
+                </article>
+
+            </div>
+
+            <div class="perfil-coluna-direita">
+
+                <article class="perfil-card populares">
+                    <h2>Músicas populares</h2>
+
+                    <p class="sem-musicas">
+                        As músicas deste artista aparecerão aqui.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>

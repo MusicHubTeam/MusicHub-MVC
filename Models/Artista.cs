@@ -7,6 +7,8 @@ public partial class Artista
 {
     public int IdArtista { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public string? Caeipi { get; set; }
 
     public string NomeArtistico { get; set; } = null!;
