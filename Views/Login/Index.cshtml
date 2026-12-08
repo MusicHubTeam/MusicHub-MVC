@@ -49,7 +49,7 @@
             inset: 0;
             z-index: -1;
             overflow: hidden;
-            background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2)),var(--color-wine);
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.2)), var(--color-wine);
         }
 
         .tela-fundo-login__pattern {
@@ -288,29 +288,33 @@
             <h1 class="card-login__title">MusicHub</h1>
         </header>
 
-        <form class="form-login" id="form-login" novalidate>
+        <form class="form-login" id="form-login" asp-controller="Login" asp-action="Index" method="post" novalidate>
             <div class="campo">
                 <label class="campo__label" for="login-email">E-mail/usuário</label>
-                <input class="campo__input" type="text" id="login-email" name="email"
+                <input class="campo__input" type="text" id="login-email" name="Email"
                        placeholder="Ex.: exemple@gmail.com" autocomplete="username" required>
             </div>
 
             <div class="campo">
                 <label class="campo__label" for="login-senha">Senha</label>
-                <input class="campo__input" type="password" id="login-senha" name="senha" placeholder="Senha"
+                <input class="campo__input" type="password" id="login-senha" name="Senha" placeholder="Senha"
                        autocomplete="current-password" required>
+            </div>
+
+            <div asp-validation-summary="ModelOnly" style="color: #ff6b6b; font-size: 0.9rem; margin-bottom: 10px;">
             </div>
 
             <a class="form-login__forgot" href="#" id="link-esqueci-senha">Esqueceu sua senha?</a>
 
             <button class="btn-entrar" type="submit" id="btn-entrar">Entrar</button>
+
             <div class="cadastrar">
-            <span style="color: #e0e0e0; font-size: 0.9rem;">Não tem uma conta? </span>
-            <a asp-controller="Login" asp-action="Cadastrar"
-               style="color: #ffffff; font-weight: 600; text-decoration: underline; font-size: 0.9rem;">
-                Cadastre-se
-            </a>
-        </div>
+                <span style="color: #e0e0e0; font-size: 0.9rem;">Não tem uma conta? </span>
+                <a asp-controller="Login" asp-action="Cadastrar"
+                   style="color: #ffffff; font-weight: 600; text-decoration: underline; font-size: 0.9rem;">
+                    Cadastre-se
+                </a>
+            </div>
         </form>
 
         <span class="card-login__ou">ou</span>
