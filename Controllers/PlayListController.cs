@@ -24,6 +24,13 @@ public class PlaylistController : Controller
         return int.TryParse(claim, out int id) ? id : 0;
     }
 
+    private async Task CarregarMusicasCurtidas()
+    {
+        ViewBag.favoritos = await _context.Favorito
+        .OrderBy(f => f.IdFav)
+        .ToListAsync();
+    }
+
     //-------------------------------------------------------------------- Criar ------------------------------------------------------
 
     [HttpGet]
@@ -132,6 +139,39 @@ public class PlaylistController : Controller
     }
 
     //-------------------------------------------------------------------- Favoritar ------------------------------------------------------
-    
+    [HttpGet]
+    public async Task<IActionResult> Favoritar()
+    {
+        await CarregarMusicasCurtidas();
+        return View(new CurtirMusicaViewModel());
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Favoritar(CurtirMusicaViewModel model)
+    {
+        var curtidaExistente = await _context.Favorito
+        .FirstOrDefaultAsync(f => f.IdFav == model.IdFav);
+
+    if (curtidaExistente == null)
+    {
+        Favorito novoFav = new Favorito
+        {
+            IdMusica = model.IdMusica,
+            IdFav = model.IdFav,
+            DataCurtida = DateTime.Now 
+        };
+        
+        _context.Favorito.Add(novoFav);
+    }
+    else
+    {
+        _context.Favorito.Remove(curtidaExistente);
+    }
+
+    await _context.SaveChangesAsync();
+
+    return Ok(new { favoritado = curtidaExistente == null });
+
+    }
 
 }
