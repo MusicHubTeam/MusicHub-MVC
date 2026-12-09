@@ -1,7 +1,10 @@
 using System.Security.Claims;
 using DotNetEnv;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MusicHub.Data;
+using MusicHub.Models;
 
 Env.Load();
 
@@ -24,6 +27,16 @@ builder.Services.AddDbContext<MusicHubContext>(options =>
         options.UseSqlServer(conexao);
 });
 
+builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Login/Index";
+        options.AccessDeniedPath = "/Home/AcessoNegado";
+        options.ExpireTimeSpan = TimeSpan.FromHours(2);
+    });
+
 var app = builder.Build();
 
 if (usarBancoDeTeste)
@@ -41,16 +54,15 @@ if (usarBancoDeTeste)
     }
 }
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseAuthentication();
 
 // ------------------------------------------------------------------
 // TESTE SEM LOGIN (só funciona com "dotnet run", em desenvolvimento)
@@ -81,7 +93,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
-
 app.Run();
 
 
@@ -92,7 +103,7 @@ static void PreencherBancoDeTeste(MusicHubContext db)
 {
     if (db.Usuario.Any()) return;
 
-    var premium = new MusicHub.Models.Plano
+    var premium = new Plano
     {
         IdPlano = 1,
         Nome = "Premium",
@@ -102,7 +113,7 @@ static void PreencherBancoDeTeste(MusicHubContext db)
         ModoOffline = true
     };
 
-    var usuario = new MusicHub.Models.Usuario
+    var usuario = new Usuario
     {
         IdUsuario = 1,
         Nome = "Usuário Teste",
@@ -110,7 +121,7 @@ static void PreencherBancoDeTeste(MusicHubContext db)
         Senha = "teste",
         PaisOrigem = "BR",
         DataCadastro = DateTime.Today.AddMonths(-4),
-        Ouvinte = new MusicHub.Models.Ouvinte
+        Ouvinte = new Ouvinte
         {
             IdOuvinte = 1,
             Celular = "+55 (11) 91234-5678",
@@ -120,7 +131,7 @@ static void PreencherBancoDeTeste(MusicHubContext db)
 
     db.Plano.Add(premium);
     db.Usuario.Add(usuario);
-    db.Assinatura.Add(new MusicHub.Models.Assinatura
+    db.Assinatura.Add(new Assinatura
     {
         IdAssinatura = 1,
         IdUsuario = 1,
