@@ -45,7 +45,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseAuthentication(); // Deve vir sempre antes de UseAuthorization
+
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapStaticAssets();
@@ -53,5 +53,4 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}")
     .WithStaticAssets();
-app.Run();
 app.Run();
