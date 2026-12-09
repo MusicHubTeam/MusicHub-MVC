@@ -1,0 +1,135 @@
+@using System.Globalization
+@using MusicHub.ViewModels
+@model PagamentosViewModel
+@{
+    ViewData["Title"] = "Pagamentos";
+    Layout = "_LayoutPerfil";
+
+    var ptBr = CultureInfo.GetCultureInfo("pt-BR");
+    string Moeda(decimal valor) => valor.ToString("C", ptBr);
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/pagamentos.css" asp-append-version="true" />
+}
+
+<header class="perfil-cabecalho">
+    <h1 class="perfil-titulo perfil-titulo--esquerda">Pagamentos</h1>
+    <p class="perfil-subtitulo">Gerencie seu plano e suas formas de pagamento</p>
+</header>
+
+<div class="pagamentos">
+
+    @* Plano atual *@
+    <section class="perfil-cartao plano" aria-labelledby="plano-nome">
+        <div class="plano__topo">
+            <div class="plano__identidade">
+                <span class="plano__icone" aria-hidden="true">
+                    @if (!string.IsNullOrWhiteSpace(Model.ImagemPlano))
+                    {
+                        <img src="@Url.Content(Model.ImagemPlano)" alt="" width="46" height="46" />
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-crown"></i>
+                    }
+                </span>
+                <div>
+                    <h2 class="plano__nome" id="plano-nome">@Model.NomePlano</h2>
+                    <p class="plano__tipo">@(Model.EhGratuito ? "Plano gratuito" : "Plano mensal")</p>
+                </div>
+            </div>
+            @if (Model.PlanoAtivo || Model.EhGratuito)
+            {
+                <span class="plano__selo">Ativo</span>
+            }
+        </div>
+
+        <div class="plano__linha">
+            <p class="plano__preco">@Moeda(Model.PrecoMensal) <span>/ mês</span></p>
+            <p class="plano__cobranca">
+                @if (Model.ProximaCobranca is { } proxima)
+                {
+                    @:Próxima cobrança: <strong>@proxima.ToString("dd/MM/yyyy")</strong>
+                }
+                else if (Model.DataTermino is { } termino)
+                {
+                    @:Termina em: <strong>@termino.ToString("dd/MM/yyyy")</strong>
+                }
+                else
+                {
+                    @:Sem cobranças
+                }
+            </p>
+        </div>
+
+        <a asp-action="Conta" class="botao botao--pequeno botao--rosa plano__botao">Gerenciar plano</a>
+    </section>
+
+    @* Forma de pagamento *@
+    <section class="perfil-cartao forma-pagamento" aria-labelledby="titulo-forma-pagamento">
+        <h2 class="perfil-cartao__titulo" id="titulo-forma-pagamento">Forma de pagamento</h2>
+
+        @if (Model.Cartao is { } cartao)
+        {
+            <div class="cartao-credito">
+                <span class="cartao-credito__icone" aria-hidden="true"><i class="fa-regular fa-credit-card"></i></span>
+                <div>
+                    <p class="cartao-credito__numero">
+                        <span aria-hidden="true">••••</span>
+                        <span class="visualmente-oculto">Cartão terminado em</span> @cartao.UltimosDigitos
+                    </p>
+                    <p class="cartao-credito__detalhe">
+                        @cartao.Bandeira <span aria-hidden="true">•</span> Expira @cartao.MesValidade.ToString("00")/@((cartao.AnoValidade % 100).ToString("00"))
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="botao botao--pequeno botao--cinza" disabled title="Em breve">Editar</button>
+        }
+        else
+        {
+            <div class="cartao-credito cartao-credito--vazio">
+                <span class="cartao-credito__icone" aria-hidden="true"><i class="fa-regular fa-credit-card"></i></span>
+                <div>
+                    <p class="cartao-credito__numero">Nenhum cartão cadastrado</p>
+                    <p class="cartao-credito__detalhe">Cadastre um cartão para pagar sua assinatura</p>
+                </div>
+            </div>
+            <button type="button" class="botao botao--pequeno botao--cinza" disabled title="Em breve">Adicionar</button>
+        }
+    </section>
+
+    @* Histórico *@
+    <section class="perfil-cartao historico" aria-labelledby="titulo-historico">
+        <h2 class="perfil-cartao__titulo" id="titulo-historico">Histórico de pagamentos</h2>
+
+        @if (Model.Historico.Count == 0)
+        {
+            <p class="historico__vazio">Nenhum pagamento registrado até agora.</p>
+        }
+        else
+        {
+            <table class="historico__tabela">
+                <thead class="visualmente-oculto">
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Descrição</th>
+                        <th scope="col">Valor</th>
+                        <th scope="col">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Historico)
+                    {
+                        <tr>
+                            <td>@item.Data.ToString("dd/MM/yyyy")</td>
+                            <td>@item.Descricao</td>
+                            <td class="historico__valor">@Moeda(item.Valor)</td>
+                            <td><span class="historico__status">@item.Status</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </section>
+</div>

@@ -19,7 +19,7 @@
         <img class="conta-foto__imagem" src="@Url.Content(Model.FotoUrl)" alt="Sua foto de perfil"
              width="289" height="275" data-foto-preview />
         <label for="Foto" class="conta-foto__trocar" title="Trocar foto">
-            <img src="~/img/perfil/icone-trocar-foto.svg" alt="Trocar foto de perfil" width="72" height="72" />
+            <img src="~/imgs/perfil/icone-trocar-foto.svg" alt="Trocar foto de perfil" width="72" height="72" />
         </label>
         <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
                class="visualmente-oculto" data-foto-input />
@@ -42,7 +42,7 @@
         <label asp-for="PaisOrigem" class="campo__rotulo campo__rotulo--grande"></label>
         <span class="select-bandeira select-bandeira--grande">
             <span class="fi @pais.ClasseBandeira select-bandeira__bandeira" data-bandeira></span>
-            <img class="select-bandeira__seta" src="~/img/perfil/seta-rosa.png" alt="" width="21" height="15" />
+            <img class="select-bandeira__seta" src="~/imgs/perfil/seta-rosa.svg" alt="" width="21" height="15" />
             <select asp-for="PaisOrigem" class="select-bandeira__select" data-select-bandeira>
                 @foreach (var p in paises)
                 {

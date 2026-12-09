@@ -1,0 +1,50 @@
+@using MusicHub.ViewModels
+@*
+    Layout da área de perfil/configurações (Conta, Configurações, Informações,
+    Pagamentos, Localização e Perguntas Frequentes).
+
+    Para usar numa view:   Layout = "_LayoutPerfil";
+    No controller, chame PreencherMenuAsync(usuario, "NomeDaAction") para
+    preencher o menu lateral (foto, nome, plano e item ativo).
+
+    CSS extra de uma tela: @section Styles { <link rel="stylesheet" ... /> }
+    JS extra de uma tela:  @section Scripts { <script ...></script> }
+*@
+@{
+    var menu = ViewData["PerfilMenu"] as PerfilMenuViewModel ?? new PerfilMenuViewModel();
+    var mensagemSucesso = TempData["MensagemSucesso"] as string;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MusicHub</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
+    <link rel="stylesheet" href="~/css/Shared/menu-perfil.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="perfil-body">
+    @if (!string.IsNullOrEmpty(mensagemSucesso))
+    {
+        <div class="perfil-aviso" role="status">@mensagemSucesso</div>
+    }
+
+    <div class="perfil-pagina">
+        <partial name="_MenuPerfil" model="menu" />
+
+        <main class="perfil-conteudo">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/perfil.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

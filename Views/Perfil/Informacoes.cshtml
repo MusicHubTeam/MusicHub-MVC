@@ -55,7 +55,7 @@
             <div class="campo__input campo__input--baixo campo-telefone">
                 <span class="select-bandeira select-bandeira--pequeno">
                     <span class="fi @paisTelefone.ClasseBandeira select-bandeira__bandeira" data-bandeira></span>
-                    <img class="select-bandeira__seta" src="~/img/perfil/seta-rosa.png" alt="" width="11" height="6" />
+                    <img class="select-bandeira__seta" src="~/imgs/perfil/seta-rosa.svg" alt="" width="11" height="6" />
                     <select asp-for="PaisTelefone" class="select-bandeira__select" aria-label="País do telefone" data-select-bandeira>
                         @foreach (var p in paises)
                         {
@@ -76,7 +76,7 @@
             <div class="campo-data">
                 <input asp-for="DataNascimento" type="date" class="campo__input campo__input--baixo campo-data__input"
                        max="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="bday" />
-                <img class="campo-data__seta" src="~/img/perfil/seta-cinza.png" alt="" width="17" height="7" />
+                <img class="campo-data__seta" src="~/imgs/perfil/seta-cinza.svg" alt="" width="17" height="7" />
             </div>
             <span asp-validation-for="DataNascimento" class="campo__erro"></span>
         </div>

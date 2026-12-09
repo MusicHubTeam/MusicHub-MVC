@@ -23,7 +23,7 @@ public class ContaViewModel
     public string Plano { get; set; } = "Gratuito";
 
     [BindNever]
-    public string FotoUrl { get; set; } = "/images/avatar-padrao.png";
+    public string FotoUrl { get; set; } = "/imgs/perfil/avatar-padrao.svg";
 }
 
 public class PaisValidoAttribute : ValidationAttribute

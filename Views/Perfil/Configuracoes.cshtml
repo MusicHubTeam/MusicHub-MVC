@@ -1,0 +1,66 @@
+@model MusicHub.ViewModels.ConfiguracoesViewModel
+@{
+    ViewData["Title"] = "Configurações";
+    Layout = "_LayoutPerfil"; // menu lateral + CSS global (Shared/menu-perfil.css)
+}
+
+<h1 class="perfil-titulo">Configurações</h1>
+<form asp-action="Configuracoes" method="post" class="config-form">
+    <div class="config-bloco">
+        <label asp-for="AjusteGrave" class="config-rotulo">Ajuste de grave</label>
+        <div class="config-slider-linha">
+            <svg class="config-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm0 14a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-6.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+            </svg>
+            <input asp-for="AjusteGrave"
+                   type="range"
+                   min="0"
+                   max="100"
+                   class="config-slider"
+                   id="ajusteGraveRange" />
+            <svg class="config-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+            </svg>
+        </div>
+    </div>
+    <div class="config-bloco">
+        <span class="config-rotulo">Notificações</span>
+        <div class="config-toggle-linha">
+            <svg class="config-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+            </svg>
+            <label class="config-switch">
+                <input asp-for="Notificacoes" type="checkbox" />
+                <span class="config-switch__trilho"></span>
+            </label>
+        </div>
+    </div>
+    <div class="config-bloco">
+        <span class="config-rotulo">Sincronização com a nuvem</span>
+        <div class="config-toggle-linha">
+            <svg class="config-icone" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/>
+            </svg>
+            <label class="config-switch">
+                <input asp-for="SincronizacaoNuvem" type="checkbox" />
+                <span class="config-switch__trilho"></span>
+            </label>
+        </div>
+    </div>
+    <div class="perfil-acoes config-acoes">
+        <button type="submit" class="botao botao--salvar">Salvar</button>
+        <a asp-action="Configuracoes" class="botao botao--cancelar">Cancelar</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const slider = document.getElementById('ajusteGraveRange');
+        function atualizarSlider() {
+            const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+            slider.style.background = `linear-gradient(90deg, #ffffff ${pct}%, rgba(203, 44, 91, 0.35) ${pct}%)`;
+        }
+        slider.addEventListener('input', atualizarSlider);
+        atualizarSlider();
+    </script>
+}
