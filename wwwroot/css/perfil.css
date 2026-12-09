@@ -1,0 +1,550 @@
+/* ==========================================================================
+   MusicHub · Formulários do perfil
+   --------------------------------------------------------------------------
+   Estilos ESPECÍFICOS das telas Conta, Informações Pessoais, Configurações
+   e Perguntas Frequentes.
+
+   O menu lateral, as cores (--mh-*), o fundo, o título e os botões ficam
+   no CSS global wwwroot/css/Shared/menu-perfil.css (carregado pelo
+   _LayoutPerfil.cshtml).
+   ========================================================================== */
+
+.perfil-titulo--conta {
+    margin-top: -5px;
+}
+
+.perfil-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 77px;
+}
+
+.campo--senha { margin-top: 8px; }
+.perfil-form__linha--contato { margin-top: 4px; }
+
+.perfil-form__linha {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+}
+
+.campo__rotulo {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 24px;
+    color: var(--mh-texto-rotulo);
+}
+
+.campo__input {
+    width: 100%;
+    height: 63px;
+    margin: 0;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: var(--mh-campo);
+    color: var(--mh-texto-claro);
+    font: 400 20px/normal var(--mh-fonte);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campo__input::placeholder {
+    color: var(--mh-texto-placeholder);
+    opacity: 1;
+}
+
+.campo__input:focus,
+.campo__input:focus-within {
+    border-color: rgba(251, 96, 216, 0.6);
+    box-shadow: 0 0 0 3px rgba(234, 51, 111, 0.2);
+}
+
+.campo__input--alto { height: 70px; }
+.campo__input--baixo { height: 61px; }
+
+.campo__input.input-validation-error,
+.campo__input:has(.input-validation-error) {
+    border-color: var(--mh-erro);
+}
+
+.campo__erro {
+    margin-top: -4px;
+    font-size: 15px;
+    color: var(--mh-erro);
+}
+
+.campo__erro:empty { display: none; }
+
+.perfil-erros ul {
+    margin: 0;
+    padding: 14px 20px;
+    list-style: none;
+    border-radius: 20px;
+    background: rgba(255, 143, 184, 0.12);
+    color: var(--mh-erro);
+    font-size: 16px;
+}
+
+.perfil-erros.validation-summary-valid { display: none; }
+
+/* Telefone: bandeira + seta + DDI + número */
+.campo-telefone {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.campo-telefone__ddi {
+    flex: none;
+    font-size: 20px;
+    color: var(--mh-texto-placeholder);
+}
+
+.campo-telefone__numero {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--mh-texto-claro);
+    font: inherit;
+    outline: none;
+}
+
+.campo-telefone__numero::placeholder {
+    color: var(--mh-texto-placeholder);
+}
+
+/* Data de nascimento: o ícone nativo do calendário fica invisível em cima da seta */
+.campo-data {
+    position: relative;
+}
+
+.campo-data__input {
+    color-scheme: dark;
+    font-weight: 700;
+    padding-right: 56px;
+}
+
+.campo-data__input:invalid,
+.campo-data__input[value=""] {
+    color: #6a5a5e;
+}
+
+.campo-data__input::-webkit-calendar-picker-indicator {
+    position: absolute;
+    right: 0;
+    width: 60px;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.campo-data__seta {
+    position: absolute;
+    top: 50%;
+    right: 20px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* Select com bandeira: o <select> nativo fica transparente por cima do desenho */
+.select-bandeira {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+}
+
+.select-bandeira__bandeira {
+    border-radius: 20px;
+    background-size: cover;
+}
+
+.select-bandeira__select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.select-bandeira--pequeno {
+    gap: 12px;
+}
+
+.select-bandeira--pequeno .select-bandeira__bandeira {
+    width: 32px;
+    height: 18px;
+    line-height: 18px;
+}
+
+.select-bandeira--grande {
+    justify-content: space-between;
+    width: 164px;
+    height: 72px;
+    padding: 0 30px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: var(--mh-campo);
+}
+
+.select-bandeira--grande:focus-within {
+    border-color: rgba(251, 96, 216, 0.6);
+}
+
+.select-bandeira--grande .select-bandeira__bandeira {
+    width: 60px;
+    height: 45px;
+    line-height: 45px;
+}
+
+/* Botões da tela Conta */
+.perfil-acoes--conta {
+    gap: 24px;
+    margin-top: 91px;
+}
+
+/* ==========================================================================
+   Tela Conta
+   ========================================================================== */
+
+.perfil-form--conta {
+    align-items: center;
+    gap: 0;
+    margin-top: 29px;
+}
+
+.conta-foto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.conta-foto__imagem {
+    width: 289px;
+    height: 275px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.conta-foto__trocar {
+    display: inline-flex;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.conta-foto__trocar:hover { transform: rotate(90deg); }
+
+.perfil-form__linha--conta {
+    grid-template-columns: repeat(2, 320px);
+    column-gap: 78px;
+    margin-top: 2px;
+}
+
+.campo__rotulo--grande {
+    padding-left: 18px;
+    font-size: 33px;
+    font-weight: 700;
+    line-height: 40px;
+    color: var(--mh-texto-claro);
+}
+
+.perfil-form__linha--conta .campo { gap: 10px; }
+
+.campo__input--conta { height: 64px; }
+
+.campo__plano {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding-left: 19px;
+    font-size: 33px;
+    font-weight: 700;
+    color: var(--mh-rosa);
+}
+
+.campo--centro {
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+}
+
+.campo--centro .campo__rotulo--grande { padding-left: 0; }
+
+/* ==========================================================================
+   Tela de Configurações
+   ========================================================================== */
+
+.config-form {
+display: flex;
+flex-direction: column;
+gap: 38px;
+margin-top: 65px;
+padding-left: 20px;
+}
+.config-bloco {
+display: flex;
+flex-direction: column;
+gap: 18px;
+}
+.config-rotulo {
+font-size: 26px;
+font-weight: 700;
+line-height: normal;
+color: var(--mh-texto-claro);
+}
+.config-icone {
+width: 38px;
+height: 38px;
+flex: none;
+color: #ffffff;
+}
+/* Barra deslizante (Ajuste de grave) */
+.config-slider-linha {
+display: flex;
+align-items: center;
+gap: 22px;
+max-width: 580px;
+}
+.config-slider {
+-webkit-appearance: none;
+appearance: none;
+width: 100%;
+height: 10px;
+border-radius: 999px;
+background: rgba(203, 44, 91, 0.35);
+outline: none;
+cursor: pointer;
+}
+.config-slider::-webkit-slider-thumb {
+-webkit-appearance: none;
+appearance: none;
+width: 26px;
+height: 26px;
+border-radius: 50%;
+background: #ffffff;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+cursor: pointer;
+}
+.config-slider::-moz-range-thumb {
+width: 26px;
+height: 26px;
+border: 0;
+border-radius: 50%;
+background: #ffffff;
+box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+cursor: pointer;
+}
+/* Interruptores (Notificações e Nuvem) */
+.config-toggle-linha {
+display: flex;
+align-items: center;
+gap: 24px;
+}
+.config-switch {
+position: relative;
+display: inline-block;
+width: 112px;
+height: 54px;
+cursor: pointer;
+}
+.config-switch input {
+opacity: 0;
+width: 0;
+height: 0;
+}
+.config-switch__trilho {
+position: absolute;
+inset: 0;
+border-radius: 999px;
+background: rgba(70, 0, 30, 0.65);
+box-shadow: var(--mh-brilho);
+transition: background 0.2s ease;
+}
+.config-switch__trilho::before {
+content: "";
+position: absolute;
+left: 6px;
+top: 5px;
+width: 44px;
+height: 44px;
+border-radius: 50%;
+background: #ffffff;
+transition: transform 0.2s ease;
+}
+.config-switch input:checked + .config-switch__trilho {
+background: linear-gradient(90deg, rgba(165, 32, 83, 0.65), rgba(234, 51, 111, 0.55));
+}
+.config-switch input:checked + .config-switch__trilho::before {
+transform: translateX(56px);
+}
+.config-switch input:focus-visible + .config-switch__trilho {
+outline: 2px solid var(--mh-rosa);
+outline-offset: 3px;
+}
+.config-acoes {
+margin-top: 40px;
+}
+/* ==========================================================================
+Tela de Perguntas Frequentes (FAQ)
+========================================================================== */
+.faq-titulo {
+text-align: left;
+margin-top: 10px;
+}
+.faq-subtitulo {
+margin: 14px 0 32px;
+font-size: 20px;
+font-weight: 400;
+color: var(--mh-texto-rotulo);
+}
+/* Campo de busca */
+.faq-busca {
+position: relative;
+display: flex;
+align-items: center;
+height: 64px;
+padding: 0 22px 0 26px;
+border: 1px solid transparent;
+border-radius: 20px;
+background: var(--mh-campo);
+margin-bottom: 24px;
+transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.faq-busca:focus-within {
+border-color: rgba(251, 96, 216, 0.6);
+box-shadow: 0 0 0 3px rgba(234, 51, 111, 0.2);
+}
+.faq-busca__input {
+flex: 1;
+min-width: 0;
+height: 100%;
+border: 0;
+background: transparent;
+color: var(--mh-texto-claro);
+font: 400 18px/normal var(--mh-fonte);
+outline: none;
+}
+.faq-busca__input::placeholder {
+color: var(--mh-texto-placeholder);
+}
+.faq-busca__botao {
+width: 28px;
+height: 28px;
+border-radius: 50%;
+flex: none;
+background: linear-gradient(135deg, #cb2c5b, #8b1c40);
+box-shadow: var(--mh-brilho);
+}
+/* Lista de perguntas */
+.faq-lista {
+display: flex;
+flex-direction: column;
+gap: 18px;
+}
+.faq-item {
+border-radius: 20px;
+background: var(--mh-campo);
+padding: 22px 24px 22px 26px;
+transition: background-color 0.15s ease;
+}
+.faq-item__pergunta {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+list-style: none;
+cursor: pointer;
+font-size: 20px;
+font-weight: 600;
+color: var(--mh-texto-claro);
+}
+.faq-item__pergunta::-webkit-details-marker {
+display: none;
+}
+/* Bolinha rosa com + / - */
+.faq-item__icone {
+position: relative;
+display: inline-flex;
+align-items: center;
+justify-content: center;
+width: 28px;
+height: 28px;
+border-radius: 50%;
+flex: none;
+background: linear-gradient(135deg, #d83b6a, #9e1e47);
+box-shadow: var(--mh-brilho);
+}
+.faq-item__icone::before {
+content: "+";
+color: #ffffff;
+font-size: 20px;
+font-weight: 700;
+line-height: 1;
+}
+.faq-item[open] .faq-item__icone::before {
+content: "−";
+}
+.faq-item__resposta {
+margin: 14px 40px 0 0;
+font-size: 16px;
+font-weight: 400;
+line-height: 1.5;
+color: var(--mh-texto-rotulo);
+}
+/* Contato no rodapé */
+.faq-contato {
+margin-top: 38px;
+font-size: 18px;
+line-height: 1.6;
+color: var(--mh-texto-rotulo);
+}
+.faq-contato p {
+margin: 0;
+}
+
+/* ==========================================================================
+   Telas menores
+   ========================================================================== */
+
+@media (max-width: 900px) {
+    .perfil-titulo--conta { margin-top: 0; }
+
+    .perfil-form,
+    .config-form {
+        margin-top: 40px;
+        padding-left: 0;
+    }
+
+    .faq-titulo,
+    .faq-subtitulo {
+        text-align: center;
+    }
+}
+
+@media (max-width: 720px) {
+    .perfil-form__linha,
+    .perfil-form__linha--conta {
+        grid-template-columns: 1fr;
+        row-gap: 16px;
+        width: 100%;
+    }
+}
