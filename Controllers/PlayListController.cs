@@ -8,7 +8,7 @@ using MusicHub_MVC.ViewModels;
 
 namespace MusicHub_MVC.Controllers;
 
-[Authorize(Roles = "Administrador, Ouvinte")]
+// [Authorize(Roles = "Administrador, Ouvinte")]
 
 public class PlaylistController : Controller
 {
@@ -44,14 +44,13 @@ public class PlaylistController : Controller
 
         if (User.IsInRole("Administrador"))
         {
-            return View("PlaylistAdministrador", playlists);
+            return View("Playlist", playlists);
         }
 
-        return View("PlaylistOuvinte", playlists);
+        return View("Playlist", playlists);
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel model)
     {
         if (!ModelState.IsValid)
@@ -140,14 +139,14 @@ public class PlaylistController : Controller
 
     //-------------------------------------------------------------------- Favoritar ------------------------------------------------------
     [HttpGet]
-    public async Task<IActionResult> Favoritar()
+    public async Task<IActionResult> Favoritos()
     {
         await CarregarMusicasCurtidas();
         return View(new CurtirMusicaViewModel());
     }
 
     [HttpPost]
-    public async Task<IActionResult> Favoritar(CurtirMusicaViewModel model)
+    public async Task<IActionResult> Favoritos(CurtirMusicaViewModel model)
     {
         var curtidaExistente = await _context.Favorito
         .FirstOrDefaultAsync(f => f.IdFav == model.IdFav);
@@ -172,6 +171,12 @@ public class PlaylistController : Controller
 
     return Ok(new { favoritado = curtidaExistente == null });
 
-    }
 
+    }
+    
+    //----------------- buton de ordem aleatoria -------------------------------------
+
+
+
+    //----------------- buton de baixar playlist -------------------------------------
 }

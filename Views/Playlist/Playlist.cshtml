@@ -1,9 +1,9 @@
-@{
-    ViewData["Titlte"] = "Musicas Curtidas";
+ @{
+    ViewData["Titlte"] = "Playlist";
 }
  
 @section Styles{
-    <link rel="stylesheet" href="~/css/favoritas.css">
+    <link rel="stylesheet" href="~/css/playlist.css">
 }
  
 <partial name="_Sidebar" />
@@ -20,8 +20,8 @@
       </div>
 
       <div class="playlist__info">
-        <p class="playlist__tipo">PLAYLIST PRIVADA</p>
-        <h1 class="playlist__titulo">Músicas Curtidas</h1>
+        <p class="playlist__tipo">PLAYLIST PRIVADA</p>  
+        <h1 class="playlist__titulo">nome</h1>
         <p class="playlist__descricao">Seu espaço privado para ouvir seus sucessos favoritos.</p>
 
         <div class="playlist__meta">
@@ -35,22 +35,15 @@
 
         <div class="playlist__acoes">
           <button type="button" class="botao-tocar">
-            <img src="/imgs/musica/icon-play.svg" alt="" width="50" height="50">
-            <span>Tocar</span>
+            <img src="~/imgs/Shared/icon-play.svg" alt="" width="50" height="50">
+            <span>PLay</span>
           </button>
 
           <div class="playlist__controles">
             <button type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
               <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
             </button>
-            <button type="button" class="botao-circular vidro" aria-label="Opções de visualização">
-              <!-- Sem asset para este ícone nas pastas: desenhado em SVG -->
-              <svg width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
-                <path d="M1 1h14M1 6h14M1 11h14" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-            </button>
           </div>
-
           <button type="button" class="botao-baixar vidro">Baixar</button>
         </div>
       </div>
@@ -87,8 +80,8 @@
             <td class="col-artista">Fakemink</td>
             <td class="col-album">Fever</td>
             <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Fever das curtidas">
-                <img src="" alt="">
+              <button asp-action ="Favoritar" type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Fever das curtidas">
+                <img src="~/img/Shared/icon-favoritar.svg" alt="">
               </button>
             </td>
             <td class="col-duracao">2:24</td>
