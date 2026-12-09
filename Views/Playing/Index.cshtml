@@ -1,0 +1,33 @@
+@model MusicHub.ViewModels.TocandoViewModel
+
+@{
+  var capa = string.IsNullOrWhiteSpace(Model.CapaUrl) ? null : Url.Content("~" + Model.CapaUrl);
+
+  var linhas = (Model.Letra ?? string.Empty)
+    .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<body class="musica-page">
+  <div class="page-bg">
+  </div>
+
+  <main class="musica" data-id-musica="@Model.IdMusica">
+    <mh-album-3d class="musica__album" id="album-3d" src="@capa" alt="Capa de @Model.Titulo"
+      data-cor-dinamica></mh-album-3d>
+
+    <section class="letra" id="letra" aria-label="Letra da música">
+      @if (linhas.Length == 0)
+      {
+        <p class="letra__linha letra__linha--atual">Letra não disponível.</p>
+      }
+      else
+      {
+        @for (var i = 0; i < linhas.Length; i++)
+        {
+          <p class="letra__linha@(i == 0 ? " letra__linha--atual" : "")">@linhas[i]</p>
+        }
+      }
+    </section>
+  </main>
+
+</body>
