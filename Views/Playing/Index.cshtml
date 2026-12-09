@@ -18,13 +18,13 @@
     <section class="letra" id="letra" aria-label="Letra da música">
       @if (linhas.Length == 0)
       {
-        <p class="letra__linha letra__linha--atual">Letra não disponível.</p>
+        <p class="letra__linha letra__linha--atual flutua" data-z="60">Letra não disponível.</p>
       }
       else
       {
         @for (var i = 0; i < linhas.Length; i++)
         {
-          <p class="letra__linha@(i == 0 ? " letra__linha--atual" : "")">@linhas[i]</p>
+          <p class="letra__linha flutua@(i == 0 ? " letra__linha--atual" : "")">@linhas[i]</p>
         }
       }
     </section>

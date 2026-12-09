@@ -15,12 +15,17 @@
     <link rel="stylesheet" href="~/css/Shared/player.css" asp-append-version="true">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
           crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="~/css/Shared/fundo-parallax.css" asp-append-version="true" />
 </head>
 
 <body>
-
     <partial name="_Header"/>
-        
+
+    <canvas id="bg3d" aria-hidden="true"
+        style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
+
+
     <div class="app-layout">
 
         <partial name="_Sidebar" />
@@ -41,6 +46,10 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/shared.js"></script>
     <script src="~/js/cor-imagem.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="~/js/fundo3d.js" asp-append-version="true"></script>
+    <script src="~/js/flutuar.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

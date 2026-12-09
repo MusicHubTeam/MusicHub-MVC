@@ -1,9 +1,9 @@
 <div class="player" id="player">
     <div class="player__musica">
-        <img class="player__capa" id="player-capa" src="~/imgs/Shared/capa.png" alt="" width="50" height="50">
+        <img class="player__capa" id="player-capa" src="~/imgs/Shared/capa.png" alt="" width="50" height="50"asp-controller="Album">
         <div class="player__info">
-            <span class="player__titulo" id="player-titulo">nome musica</span>
-            <a href="#" class="player__artista" id="player-artista">artista</a>
+            <a asp-controller="Playing" class="player__titulo" id="player-titulo">nome musica</a>
+            <a asp-controller="Artista" class="player__artista" id="player-artista">artista</a>
         </div>
         <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
             <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">
