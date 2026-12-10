@@ -69,14 +69,10 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseAuthentication(); // Deve vir sempre antes de UseAuthorization
+app.UseAuthentication();
 app.UseAuthentication();
 
-// ------------------------------------------------------------------
-// TESTE SEM LOGIN (só funciona com "dotnet run", em desenvolvimento)
-// Finge que o usuário abaixo está logado, para abrir as páginas do perfil.
-// Para usar outro usuário, troque o Id. Para desligar, coloque null.
-// ------------------------------------------------------------------
+
 string? idUsuarioTeste = "1";
 
 if (app.Environment.IsDevelopment() && idUsuarioTeste is { } idTeste)

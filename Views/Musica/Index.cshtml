@@ -6,7 +6,8 @@
 
     var musicas = Model?.ToList() ?? new List<MusicHub.Models.Musica>();
     var buscaAtual = ViewBag.Busca as string ?? "";
-    var generoAtual = ViewBag.Genero as string ?? "";
+    var generoAtual = ViewBag.Genero as int?;
+    var generos = ViewBag.Generos as List<MusicHub.Models.Genero> ?? new();
 }
 
 <link rel="stylesheet" href="~/css/musica-crud.css" asp-append-version="true" />
@@ -51,19 +52,21 @@
                    placeholder="Buscar por título ou artista"
                    aria-label="Buscar por título ou artista" />
 
-            <input class="campo"
-                   type="search"
-                   name="genero"
-                   value="@generoAtual"
-                   placeholder="Filtrar por gênero"
-                   aria-label="Filtrar por gênero" />
+            <select class="campo" name="genero" aria-label="Filtrar por gênero"
+                    onchange="this.form.submit()">
+                <option value="">Todos os gêneros</option>
+                @foreach (var g in generos)
+                {
+                    <option value="@g.IdGenero" selected="@(g.IdGenero == generoAtual)">@g.Nome</option>
+                }
+            </select>
 
             <button class="botao" type="submit">
                 Buscar
             </button>
 
             @if (!string.IsNullOrWhiteSpace(buscaAtual) ||
-                 !string.IsNullOrWhiteSpace(generoAtual))
+                 generoAtual != null)
             {
                 <a class="botao" asp-action="Index">
                     Limpar

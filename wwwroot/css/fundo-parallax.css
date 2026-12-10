@@ -7,7 +7,8 @@
   z-index: -1;
   display: block;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 30%, #1a1f4a 0%, #0b1020 70%);
+  /* segue a cor da capa (--accent) em cada página */
+  background: radial-gradient(ellipse at 50% 30%, var(--color-bg-light) 0%, var(--color-bg) 70%);
 }
 
 .layer {

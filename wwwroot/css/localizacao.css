@@ -275,3 +275,8 @@
 @media (max-width: 720px) {
     .localizacao-mapa { height: 260px; }
 }
+
+/* deixa o mapa do OpenStreetMap (claro) com cara de tema escuro */
+.localizacao-mapa .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}

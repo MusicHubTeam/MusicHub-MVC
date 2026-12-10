@@ -24,7 +24,7 @@ namespace MusicHub.ViewModels
         public string? PaisOrigem { get; set; }
 
         [Required(ErrorMessage = "Informe uma senha.")]
-        [MinLength(6, ErrorMessage = "A senha deve ter pelo menos 6 caracteres.")]
+        [MinLength(8, ErrorMessage = "A senha deve ter pelo menos 8 caracteres.")]
         [DataType(DataType.Password)]
         public string Senha { get; set; } = null!;
 

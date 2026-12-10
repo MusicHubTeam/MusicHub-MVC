@@ -1,50 +1,64 @@
 @using MusicHub.ViewModels
 @*
-    Layout da área de perfil/configurações (Conta, Configurações, Informações,
+    Layout da área de perfil/configurações (Conta, Configurações,
     Pagamentos, Localização e Perguntas Frequentes).
+    Usa o _Layout do site (header, barra lateral e player) e adiciona as abas.
 
     Para usar numa view:   Layout = "_LayoutPerfil";
     No controller, chame PreencherMenuAsync(usuario, "NomeDaAction") para
-    preencher o menu lateral (foto, nome, plano e item ativo).
+    marcar a aba ativa.
 
     CSS extra de uma tela: @section Styles { <link rel="stylesheet" ... /> }
     JS extra de uma tela:  @section Scripts { <script ...></script> }
 *@
 @{
+    Layout = "_Layout";
+    ViewData["Ondas"] = true;
+    ViewData["OndasAtivas"] = true; // troque para false para desligar as ondas no perfil
+
     var menu = ViewData["PerfilMenu"] as PerfilMenuViewModel ?? new PerfilMenuViewModel();
     var mensagemSucesso = TempData["MensagemSucesso"] as string;
-}
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - MusicHub</title>
-    <link rel="icon" href="~/favicon.ico" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
-          crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
-    <link rel="stylesheet" href="~/css/Shared/menu-perfil.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
-    @await RenderSectionAsync("Styles", required: false)
-</head>
-<body class="perfil-body">
-    @if (!string.IsNullOrEmpty(mensagemSucesso))
+
+    var abas = new[]
     {
-        <div class="perfil-aviso" role="status">@mensagemSucesso</div>
-    }
+        new { Action = "Conta",               Rotulo = "Conta",         Icone = "fa-regular fa-circle-user" },
+        new { Action = "Configuracoes",       Rotulo = "Configurações", Icone = "fa-solid fa-gear" },
+        new { Action = "Pagamentos",          Rotulo = "Pagamentos",    Icone = "fa-solid fa-credit-card" },
+        new { Action = "Localizacao",         Rotulo = "Localização",   Icone = "fa-solid fa-location-dot" },
+        new { Action = "PerguntasFrequentes", Rotulo = "Ajuda",         Icone = "fa-solid fa-circle-question" }
+    };
+}
 
-    <div class="perfil-pagina">
-        <partial name="_MenuPerfil" model="menu" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
+<link rel="stylesheet" href="~/css/Shared/menu-perfil.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+@await RenderSectionAsync("Styles", required: false)
+<link rel="stylesheet" href="~/css/configuracoes.css" asp-append-version="true" />
 
-        <main class="perfil-conteudo">
-            @RenderBody()
-        </main>
-    </div>
+@if (!string.IsNullOrEmpty(mensagemSucesso))
+{
+    <div class="perfil-aviso" role="status">@mensagemSucesso</div>
+}
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+<div class="config-pagina">
+
+    <nav class="config-abas" aria-label="Menu do perfil">
+        @foreach (var aba in abas)
+        {
+            var ativa = string.Equals(aba.Action, menu.MenuAtivo, StringComparison.OrdinalIgnoreCase);
+            <a asp-controller="Perfil" asp-action="@aba.Action"
+               class="config-aba @(ativa ? "config-aba--ativa" : "")"
+               aria-current="@(ativa ? "page" : null)">
+                <i class="@aba.Icone" aria-hidden="true"></i> @aba.Rotulo
+            </a>
+        }
+    </nav>
+
+    @RenderBody()
+</div>
+
+@section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script src="~/js/perfil.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-</body>
-</html>
+}

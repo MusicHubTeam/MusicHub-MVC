@@ -5,15 +5,18 @@
     var itens = new[]
     {
         new { Id = "home", Rotulo = "Início", Icone = "icon-home.svg", Classe = "sidebar__icon--home", Controller = "Home", Action = "Index" },
-        new { Id = "biblioteca", Rotulo = "Biblioteca", Icone = "icon-biblioteca.svg", Classe = "", Controller = "Biblioteca", Action = "Index" },
-        new { Id = "favoritos", Rotulo = "Favoritos", Icone = "icon-favoritos.svg", Classe = "", Controller = "Favoritos", Action = "Index" }
+        new { Id = "biblioteca", Rotulo = "Biblioteca", Icone = "icon-biblioteca.svg", Classe = "", Controller = "Home", Action = "Playlists" },
+        new { Id = "favoritos", Rotulo = "Favoritos", Icone = "icon-favoritos.svg", Classe = "", Controller = "Home", Action = "Curtidas" }
     };
 }
 
 <nav class="sidebar" aria-label="Navegação principal">
     @foreach (var item in itens)
     {
-        var atual = item.Id == ativo;
+        // destaca o botão da página aberta
+        var atual = item.Id == ativo
+            || (item.Controller == ViewContext.RouteData.Values["controller"]?.ToString()
+                && item.Action == ViewContext.RouteData.Values["action"]?.ToString());
         var classeAtivo = atual ? "sidebar__item--active" : "";
 
         <a class="sidebar__item @classeAtivo"

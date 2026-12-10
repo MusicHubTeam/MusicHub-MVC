@@ -46,10 +46,10 @@
         mapa = L.map(leafletEl, { scrollWheelZoom: false })
             .setView(temLocal ? [lat, lng] : CENTRO_PADRAO, temLocal ? ZOOM_LOCAL : ZOOM_PADRAO);
 
-        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        // OpenStreetMap: não precisa de chave (o tema escuro vem do localizacao.css)
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
-            subdomains: "abcd",
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(mapa);
 
         mapaEl.classList.add("localizacao-mapa--com-leaflet");

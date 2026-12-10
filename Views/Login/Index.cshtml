@@ -72,7 +72,7 @@
 
         .card-login {
             position: relative;
-            width: 430px;
+            width: 460px;
             max-width: 100%;
             min-height: 530px;
             padding: 50px 24px 41px;
@@ -81,10 +81,10 @@
             flex-direction: column;
             align-items: center;
             box-shadow:
-                inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.199),
-                inset 2px 2px 1px -2px #666,
-                inset -2px -2px 1px -2px #666,
-                inset 0 0 22px 0 rgba(242, 242, 242, 0.35);
+                inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.12),
+                inset 2px 2px 1px -2px rgba(255, 255, 255, 0.2),
+                inset -2px -2px 1px -2px rgba(255, 255, 255, 0.2),
+                inset 0 0 22px 0 rgba(242, 242, 242, 0.12);
         }
 
         .card-login::before {
@@ -93,10 +93,9 @@
             inset: 0;
             z-index: -1;
             border-radius: inherit;
-            background: var(--color-wine-dark);
+            background: rgba(25, 3, 11, 0.45);
             backdrop-filter: blur(6px);
             -webkit-backdrop-filter: blur(6px);
-            mix-blend-mode: plus-lighter;
         }
 
         .card-login__brand {
@@ -125,7 +124,7 @@
         }
 
         .form-login {
-            width: var(--campo-width);
+            width: 360px;
             max-width: 100%;
             margin-top: 25px;
             display: flex;
@@ -151,13 +150,13 @@
 
         .campo__input {
             width: 100%;
-            height: 35px;
+            height: 48px;
             padding: 0 21px;
             border: none;
             border-radius: var(--radius-pill);
             background: var(--color-white);
             color: var(--color-black);
-            font-size: 10px;
+            font-size: 15px;
             outline: none;
         }
 
@@ -172,7 +171,7 @@
         .form-login__forgot {
             align-self: flex-start;
             margin: 10px 0 0 10px;
-            font-size: 10px;
+            font-size: 13px;
             line-height: 14px;
             color: var(--color-white);
             text-decoration: underline;
@@ -181,17 +180,21 @@
         .btn-entrar {
             align-self: center;
             margin-top: 20px;
-            padding: 5px 25px;
+            padding: 10px 40px;
             border: none;
             border-radius: 10px;
             background: var(--color-pink);
-            box-shadow: inset 4px 4px 4px 0 rgba(217, 217, 217, 0.25);
             color: var(--color-white);
             font-family: var(--font-sf);
             font-size: 1em;
-            text-shadow: 5px 5px 5px rgba(217, 217, 217, 0.25);
+            font-weight: 700;
             cursor: pointer;
             transition: filter 0.2s;
+        }
+
+        .cadastrar {
+            margin-top: 20px;
+            text-align: center;
         }
 
         .btn-entrar:hover {
@@ -200,31 +203,30 @@
 
         .card-login__ou {
             margin-top: 10px;
-            font-size: 10px;
+            font-size: 13px;
             line-height: 14px;
             text-decoration: underline;
         }
 
         .social-login {
-            width: var(--campo-width);
+            width: 360px;
             max-width: 100%;
-            margin-top: 9px;
+            margin-top: 12px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .btn-social {
             position: relative;
             width: 100%;
-            height: 35px;
-            padding-left: 47px;
+            height: 48px;
             border: none;
             border-radius: var(--radius-pill);
             display: flex;
             align-items: center;
-            font-size: 0.6em;
-            text-align: left;
+            justify-content: center;
+            font-size: 15px;
             cursor: pointer;
             transition: filter 0.2s;
         }
@@ -247,9 +249,9 @@
         }
 
         .btn-social--google .btn-social__icon {
-            left: 16px;
-            width: 14px;
-            height: 16px;
+            left: 20px;
+            width: 20px;
+            height: 22px;
         }
 
         .btn-social--apple {
@@ -259,9 +261,9 @@
         }
 
         .btn-social--apple .btn-social__icon {
-            left: 15px;
-            width: 16px;
-            height: 20px;
+            left: 19px;
+            width: 22px;
+            height: 26px;
         }
 
         .btn-social--facebook {
@@ -271,11 +273,12 @@
         }
 
         .btn-social--facebook .btn-social__icon {
-            left: 13px;
-            width: 21px;
-            height: 22px;
+            left: 16px;
+            width: 28px;
+            height: 28px;
         }
     </style>
+    <link rel="stylesheet" href="~/css/Shared/entrada.css" asp-append-version="true" />
 </head>
 
 <body class="tela-login">
@@ -294,7 +297,7 @@
             <div class="campo">
                 <label class="campo__label" for="login-email">E-mail/usuário</label>
                 <input class="campo__input" type="text" id="login-email" name="Email"
-                       placeholder="Ex.: exemple@gmail.com" autocomplete="username" required>
+                       placeholder="Ex.: example@gmail.com" autocomplete="username" required>
             </div>
 
             <div class="campo">

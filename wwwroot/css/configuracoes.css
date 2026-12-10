@@ -1,0 +1,523 @@
+/* Tela de Configurações: mesmo visual de vidro da home e do player */
+
+:root {
+    --accent: #a87885; /* cor das partículas */
+}
+
+#bg3d {
+    background: radial-gradient(ellipse at 50% 20%, #7a2444 0%, #1c0610 75%);
+}
+
+#ondas {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+#ondas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* mesma textura da home e da playing */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
+    mix-blend-mode: multiply;
+    opacity: 0.15;
+    pointer-events: none;
+}
+
+.config-pagina {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 24px 150px; /* espaço para o player */
+}
+
+.config-titulo {
+    font-size: 32px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* ---------- abas ---------- */
+.config-abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.config-aba {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-edge);
+    font-size: 13px;
+    color: var(--color-text-soft);
+    text-decoration: none;
+    transition: background .2s ease, color .2s ease;
+}
+
+.config-aba:hover {
+    background: rgba(255, 255, 255, .16);
+    color: #fff;
+}
+
+.config-aba--ativa,
+.config-aba--ativa:hover {
+    background: #ffe9f1;
+    color: #3a0018;
+    font-weight: 600;
+}
+
+/* ---------- card ---------- */
+.config-card {
+    padding: 8px 28px 24px;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), 0 20px 50px rgba(0, 0, 0, .35);
+}
+
+.config-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0;
+    padding: 22px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+
+label.config-linha {
+    cursor: pointer;
+}
+
+.config-linha--coluna {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+}
+
+.config-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.config-icone {
+    width: 28px;
+    font-size: 20px;
+    text-align: center;
+}
+
+.config-rotulo {
+    display: block;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.config-descricao {
+    display: block;
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+}
+
+.config-valor {
+    margin-left: auto;
+    font-size: 14px;
+    color: var(--color-text-soft);
+}
+
+/* ---------- barra deslizante ---------- */
+.config-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.config-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+
+.config-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff;
+}
+
+/* ---------- liga/desliga ---------- */
+.config-switch {
+    position: relative;
+    flex: none;
+    width: 52px;
+    height: 28px;
+}
+
+.config-switch input {
+    position: absolute;
+    opacity: 0;
+}
+
+.config-switch__trilho {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .18);
+    transition: background .2s ease;
+}
+
+.config-switch__trilho::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s ease;
+}
+
+.config-switch input:checked + .config-switch__trilho {
+    background: #ff4d94;
+}
+
+.config-switch input:checked + .config-switch__trilho::before {
+    transform: translateX(24px);
+}
+
+.config-switch input:focus-visible + .config-switch__trilho {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+/* ---------- botões ---------- */
+.config-acoes {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.config-botao {
+    padding: 10px 26px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-edge);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter .15s ease;
+}
+
+.config-botao:hover {
+    filter: brightness(1.15);
+    color: #fff;
+}
+
+.config-botao--salvar {
+    background: #ffe9f1;
+    color: #3a0018;
+}
+
+.config-botao--salvar:hover {
+    color: #3a0018;
+}
+
+/* ==========================================================================
+   Demais telas do perfil no mesmo visual
+   ========================================================================== */
+.config-pagina {
+    --mh-campo: rgba(0, 0, 0, .28);
+    --mh-cartao: rgba(255, 255, 255, .08);
+    --mh-cartao-borda: rgba(255, 255, 255, .15);
+    --mh-rosa: #ff8ab8;
+    --mh-rosa-forte: #ff4d94;
+    --mh-brilho: var(--glass-edge);
+}
+
+/* títulos */
+.config-pagina .perfil-titulo {
+    margin: 0 0 20px;
+    font-size: 32px;
+    line-height: 1.25;
+    text-align: left;
+    color: #fff;
+}
+
+.config-pagina .perfil-cabecalho .perfil-titulo { margin-bottom: 4px; }
+
+.config-pagina .perfil-subtitulo,
+.config-pagina .faq-subtitulo {
+    margin: 0 0 20px;
+    font-size: 14px;
+    text-align: left;
+    color: var(--color-text-soft);
+}
+
+/* cards de vidro */
+.config-pagina .perfil-form,
+.config-pagina .perfil-cartao,
+.config-pagina .faq-item {
+    border: 0;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), 0 20px 50px rgba(0, 0, 0, .25);
+}
+
+.config-pagina .perfil-form {
+    gap: 16px;
+    margin-top: 0;
+    padding: 28px;
+}
+
+/* campos */
+.config-pagina .campo { gap: 6px; }
+
+.config-pagina .campo__rotulo {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+    color: #fff;
+}
+
+.config-pagina .campo__input {
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
+    font-size: 15px;
+}
+
+.config-pagina .campo__input:focus,
+.config-pagina .campo__input:focus-within {
+    border-color: rgba(255, 255, 255, .6);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .12);
+}
+
+.config-pagina .campo-telefone__ddi { font-size: 15px; }
+
+/* tela Conta */
+.config-pagina .perfil-form--conta { gap: 18px; }
+
+.config-pagina .conta-foto { gap: 10px; }
+
+.config-pagina .conta-foto__imagem {
+    width: 150px;
+    height: 150px;
+}
+
+.config-pagina .conta-foto__trocar,
+.config-pagina .conta-foto__trocar img {
+    width: 44px;
+    height: 44px;
+}
+
+.config-pagina .perfil-form__linha--conta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 20px;
+    width: 100%;
+    margin: 0;
+}
+
+.config-pagina .campo__plano {
+    font-size: 15px;
+    margin: 0;
+}
+
+.config-pagina .campo--centro { margin-top: 0; }
+
+.config-pagina .select-bandeira--grande {
+    width: 120px;
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 14px;
+}
+
+.config-pagina .select-bandeira--grande .select-bandeira__bandeira {
+    width: 36px;
+    height: 26px;
+    line-height: 26px;
+    border-radius: 6px;
+}
+
+/* botões */
+.config-pagina .perfil-acoes,
+.config-pagina .localizacao-acoes {
+    justify-content: flex-end;
+    gap: 12px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 0;
+}
+
+.config-pagina .botao {
+    width: auto;
+    min-width: 0;
+    height: 42px;
+    padding: 0 26px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.config-pagina .botao--salvar,
+.config-pagina .botao--rosa {
+    background: #ffe9f1;
+    color: #3a0018;
+    box-shadow: none;
+}
+
+.config-pagina .botao--cancelar,
+.config-pagina .botao--cinza {
+    background: var(--glass-bg);
+    box-shadow: var(--glass-edge);
+    color: #fff;
+}
+
+/* perguntas frequentes */
+.config-pagina .faq-busca {
+    height: 48px;
+    border-radius: 14px;
+}
+
+.config-pagina .faq-lista { gap: 12px; }
+
+.config-pagina .faq-item { padding: 16px 20px; }
+
+.config-pagina .faq-item__pergunta { font-size: 16px; }
+
+.config-pagina .faq-item__resposta { font-size: 14px; }
+
+.config-pagina .faq-contato {
+    margin-top: 24px;
+    font-size: 14px;
+}
+
+/* aviso de "salvo" abaixo do header */
+.perfil-aviso {
+    top: 84px;
+    z-index: 2000;
+    background: #ffe9f1;
+    color: #3a0018;
+    font-size: 14px;
+}
+
+@media (max-width: 720px) {
+    .config-pagina .perfil-form__linha--conta { grid-template-columns: 1fr; }
+}
+
+/* ---------- Conta: foto no topo direito, como no cadastro ---------- */
+.conta-topo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px;
+    gap: 28px;
+    align-items: start;
+}
+
+.conta-topo__dados {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.foto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.foto__preview {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: rgba(255, 255, 255, .1);
+    border: 2px solid rgba(255, 255, 255, .25);
+}
+
+/* o input fica invisível; quem aparece é o botão (label) */
+.foto__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.foto__botao {
+    margin: 0;
+    padding: 8px 18px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .15);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.foto__botao:hover,
+.foto__input:focus-visible + .foto__botao {
+    background: rgba(255, 255, 255, .28);
+}
+
+.foto__ajuda {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, .65);
+}
+
+.foto__plano {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #ffe9f1;
+    color: #3a0018;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.config-pagina .conta-data,
+.config-pagina .conta-pais {
+    color-scheme: dark;
+}
+
+.conta-pais option {
+    background: #2a0a17;
+    color: #fff;
+}
+
+@media (max-width: 720px) {
+    .conta-topo { grid-template-columns: 1fr; }
+    .conta-topo .foto { order: -1; }
+}

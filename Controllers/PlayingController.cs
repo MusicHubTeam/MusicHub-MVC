@@ -14,9 +14,10 @@ public class PlayingController : Controller
         _context = context;
     }
 
-    // GET /playing/5
-    [HttpGet("playing/{id:int}")]
-    public async Task<IActionResult> Index(int id)
+    // GET /playing    -> nenhuma música tocando
+    // GET /playing/5  -> toca a música 5
+    [HttpGet("playing/{id:int?}")]
+    public async Task<IActionResult> Index(int? id)
     {
         var model = await _context.Musica
             .AsNoTracking()
@@ -41,10 +42,8 @@ public class PlayingController : Controller
             })
             .FirstOrDefaultAsync();
 
-        if (model == null)
-        {
-            return NotFound();
-        }
+        // Sem ID ou música inexistente: mesma tela, vazia (IdMusica = 0)
+        model ??= new TocandoViewModel { Titulo = "Nenhuma música tocando" };
 
         ViewData["Title"] = model.Titulo;
 

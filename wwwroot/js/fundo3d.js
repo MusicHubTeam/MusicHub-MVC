@@ -64,7 +64,10 @@
   ];
   const cores = [0x6677ff, 0xc86bff, 0x4de0c0];
 
-  for (let i = 0; i < 9; i++) {
+  // Nas páginas com ondas ficam só as partículas, sem as formas
+  const qtdFormas = document.getElementById('ondas') ? 0 : 9;
+
+  for (let i = 0; i < qtdFormas; i++) {
     const mat = new THREE.MeshBasicMaterial({
       color: cores[i % cores.length],
       wireframe: true,

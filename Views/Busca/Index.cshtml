@@ -1,0 +1,77 @@
+@model MusicHub.ViewModels.BuscaViewModel
+
+@{
+    ViewData["Title"] = "Busca";
+    ViewData["Ondas"] = true; // mesmo fundo da home (sem as formas 3D)
+
+    var secoes = new[]
+    {
+        new { Titulo = "Músicas",   Itens = Model.Musicas,   Tipo = "musica" },
+        new { Titulo = "Artistas",  Itens = Model.Artistas,  Tipo = "artista" },
+        new { Titulo = "Álbuns",    Itens = Model.Albuns,    Tipo = "album" },
+        new { Titulo = "Playlists", Itens = Model.Playlists, Tipo = "playlist" }
+    };
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+<style>
+    .resultado__nome {
+        margin: 8px 0 0;
+        font-size: 14px;
+        text-align: center;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .resultado--artista .capa {
+        border-radius: 50%;
+    }
+</style>
+
+<div class="home">
+    @if (Model.Termo.Length == 0)
+    {
+        <section class="secao">
+            <div class="secao__topo"><h2>Busca</h2></div>
+            <p class="secao__vazio">Digite o nome de uma música, artista, álbum ou playlist.</p>
+        </section>
+    }
+    else if (secoes.All(s => s.Itens.Count == 0))
+    {
+        <section class="secao">
+            <div class="secao__topo"><h2>Resultados para "@Model.Termo"</h2></div>
+            <p class="secao__vazio">Nada encontrado.</p>
+        </section>
+    }
+    else
+    {
+        @foreach (var secao in secoes.Where(s => s.Itens.Count > 0))
+        {
+            <section class="secao">
+                <div class="secao__topo"><h2>@secao.Titulo</h2></div>
+                <div class="grade">
+                    @foreach (var item in secao.Itens)
+                    {
+                        <div class="resultado--@secao.Tipo">
+                            @* por enquanto só as músicas têm página própria *@
+                            <a class="capa" title="@item.Titulo"
+                               href="@(secao.Tipo == "musica" ? Url.Content($"~/playing/{item.Id}") : null)">
+                                @if (!string.IsNullOrWhiteSpace(item.CapaUrl))
+                                {
+                                    <img src="@item.CapaUrl" alt="" />
+                                }
+                                else
+                                {
+                                    <span>@item.Titulo</span>
+                                }
+                            </a>
+                            <p class="resultado__nome">@item.Titulo</p>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>

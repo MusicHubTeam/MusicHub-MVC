@@ -1,9 +1,18 @@
+@{
+    // preenchido pela página playing; null = nenhuma música tocando
+    var musica = ViewData["Tocando"] as MusicHub.ViewModels.TocandoViewModel;
+    var capaPlayer = string.IsNullOrWhiteSpace(musica?.CapaUrl) ? "/imgs/albumpadrao.png" : musica.CapaUrl;
+}
+
 <div class="player" id="player">
-    <div class="player__musica">
-        <img class="player__capa" id="player-capa" src="~/imgs/Shared/capa.png" alt="" width="50" height="50"asp-controller="Album">
+    <div class="player__musica @(musica == null ? "player__musica--vazio" : "")">
+        <img class="player__capa" id="player-capa" src="@Url.Content("~" + capaPlayer)" alt="" width="50" height="50">
         <div class="player__info">
-            <a asp-controller="Playing" class="player__titulo" id="player-titulo">nome musica</a>
-            <a asp-controller="Artista" class="player__artista" id="player-artista">artista</a>
+            @if (musica != null)
+            {
+                <a href="~/playing/@musica.IdMusica" class="player__titulo" id="player-titulo">@musica.Titulo</a>
+                <a asp-controller="Artista" class="player__artista" id="player-artista">@string.Join(", ", musica.Artistas)</a>
+            }
         </div>
         <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
             <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">

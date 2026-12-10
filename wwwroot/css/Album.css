@@ -29,6 +29,23 @@
   opacity: 0.15;
 }
 
+/* Na tela de tocando a textura fica no body, para cobrir também o header.
+   (.page-bg fica presa dentro do .main-content por causa do perspective) */
+.musica-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.musica-page .page-bg {
+  display: none;
+}
+
 .musica {
   width: 1200px;
   height: 85vh;

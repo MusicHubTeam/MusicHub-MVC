@@ -36,10 +36,10 @@ public class PerfilController : Controller
     public IActionResult Index() => RedirectToAction(nameof(Conta));
 
     // ------------------------------------------------------------------
-    // INFORMAÇÕES PESSOAIS
+    // CONTA (dados da conta + informações pessoais numa tela só)
     // ------------------------------------------------------------------
     [HttpGet]
-    public async Task<IActionResult> Informacoes()
+    public async Task<IActionResult> Conta()
     {
         var usuario = await CarregarUsuarioLogadoAsync();
         if (usuario is null) return IrParaLogin();
@@ -47,29 +47,35 @@ public class PerfilController : Controller
         var (nome, sobrenome) = SepararNome(usuario.Nome);
         var (paisTelefone, telefone) = SepararTelefone(usuario.Ouvinte?.Celular);
 
-        var vm = new InformacoesPessoaisViewModel
+        var vm = new ContaViewModel
         {
             Nome = nome,
             Sobrenome = sobrenome,
             Email = usuario.Email,
             PaisTelefone = paisTelefone,
             Telefone = telefone,
-            DataNascimento = usuario.Ouvinte?.DataNasc
+            DataNascimento = usuario.Ouvinte?.DataNasc,
+            PaisOrigem = NormalizarPais(usuario.PaisOrigem)
         };
 
-        await PreencherMenuAsync(usuario, "Informacoes");
+        await PreencherDadosSomenteLeituraAsync(vm, usuario);
+        await PreencherMenuAsync(usuario, "Conta");
         return View(vm);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Informacoes(InformacoesPessoaisViewModel vm)
+    [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
+    public async Task<IActionResult> Conta(ContaViewModel vm)
     {
         var usuario = await CarregarUsuarioLogadoAsync();
         if (usuario is null) return IrParaLogin();
 
         var email = (vm.Email ?? string.Empty).Trim().ToLowerInvariant();
         var celular = JuntarTelefone(vm.PaisTelefone, vm.Telefone);
+
+        if (vm.Foto is { Length: > 0 })
+            ValidarFoto(vm.Foto);
 
         if (ModelState.GetFieldValidationState(nameof(vm.Email)) != ModelValidationState.Invalid
             && await _context.Usuario.AnyAsync(u => u.Email == email && u.IdUsuario != usuario.IdUsuario))
@@ -82,7 +88,8 @@ public class PerfilController : Controller
 
         if (!ModelState.IsValid)
         {
-            await PreencherMenuAsync(usuario, "Informacoes");
+            await PreencherDadosSomenteLeituraAsync(vm, usuario);
+            await PreencherMenuAsync(usuario, "Conta");
             return View(vm);
         }
 
@@ -90,8 +97,9 @@ public class PerfilController : Controller
 
         usuario.Nome = JuntarNome(vm.Nome, vm.Sobrenome);
         usuario.Email = email;
+        usuario.PaisOrigem = NormalizarPais(vm.PaisOrigem);
 
-        // Correção do erro do BCrypt usando PasswordHasher nativo do ASP.NET Core
+        // senha em branco = mantém a atual
         if (!string.IsNullOrWhiteSpace(vm.Senha))
         {
             var hasher = new PasswordHasher<Usuario>();
@@ -107,62 +115,6 @@ public class PerfilController : Controller
         ouvinte.Celular = celular;
         ouvinte.DataNasc = vm.DataNascimento?.Date;
         if (emailMudou) ouvinte.EmailVerif = false;
-
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateException ex)
-        {
-            _logger.LogError(ex, "Erro ao salvar informações do usuário {IdUsuario}", usuario.IdUsuario);
-            ModelState.AddModelError(string.Empty, "Não foi possível salvar agora. Tente novamente.");
-            await PreencherMenuAsync(usuario, "Informacoes");
-            return View(vm);
-        }
-
-        TempData["MensagemSucesso"] = "Informações pessoais atualizadas!";
-        return RedirectToAction(nameof(Informacoes));
-    }
-
-    // ------------------------------------------------------------------
-    // CONTA
-    // ------------------------------------------------------------------
-    [HttpGet]
-    public async Task<IActionResult> Conta()
-    {
-        var usuario = await CarregarUsuarioLogadoAsync();
-        if (usuario is null) return IrParaLogin();
-
-        var vm = new ContaViewModel
-        {
-            Nome = usuario.Nome,
-            PaisOrigem = NormalizarPais(usuario.PaisOrigem) // Correção do erro 'Pais' / 'Paises'
-        };
-        await PreencherDadosSomenteLeituraAsync(vm, usuario);
-        await PreencherMenuAsync(usuario, "Conta");
-        return View(vm);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
-    public async Task<IActionResult> Conta(ContaViewModel vm)
-    {
-        var usuario = await CarregarUsuarioLogadoAsync();
-        if (usuario is null) return IrParaLogin();
-
-        if (vm.Foto is { Length: > 0 })
-            ValidarFoto(vm.Foto);
-
-        if (!ModelState.IsValid)
-        {
-            await PreencherDadosSomenteLeituraAsync(vm, usuario);
-            await PreencherMenuAsync(usuario, "Conta");
-            return View(vm);
-        }
-
-        usuario.Nome = vm.Nome.Trim();
-        usuario.PaisOrigem = NormalizarPais(vm.PaisOrigem); // Correção do erro 'Paises'
 
         string? fotoAntiga = null;
         if (vm.Foto is { Length: > 0 })
@@ -189,6 +141,10 @@ public class PerfilController : Controller
         TempData["MensagemSucesso"] = "Conta atualizada!";
         return RedirectToAction(nameof(Conta));
     }
+
+    // link antigo: Informações agora fica dentro de Conta
+    [HttpGet]
+    public IActionResult Informacoes() => RedirectToAction(nameof(Conta));
 
     // ------------------------------------------------------------------
     // CONFIGURAÇÕES
@@ -424,22 +380,31 @@ public class PerfilController : Controller
         var s = (sobrenome ?? string.Empty).Trim();
         return string.IsNullOrEmpty(s) ? n : $"{n} {s}";
     }
+    private static readonly Dictionary<string, string> Ddis = new()
+    {
+        ["BR"] = "55", ["US"] = "1", ["PT"] = "351", ["AR"] = "54", ["ES"] = "34", ["GB"] = "44"
+    };
     private static (string PaisTelefone, string Telefone) SepararTelefone(string? celularCompleto)
     {
         if (string.IsNullOrWhiteSpace(celularCompleto))
-            return ("+55", string.Empty);
+            return ("BR", string.Empty);
         var limpo = celularCompleto.Trim();
         var espaco = limpo.IndexOf(' ');
-        if (espaco > 0 && limpo.StartsWith('+'))
-            return (limpo[..espaco], limpo[(espaco + 1)..].Trim());
-        return ("+55", limpo);
+        if (espaco > 0)
+        {
+            var prefixo = limpo[..espaco];
+            var numero = limpo[(espaco + 1)..].Trim();
+            var pais = Ddis.FirstOrDefault(d => "+" + d.Value == prefixo || d.Key == prefixo).Key;
+            if (pais is not null) return (pais, numero);
+        }
+        return ("BR", limpo);
     }
     private static string? JuntarTelefone(string? paisTelefone, string? telefone)
     {
         if (string.IsNullOrWhiteSpace(telefone))
             return null;
-        var pais = string.IsNullOrWhiteSpace(paisTelefone) ? "+55" : paisTelefone.Trim();
-        return $"{pais} {telefone.Trim()}";
+        var ddi = Ddis.GetValueOrDefault(paisTelefone ?? "BR", "55");
+        return $"+{ddi} {telefone.Trim()}";
     }
     // ------------------------------------------------------------------
     // Auxiliares de Upload de Foto

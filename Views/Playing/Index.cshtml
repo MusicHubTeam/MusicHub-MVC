@@ -1,7 +1,21 @@
 @model MusicHub.ViewModels.TocandoViewModel
+@inject IWebHostEnvironment Ambiente
 
 @{
-  var capa = string.IsNullOrWhiteSpace(Model.CapaUrl) ? null : Url.Content("~" + Model.CapaUrl);
+  var capaPadrao = new[] { "png", "jpg", "jpeg", "webp", "svg" }
+    .Select(ext => $"/imgs/albumpadrao.{ext}")
+    .FirstOrDefault(c => Ambiente.WebRootFileProvider.GetFileInfo(c).Exists)
+    ?? "/imgs/albumpadrao.png";
+
+  var capa = Url.Content("~" + (string.IsNullOrWhiteSpace(Model.CapaUrl) ? capaPadrao : Model.CapaUrl));
+
+  var aviso = Model.IdMusica == 0 ? "Nenhuma música tocando." : "Letra não disponível.";
+
+  // manda a música para o player mostrar capa, nome, artista e favoritar
+  if (Model.IdMusica != 0)
+  {
+    ViewData["Tocando"] = Model;
+  }
 
   var linhas = (Model.Letra ?? string.Empty)
     .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
@@ -18,7 +32,7 @@
     <section class="letra" id="letra" aria-label="Letra da música">
       @if (linhas.Length == 0)
       {
-        <p class="letra__linha letra__linha--atual flutua" data-z="60">Letra não disponível.</p>
+        <p class="letra__linha letra__linha--atual flutua" data-z="60">@aviso</p>
       }
       else
       {
