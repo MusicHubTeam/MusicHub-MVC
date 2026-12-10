@@ -1,0 +1,277 @@
+/* ==========================================================================
+   MusicHub · Tela Localização (Views/Perfil/Localizacao.cshtml)
+   Menu lateral, cores, título, botões e .perfil-cartao: Shared/menu-perfil.css
+   ========================================================================== */
+
+.localizacao {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 22px;
+}
+
+.localizacao__rotulo {
+    display: block;
+    margin: 0 0 10px 6px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--mh-texto-claro);
+}
+
+/* --------------------------------------------------------------------------
+   Busca
+   -------------------------------------------------------------------------- */
+
+.localizacao-busca__campo {
+    position: relative;
+}
+
+.localizacao-busca__input {
+    height: 64px;
+    padding-right: 70px;
+    font-size: 18px;
+}
+
+.localizacao-busca__input::-webkit-search-cancel-button {
+    filter: invert(1) opacity(0.5);
+}
+
+.localizacao-busca__botao {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--mh-texto-placeholder);
+    font-size: 18px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.localizacao-busca__botao:hover,
+.localizacao-busca__botao:focus-visible {
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--mh-texto-claro);
+    outline: none;
+}
+
+.localizacao-busca__resultados {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    left: 0;
+    z-index: 1000;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    border: 1px solid var(--mh-cartao-borda);
+    border-radius: 16px;
+    background: #1b1b1b;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.localizacao-busca__resultado {
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    line-height: 1.35;
+    color: var(--mh-texto-claro);
+    cursor: pointer;
+}
+
+.localizacao-busca__resultado small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: var(--mh-texto-placeholder);
+}
+
+.localizacao-busca__resultado:hover,
+.localizacao-busca__resultado[aria-selected="true"] {
+    background: rgba(203, 44, 91, 0.25);
+}
+
+.localizacao-busca__status {
+    min-height: 0;
+    margin: 8px 0 0 6px;
+    font-size: 14px;
+    color: var(--mh-texto-placeholder);
+}
+
+.localizacao-busca__status:empty { display: none; }
+
+.localizacao-busca__status--erro { color: var(--mh-erro); }
+
+/* --------------------------------------------------------------------------
+   Mapa
+   -------------------------------------------------------------------------- */
+
+.localizacao-mapa {
+    position: relative;
+    height: 312px;
+    overflow: hidden;
+    border: 1px solid var(--mh-cartao-borda);
+    border-radius: 20px;
+    /* Grade que aparece enquanto o mapa carrega (ou se ele não carregar) */
+    background-color: #1c1c1c;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 104px 52px;
+}
+
+.localizacao-mapa__leaflet {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: transparent;
+}
+
+.localizacao-mapa__rotulo {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    z-index: 500;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--mh-texto-claro);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+/* Pino rosa (usado no fallback sem mapa e como ícone do marcador do Leaflet) */
+.localizacao-mapa__pino,
+.localizacao-pino {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--mh-rosa-forte);
+    box-shadow: 0 0 0 8px rgba(203, 44, 91, 0.25), 0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.localizacao-mapa__pino::after,
+.localizacao-pino::after {
+    content: "";
+    display: block;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+}
+
+.localizacao-mapa__pino {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 400;
+    transform: translate(-50%, -50%);
+}
+
+.localizacao-mapa__pino[hidden],
+.localizacao-mapa--com-leaflet .localizacao-mapa__pino {
+    display: none;
+}
+
+/* Ajustes visuais do Leaflet para o tema escuro */
+.localizacao-mapa .leaflet-container {
+    background: transparent; /* deixa a grade aparecer enquanto os blocos do mapa carregam */
+    font-family: var(--mh-fonte);
+}
+
+.localizacao-mapa .leaflet-bar a {
+    border-bottom-color: #333333;
+    background: #242424;
+    color: var(--mh-texto-claro);
+}
+
+.localizacao-mapa .leaflet-bar a:hover {
+    background: #333333;
+}
+
+.localizacao-mapa .leaflet-control-attribution {
+    background: rgba(0, 0, 0, 0.55);
+    color: #9a9a9a;
+}
+
+.localizacao-mapa .leaflet-control-attribution a {
+    color: #d0d0d0;
+}
+
+.localizacao-mapa .leaflet-div-icon {
+    border: 0;
+    background: transparent;
+}
+
+/* --------------------------------------------------------------------------
+   Endereço selecionado
+   -------------------------------------------------------------------------- */
+
+.localizacao-endereco {
+    padding: 22px 28px 24px;
+}
+
+.localizacao-endereco__titulo {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--mh-texto-claro);
+}
+
+.localizacao-endereco__rua {
+    margin: 18px 0 0;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--mh-texto-claro);
+}
+
+.localizacao-endereco__detalhes {
+    margin: 6px 0 0;
+    font-size: 15px;
+    color: var(--mh-texto-rotulo);
+}
+
+.localizacao-endereco .campo__erro {
+    display: block;
+    margin-top: 10px;
+}
+
+/* --------------------------------------------------------------------------
+   Botões
+   -------------------------------------------------------------------------- */
+
+.localizacao-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 6px;
+    padding-right: 24px;
+}
+
+.localizacao-acoes .botao--rosa {
+    min-width: 220px;
+}
+
+@media (max-width: 900px) {
+    .localizacao-acoes {
+        justify-content: center;
+        padding-right: 0;
+    }
+}
+
+@media (max-width: 720px) {
+    .localizacao-mapa { height: 260px; }
+}

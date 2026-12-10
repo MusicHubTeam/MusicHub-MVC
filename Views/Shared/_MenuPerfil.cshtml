@@ -1,0 +1,51 @@
+@using MusicHub.ViewModels
+@model PerfilMenuViewModel
+@*
+    Menu lateral da área de perfil/configurações.
+    Renderizado pelo _LayoutPerfil.cshtml — as views NÃO precisam copiar este HTML.
+    O item destacado vem de PerfilMenuViewModel.MenuAtivo (nome da action).
+    Estilos: wwwroot/css/Shared/menu-perfil.css
+*@
+@{
+    var itens = new[]
+    {
+        new { Action = "Conta",               Rotulo = "Conta",            Icone = "fa-regular fa-circle-user",  Escuro = false },
+        new { Action = "Configuracoes",       Rotulo = "Configurações",    Icone = "fa-solid fa-gear",           Escuro = false },
+        new { Action = "Informacoes",         Rotulo = "Informações",      Icone = "fa-solid fa-circle-info",    Escuro = false },
+        new { Action = "Pagamentos",          Rotulo = "Pagamentos",       Icone = "fa-solid fa-credit-card",    Escuro = false },
+        new { Action = "Localizacao",         Rotulo = "Localização",      Icone = "fa-solid fa-location-dot",   Escuro = false },
+        new { Action = "PerguntasFrequentes", Rotulo = "Preciso de ajuda", Icone = "fa-solid fa-circle-question", Escuro = true }
+    };
+}
+
+<aside class="perfil-menu" aria-label="Menu do perfil">
+    <div class="perfil-usuario">
+        <img class="perfil-usuario__foto" src="@Url.Content(Model.FotoUrl)" alt="Foto de perfil de @Model.Nome"
+             width="146" height="147" />
+        <p class="perfil-usuario__nome">@Model.Nome</p>
+        <p class="perfil-usuario__plano">@Model.Plano</p>
+    </div>
+
+    <nav class="perfil-nav">
+        @foreach (var item in itens)
+        {
+            var ativo = string.Equals(item.Action, Model.MenuAtivo, StringComparison.OrdinalIgnoreCase);
+            var classes = "perfil-nav__item"
+                          + (item.Escuro ? " perfil-nav__item--escuro" : "")
+                          + (ativo ? " perfil-nav__item--ativo" : "");
+
+            <a asp-controller="Perfil" asp-action="@item.Action" class="@classes"
+               aria-current="@(ativo ? "page" : null)">
+                <span class="perfil-nav__icone" aria-hidden="true"><i class="@item.Icone"></i></span>
+                @item.Rotulo
+            </a>
+        }
+
+        <form asp-controller="Perfil" asp-action="Sair" method="post" class="perfil-nav__form">
+            <button type="submit" class="perfil-nav__item perfil-nav__item--escuro">
+                <span class="perfil-nav__icone" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></span>
+                Sair
+            </button>
+        </form>
+    </nav>
+</aside>

@@ -12,27 +12,22 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
+// Configura a conexão com o banco de dados.
+var conexao = builder.Configuration.GetConnectionString("ConexaoPadrao");
 builder.Services.AddDbContext<MusicHubContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("ConexaoPadrao")
-    )
+    options.UseSqlServer(conexao)
 );
 
-// Registra o serviço de hash de senhas
+// Registra o serviço de hash de senhas.
 builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 
-// Configura a autenticação por Cookies
-
-builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
-
+// Configura a autenticação por Cookies.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
         options.LoginPath = "/Login/Index";
         options.AccessDeniedPath = "/Login/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        options.AccessDeniedPath = "/Home/AcessoNegado";
-        options.ExpireTimeSpan = TimeSpan.FromHours(2);
     });
 
 var app = builder.Build();
@@ -45,13 +40,15 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
-app.UseAuthentication(); // Deve vir sempre antes de UseAuthorization
-app.UseAuthentication();
+
+app.UseAuthentication(); // Deve vir sempre antes de UseAuthorization.
 app.UseAuthorization();
+
 app.MapStaticAssets();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Login}/{action=Index}/{id?}")
     .WithStaticAssets();
-app.Run();
+
 app.Run();

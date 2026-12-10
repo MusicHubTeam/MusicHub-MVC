@@ -15,7 +15,7 @@ public class PerfilController : Controller
 {
     private const long TamanhoMaximoFoto = 5 * 1024 * 1024; // 5 MB
     private const string PastaFotos = "uploads/perfil";
-    private const string FotoPadrao = "/images/perfil-padrao.png";
+    private const string FotoPadrao = "/imgs/perfil/avatar-padrao.svg";
     private static readonly string[] ExtensoesFoto = { ".jpg", ".jpeg", ".png", ".webp" };
 
     private readonly MusicHubContext _context;
@@ -191,6 +191,136 @@ public class PerfilController : Controller
     }
 
     // ------------------------------------------------------------------
+    // CONFIGURAÇÕES
+    // ------------------------------------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> Configuracoes()
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        var model = new ConfiguracoesViewModel
+        {
+            AjusteGrave = 50,
+            Notificacoes = true,
+            SincronizacaoNuvem = true
+        };
+
+        await PreencherMenuAsync(usuario, "Configuracoes");
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Configuracoes(ConfiguracoesViewModel model)
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        if (!ModelState.IsValid)
+        {
+            await PreencherMenuAsync(usuario, "Configuracoes");
+            return View(model);
+        }
+        return RedirectToAction(nameof(Configuracoes));
+    }
+
+    // ------------------------------------------------------------------
+    // PAGAMENTOS
+    // ------------------------------------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> Pagamentos()
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        var agora = DateTime.Now;
+        var assinaturas = await _context.Assinatura
+            .Include(a => a.IdPlanoNavigation)
+            .Where(a => a.IdUsuario == usuario.IdUsuario)
+            .OrderByDescending(a => a.DataInicio)
+            .ToListAsync();
+
+        var atual = assinaturas.FirstOrDefault(a =>
+            a.DataInicio <= agora && (a.DataFinal == null || a.DataFinal >= agora));
+
+        var vm = new PagamentosViewModel
+        {
+            // Ainda não existe tabela de cartões no banco: a tela mostra "nenhum cartão".
+            Cartao = null,
+            Historico = MontarHistoricoPagamentos(assinaturas, agora)
+        };
+
+        if (atual is not null)
+        {
+            vm.NomePlano = atual.IdPlanoNavigation.Nome;
+            vm.DescricaoPlano = atual.IdPlanoNavigation.Descricao;
+            vm.ImagemPlano = atual.IdPlanoNavigation.CaminhoImagem;
+            vm.PrecoMensal = atual.IdPlanoNavigation.Preco;
+            vm.PlanoAtivo = true;
+
+            if (vm.PrecoMensal > 0)
+            {
+                var proxima = ProximaDataMensal(atual.DataInicio, agora);
+                if (atual.DataFinal is { } fim && proxima > fim)
+                    vm.DataTermino = fim;
+                else
+                    vm.ProximaCobranca = proxima;
+            }
+        }
+
+        await PreencherMenuAsync(usuario, "Pagamentos");
+        return View(vm);
+    }
+
+    // ------------------------------------------------------------------
+    // LOCALIZAÇÃO
+    // ------------------------------------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> Localizacao()
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        var vm = LerLocalizacaoSalva(usuario.IdUsuario) ?? new LocalizacaoViewModel();
+
+        await PreencherMenuAsync(usuario, "Localizacao");
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Localizacao(LocalizacaoViewModel vm)
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        if (!ModelState.IsValid)
+        {
+            await PreencherMenuAsync(usuario, "Localizacao");
+            return View(vm);
+        }
+
+        SalvarLocalizacao(usuario.IdUsuario, vm);
+
+        TempData["MensagemSucesso"] = "Localização salva!";
+        return RedirectToAction(nameof(Localizacao));
+    }
+
+    // ------------------------------------------------------------------
+    // PERGUNTAS FREQUENTES ("Preciso de ajuda")
+    // ------------------------------------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> PerguntasFrequentes()
+    {
+        var usuario = await CarregarUsuarioLogadoAsync();
+        if (usuario is null) return IrParaLogin();
+
+        await PreencherMenuAsync(usuario, "PerguntasFrequentes");
+        return View();
+    }
+
+    // ------------------------------------------------------------------
     // SAIR
     // ------------------------------------------------------------------
     [HttpPost]
@@ -345,5 +475,93 @@ public class PerfilController : Controller
         {
             _logger.LogWarning(ex, "Não foi possível apagar a foto antiga {Arquivo}", arquivo);
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Auxiliares de Pagamentos
+    // ------------------------------------------------------------------
+    private const int MaxItensHistorico = 3; // o layout do Figma mostra as 3 últimas
+
+    /// <summary>
+    /// Gera uma cobrança por mês de cada assinatura paga, do início até hoje
+    /// (ou até a data final), e devolve as mais recentes.
+    /// </summary>
+    private static List<PagamentoHistoricoViewModel> MontarHistoricoPagamentos(
+        IEnumerable<Assinatura> assinaturas, DateTime agora)
+    {
+        var historico = new List<PagamentoHistoricoViewModel>();
+
+        foreach (var assinatura in assinaturas)
+        {
+            var plano = assinatura.IdPlanoNavigation;
+            if (plano is null || plano.Preco <= 0) continue;
+
+            var limite = assinatura.DataFinal is { } fim && fim < agora ? fim : agora;
+            var data = assinatura.DataInicio;
+
+            for (var mes = 0; data <= limite && mes < 120; mes++)
+            {
+                historico.Add(new PagamentoHistoricoViewModel
+                {
+                    Data = data,
+                    Descricao = $"{plano.Nome} Mensal",
+                    Valor = plano.Preco,
+                    Status = "Pago"
+                });
+                data = assinatura.DataInicio.AddMonths(mes + 1);
+            }
+        }
+
+        return historico
+            .OrderByDescending(h => h.Data)
+            .Take(MaxItensHistorico)
+            .ToList();
+    }
+
+    /// <summary>Próximo "aniversário" mensal da assinatura depois de hoje.</summary>
+    private static DateTime ProximaDataMensal(DateTime inicio, DateTime agora)
+    {
+        var meses = ((agora.Year - inicio.Year) * 12) + agora.Month - inicio.Month;
+        var proxima = inicio.AddMonths(Math.Max(meses, 0));
+        return proxima.Date <= agora.Date ? inicio.AddMonths(Math.Max(meses, 0) + 1) : proxima;
+    }
+
+    // ------------------------------------------------------------------
+    // Auxiliares de Localização
+    // ------------------------------------------------------------------
+    // O banco ainda não tem colunas de endereço, então o local escolhido fica
+    // num cookie (um por usuário). Quando existir uma tabela/coluna para isso,
+    // basta trocar estes dois métodos.
+    private const string CookieLocalizacao = "MusicHub.Localizacao";
+
+    private sealed record LocalizacaoSalva(int IdUsuario, LocalizacaoViewModel Local);
+
+    private LocalizacaoViewModel? LerLocalizacaoSalva(int idUsuario)
+    {
+        if (!Request.Cookies.TryGetValue(CookieLocalizacao, out var json) || string.IsNullOrWhiteSpace(json))
+            return null;
+
+        try
+        {
+            var salvo = System.Text.Json.JsonSerializer.Deserialize<LocalizacaoSalva>(json);
+            return salvo is not null && salvo.IdUsuario == idUsuario ? salvo.Local : null;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private void SalvarLocalizacao(int idUsuario, LocalizacaoViewModel local)
+    {
+        var json = System.Text.Json.JsonSerializer.Serialize(new LocalizacaoSalva(idUsuario, local));
+        Response.Cookies.Append(CookieLocalizacao, json, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = Request.IsHttps,
+            SameSite = SameSiteMode.Lax,
+            IsEssential = true,
+            Expires = DateTimeOffset.UtcNow.AddYears(1)
+        });
     }
 }

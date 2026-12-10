@@ -15,13 +15,3 @@
             --field-width: 275px;
             --radius-pill: 30px;
         }
-.body{
-    position: relative;
-    margin: 0;
-    min-height: 100vh;
-    background-color: var(--mh-fundo);
-    color: var(--mh-texto-claro);
-    font-family: var(--mh-fonte);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}

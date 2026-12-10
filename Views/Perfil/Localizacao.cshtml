@@ -1,0 +1,78 @@
+@using MusicHub.ViewModels
+@model LocalizacaoViewModel
+@{
+    ViewData["Title"] = "Localização";
+    Layout = "_LayoutPerfil";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="~/css/localizacao.css" asp-append-version="true" />
+}
+
+<header class="perfil-cabecalho">
+    <h1 class="perfil-titulo perfil-titulo--esquerda">Localização</h1>
+    <p class="perfil-subtitulo">Encontre e salve o local onde você deseja receber recomendações</p>
+</header>
+
+<form asp-action="Localizacao" method="post" class="localizacao" novalidate data-form-localizacao>
+    <div asp-validation-summary="ModelOnly" class="perfil-erros"></div>
+
+    @* Busca *@
+    <div class="localizacao-busca">
+        <label for="busca-local" class="localizacao__rotulo">Buscar localização</label>
+        <div class="localizacao-busca__campo">
+            <input id="busca-local" type="search" class="campo__input localizacao-busca__input"
+                   placeholder="Digite um endereço, cidade ou CEP" autocomplete="off"
+                   aria-controls="resultados-local" aria-expanded="false" data-busca-input />
+            <button type="button" class="localizacao-busca__botao" aria-label="Buscar" data-busca-botao>
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </button>
+            <ul id="resultados-local" class="localizacao-busca__resultados" role="listbox"
+                aria-label="Resultados da busca" hidden data-busca-resultados></ul>
+        </div>
+        <p class="localizacao-busca__status" aria-live="polite" data-busca-status></p>
+    </div>
+
+    @* Mapa *@
+    <div class="localizacao-mapa" data-mapa
+         data-lat="@Model.Latitude" data-lng="@Model.Longitude">
+        <span class="localizacao-mapa__rotulo">Local selecionado</span>
+        <div class="localizacao-mapa__leaflet" data-mapa-leaflet></div>
+        <span class="localizacao-mapa__pino" aria-hidden="true" hidden="@(!Model.TemLocal)" data-mapa-pino></span>
+    </div>
+
+    @* Endereço escolhido *@
+    <section class="perfil-cartao localizacao-endereco" aria-live="polite">
+        <h2 class="localizacao-endereco__titulo">Endereço selecionado</h2>
+        <p class="localizacao-endereco__rua" data-endereco-texto>
+            @(Model.TemLocal ? Model.Endereco : "Nenhum local selecionado")
+        </p>
+        <p class="localizacao-endereco__detalhes" data-detalhes-texto>
+            @(Model.TemLocal ? Model.Detalhes : "Busque um endereço ou clique no mapa.")
+        </p>
+        <span asp-validation-for="Endereco" class="campo__erro" data-endereco-erro></span>
+    </section>
+
+    @* Valores enviados ao servidor (preenchidos pelo localizacao.js) *@
+    <input asp-for="Endereco" type="hidden" data-campo="endereco" />
+    <input asp-for="Bairro" type="hidden" data-campo="bairro" />
+    <input asp-for="Cidade" type="hidden" data-campo="cidade" />
+    <input asp-for="Estado" type="hidden" data-campo="estado" />
+    <input asp-for="Cep" type="hidden" data-campo="cep" />
+    <input asp-for="Pais" type="hidden" data-campo="pais" />
+    <input asp-for="Latitude" type="hidden" data-campo="latitude" />
+    <input asp-for="Longitude" type="hidden" data-campo="longitude" />
+
+    <div class="localizacao-acoes">
+        <a asp-action="Localizacao" class="botao botao--pequeno botao--cancelar">Cancelar</a>
+        <button type="submit" class="botao botao--pequeno botao--rosa">Salvar localização</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
+            crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="~/js/localizacao.js" asp-append-version="true"></script>
+}
