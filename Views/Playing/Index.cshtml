@@ -1,0 +1,47 @@
+@model MusicHub.ViewModels.TocandoViewModel
+@inject IWebHostEnvironment Ambiente
+
+@{
+  var capaPadrao = new[] { "png", "jpg", "jpeg", "webp", "svg" }
+    .Select(ext => $"/imgs/albumpadrao.{ext}")
+    .FirstOrDefault(c => Ambiente.WebRootFileProvider.GetFileInfo(c).Exists)
+    ?? "/imgs/albumpadrao.png";
+
+  var capa = Url.Content("~" + (string.IsNullOrWhiteSpace(Model.CapaUrl) ? capaPadrao : Model.CapaUrl));
+
+  var aviso = Model.IdMusica == 0 ? "Nenhuma música tocando." : "Letra não disponível.";
+
+  // manda a música para o player mostrar capa, nome, artista e favoritar
+  if (Model.IdMusica != 0)
+  {
+    ViewData["Tocando"] = Model;
+  }
+
+  var linhas = (Model.Letra ?? string.Empty)
+    .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
+
+<body class="musica-page">
+  <div class="page-bg">
+  </div>
+
+  <main class="musica" data-id-musica="@Model.IdMusica">
+    <mh-album-3d class="musica__album" id="album-3d" src="@capa" alt="Capa de @Model.Titulo"
+      data-cor-dinamica></mh-album-3d>
+
+    <section class="letra" id="letra" aria-label="Letra da música">
+      @if (linhas.Length == 0)
+      {
+        <p class="letra__linha letra__linha--atual flutua" data-z="60">@aviso</p>
+      }
+      else
+      {
+        @for (var i = 0; i < linhas.Length; i++)
+        {
+          <p class="letra__linha flutua@(i == 0 ? " letra__linha--atual" : "")">@linhas[i]</p>
+        }
+      }
+    </section>
+  </main>
+
+</body>

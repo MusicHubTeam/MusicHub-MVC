@@ -1,0 +1,392 @@
+@model MusicHub.ViewModels.CadastrarUsuarioViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar - MusicHub</title>
+    <link href="https://googleapis.com"
+          rel="stylesheet">
+    <link rel="stylesheet" href="~/css/global.css" asp-append-version="true">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: var(--font-main);
+            color: var(--color-white);
+            background-color: var(--color-wine);
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .pagina-form {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px;
+            background: url(/imgs/Shared/bg-pattern.svg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+
+        .card-form {
+            isolation: isolate; /* mantém o fundo do card (::before) na frente do papel de parede */
+            position: relative;
+            width: 680px;
+            max-width: 100%;
+            min-height: 530px;
+            padding: 40px 32px;
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow:
+                inset 3px 3px 0.5px -3.5px rgba(255, 255, 255, 0.12),
+                inset 2px 2px 1px -2px rgba(255, 255, 255, 0.2),
+                inset -2px -2px 1px -2px rgba(255, 255, 255, 0.2),
+                inset 0 0 22px 0 rgba(242, 242, 242, 0.12);
+        }
+
+        .card-form::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: rgba(25, 3, 11, 0.75);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        .card-form h2 {
+            font-family: var(--font-sf);
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 6px;
+            background: linear-gradient(to right, var(--color-pink), var(--color-pink-light));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .card-form p {
+            text-align: center;
+        }
+
+        .erro-msg {
+            width: 100%;
+            max-width: 100%;
+            padding: 8px 14px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: rgba(255, 77, 109, 0.2);
+            border: 1px solid #ff8fa3;
+            color: #ffccd5;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .form-cadastro {
+            width: 100%;
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .campo + .campo {
+            margin-top: 10px;
+        }
+
+        .campo__label {
+            padding-left: 10px;
+            margin: 5px 0 10px;
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 19px;
+            color: var(--color-white);
+        }
+
+        .campo__input {
+            width: 100%;
+            height: 48px;
+            padding: 0 21px;
+            border: none;
+            border-radius: var(--radius-pill);
+            background: var(--color-white);
+            color: var(--color-black);
+            font-size: 15px;
+            outline: none;
+        }
+
+
+        .campo__input::placeholder {
+            color: var(--color-placeholder);
+        }
+
+        .campo__input:focus-visible {
+            box-shadow: 0 0 0 2px var(--color-pink-light);
+        }
+
+        .campo__erro {
+            padding-left: 12px;
+            margin-top: 4px;
+            font-size: 12px;
+            color: #ffb3c6;
+        }
+
+        .btn-cadastrar {
+            align-self: center;
+            margin-top: 20px;
+            padding: 10px 40px;
+            border: none;
+            border-radius: 10px;
+            background: var(--color-pink);
+            color: var(--color-white);
+            font-family: var(--font-sf);
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+
+        .btn-cadastrar:hover {
+            filter: brightness(1.1);
+        }
+
+        .link-login {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 14px;
+            color: var(--color-white);
+            text-align: center;
+        }
+
+        .link-login a {
+            color: var(--color-white);
+            font-weight: 600;
+            text-decoration: underline;
+        }
+
+        /* Dados à esquerda, foto no topo direito */
+        .cadastro-topo {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 200px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .cadastro-linha {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .cadastro-linha .campo + .campo {
+            margin-top: 0;
+        }
+
+        .cadastro-topo + .campo {
+            margin-top: 10px;
+        }
+
+        select.campo__input {
+            cursor: pointer;
+        }
+
+        .foto {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            text-align: center;
+        }
+
+        .foto__preview {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        /* o input fica invisível; quem aparece é o botão (label) */
+        .foto__input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+        }
+
+        .foto__botao {
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.15);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .foto__botao:hover,
+        .foto__input:focus-visible + .foto__botao {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .foto__ajuda {
+            font-size: 12px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.65);
+        }
+
+        @@media (max-width: 620px) {
+            .cadastro-topo,
+            .cadastro-linha {
+                grid-template-columns: 1fr;
+            }
+
+            .foto {
+                order: -1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="~/css/Shared/entrada.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="pagina-form">
+        <div class="card-form">
+            <h2>Crie sua conta</h2>
+            <p style="color:var(--texto-cinza); font-size:0.85rem; margin-bottom:20px;">
+                Junte-se ao MusicHub e aproveite o melhor do mundo da música.
+            </p>
+
+            @if (ViewBag.Erro != null)
+            {
+                <div class="erro-msg">@ViewBag.Erro</div>
+            }
+
+            <div asp-validation-summary="ModelOnly" class="erro-msg"></div>
+
+            <form class="form-cadastro" method="post" action="/Login/Cadastrar" enctype="multipart/form-data" id="form-cadastro" novalidate>
+                @Html.AntiForgeryToken()
+
+                <div class="cadastro-topo">
+                    <div>
+                        <div class="campo">
+                            <label class="campo__label" for="nome-cadastro">Nome de usuário</label>
+                            <input class="campo__input" type="text" id="nome-cadastro" name="Nome" value="@Model?.Nome"
+                                   placeholder="Ex.: JoaoSilva" autocomplete="name" required>
+                            <span class="campo__erro" asp-validation-for="Nome"></span>
+                        </div>
+
+                        <div class="campo">
+                            <label class="campo__label" for="email-cadastro">E-mail</label>
+                            <input class="campo__input" type="email" id="email-cadastro" name="Email" value="@Model?.Email"
+                                   placeholder="Ex.: example@gmail.com" autocomplete="email" required>
+                            <span class="campo__erro" asp-validation-for="Email"></span>
+                        </div>
+                    </div>
+
+                    <div class="foto">
+                        <img class="foto__preview" id="foto-preview" src="~/imgs/perfil/avatar-padrao.svg"
+                             alt="Pré-visualização da foto de perfil">
+
+                        <input class="foto__input" type="file" id="foto-cadastro" name="Foto"
+                               accept=".jpg,.jpeg,.png,.gif,.webp">
+                        <label class="foto__botao" for="foto-cadastro">Escolher foto</label>
+
+                        <p class="foto__ajuda">Opcional<br>JPG, PNG, GIF ou WEBP<br>Máximo de 5 MB</p>
+
+                        <span class="campo__erro" id="foto-erro" asp-validation-for="Foto"></span>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label class="campo__label" for="pais-cadastro">País de origem (opcional)</label>
+                    <select class="campo__input" id="pais-cadastro" name="PaisOrigem" autocomplete="country">
+                        <option value="">Selecione um país</option>
+                        @foreach (var pais in MusicHub.ViewModels.PaisValidoAttribute.ListaPaises)
+                        {
+                            <option value="@pais.Codigo" selected="@(pais.Codigo == Model?.PaisOrigem)">@pais.Nome</option>
+                        }
+                    </select>
+                    <span class="campo__erro" asp-validation-for="PaisOrigem"></span>
+                </div>
+
+                <div class="cadastro-linha">
+                    <div class="campo">
+                        <label class="campo__label" for="senha-cadastro">Senha</label>
+                        <input class="campo__input" type="password" id="senha-cadastro" name="Senha"
+                               placeholder="Mínimo 8 caracteres" autocomplete="new-password" required>
+                        <span class="campo__erro" asp-validation-for="Senha"></span>
+                    </div>
+
+                    <div class="campo">
+                        <label class="campo__label" for="confirmar-senha-cadastro">Confirmar senha</label>
+                        <input class="campo__input" type="password" id="confirmar-senha-cadastro" name="ConfirmarSenha"
+                               placeholder="Repita sua senha" autocomplete="new-password" required>
+                        <span class="campo__erro" asp-validation-for="ConfirmarSenha"></span>
+                    </div>
+                </div>
+
+                <button class="btn-cadastrar" type="submit">Cadastrar</button>
+
+                <p class="link-login">
+                    Já tem uma conta? <a href="/Login/Index">Entrar</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            const input = document.getElementById('foto-cadastro');
+            const preview = document.getElementById('foto-preview');
+            const erro = document.getElementById('foto-erro');
+            const fotoPadrao = preview.src;
+            const formatos = /\.(jpe?g|png|gif|webp)$/i;
+            const tamanhoMaximo = 5 * 1024 * 1024; // 5 MB
+
+            input.addEventListener('change', () => {
+                const arquivo = input.files[0];
+                erro.textContent = '';
+                preview.src = fotoPadrao;
+                if (!arquivo) return;
+
+                if (!formatos.test(arquivo.name)) {
+                    erro.textContent = 'Formato não permitido.';
+                    input.value = '';
+                } else if (arquivo.size > tamanhoMaximo) {
+                    erro.textContent = 'A foto passa de 5 MB.';
+                    input.value = '';
+                } else {
+                    preview.src = URL.createObjectURL(arquivo);
+                }
+            });
+        })();
+    </script>
+</body>
+
+</html>

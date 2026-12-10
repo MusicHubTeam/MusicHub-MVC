@@ -1,0 +1,64 @@
+@using MusicHub.ViewModels
+@*
+    Layout da área de perfil/configurações (Conta, Configurações,
+    Pagamentos, Localização e Perguntas Frequentes).
+    Usa o _Layout do site (header, barra lateral e player) e adiciona as abas.
+
+    Para usar numa view:   Layout = "_LayoutPerfil";
+    No controller, chame PreencherMenuAsync(usuario, "NomeDaAction") para
+    marcar a aba ativa.
+
+    CSS extra de uma tela: @section Styles { <link rel="stylesheet" ... /> }
+    JS extra de uma tela:  @section Scripts { <script ...></script> }
+*@
+@{
+    Layout = "_Layout";
+    ViewData["Ondas"] = true;
+    ViewData["OndasAtivas"] = true; // troque para false para desligar as ondas no perfil
+
+    var menu = ViewData["PerfilMenu"] as PerfilMenuViewModel ?? new PerfilMenuViewModel();
+    var mensagemSucesso = TempData["MensagemSucesso"] as string;
+
+    var abas = new[]
+    {
+        new { Action = "Conta",               Rotulo = "Conta",         Icone = "fa-regular fa-circle-user" },
+        new { Action = "Configuracoes",       Rotulo = "Configurações", Icone = "fa-solid fa-gear" },
+        new { Action = "Pagamentos",          Rotulo = "Pagamentos",    Icone = "fa-solid fa-credit-card" },
+        new { Action = "Localizacao",         Rotulo = "Localização",   Icone = "fa-solid fa-location-dot" },
+        new { Action = "PerguntasFrequentes", Rotulo = "Ajuda",         Icone = "fa-solid fa-circle-question" }
+    };
+}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
+<link rel="stylesheet" href="~/css/Shared/menu-perfil.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/perfil.css" asp-append-version="true" />
+@await RenderSectionAsync("Styles", required: false)
+<link rel="stylesheet" href="~/css/configuracoes.css" asp-append-version="true" />
+
+@if (!string.IsNullOrEmpty(mensagemSucesso))
+{
+    <div class="perfil-aviso" role="status">@mensagemSucesso</div>
+}
+
+<div class="config-pagina">
+
+    <nav class="config-abas" aria-label="Menu do perfil">
+        @foreach (var aba in abas)
+        {
+            var ativa = string.Equals(aba.Action, menu.MenuAtivo, StringComparison.OrdinalIgnoreCase);
+            <a asp-controller="Perfil" asp-action="@aba.Action"
+               class="config-aba @(ativa ? "config-aba--ativa" : "")"
+               aria-current="@(ativa ? "page" : null)">
+                <i class="@aba.Icone" aria-hidden="true"></i> @aba.Rotulo
+            </a>
+        }
+    </nav>
+
+    @RenderBody()
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/perfil.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+}

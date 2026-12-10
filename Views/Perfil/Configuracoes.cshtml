@@ -1,0 +1,69 @@
+@model MusicHub.ViewModels.ConfiguracoesViewModel
+@{
+    ViewData["Title"] = "Configurações";
+    Layout = "_LayoutPerfil"; // abas do perfil + visual de vidro
+}
+
+<h1 class="config-titulo">Configurações</h1>
+
+<form asp-action="Configuracoes" method="post" class="config-card">
+
+    <div class="config-linha config-linha--coluna">
+        <div class="config-info">
+            <i class="fa-solid fa-volume-high config-icone" aria-hidden="true"></i>
+            <div>
+                <label asp-for="AjusteGrave" for="ajusteGraveRange" class="config-rotulo">Ajuste de grave</label>
+                <p class="config-descricao">Reforce ou suavize os sons graves.</p>
+            </div>
+            <output class="config-valor" id="ajusteGraveValor" for="ajusteGraveRange"></output>
+        </div>
+        <input asp-for="AjusteGrave" type="range" min="0" max="100" class="config-slider" id="ajusteGraveRange" />
+    </div>
+
+    <label class="config-linha">
+        <span class="config-info">
+            <i class="fa-solid fa-bell config-icone" aria-hidden="true"></i>
+            <span>
+                <span class="config-rotulo">Notificações</span>
+                <span class="config-descricao">Receba avisos de lançamentos e novidades.</span>
+            </span>
+        </span>
+        <span class="config-switch">
+            <input asp-for="Notificacoes" type="checkbox" />
+            <span class="config-switch__trilho"></span>
+        </span>
+    </label>
+
+    <label class="config-linha">
+        <span class="config-info">
+            <i class="fa-solid fa-cloud config-icone" aria-hidden="true"></i>
+            <span>
+                <span class="config-rotulo">Sincronização com a nuvem</span>
+                <span class="config-descricao">Mantenha suas playlists em todos os aparelhos.</span>
+            </span>
+        </span>
+        <span class="config-switch">
+            <input asp-for="SincronizacaoNuvem" type="checkbox" />
+            <span class="config-switch__trilho"></span>
+        </span>
+    </label>
+
+    <div class="config-acoes">
+        <a asp-action="Configuracoes" class="config-botao">Cancelar</a>
+        <button type="submit" class="config-botao config-botao--salvar">Salvar</button>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        const slider = document.getElementById('ajusteGraveRange');
+        const valor = document.getElementById('ajusteGraveValor');
+        function atualizarSlider() {
+            const pct = ((slider.value - slider.min) / (slider.max - slider.min)) * 100;
+            slider.style.background = `linear-gradient(90deg, #ffffff ${pct}%, rgba(255, 255, 255, 0.18) ${pct}%)`;
+            valor.textContent = `${slider.value}%`;
+        }
+        slider.addEventListener('input', atualizarSlider);
+        atualizarSlider();
+    </script>
+}

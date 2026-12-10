@@ -39,6 +39,7 @@ public class PlaylistController : Controller
         List<Playlist> playlists = await _context.Playlist
         .Include(p => p.IdMusicaNavigation)
         .Include(p => p.IdOuvinteNavigation)
+        // .Include(p => p.CaminhoImagemCapa)
         .OrderBy(p => p.Titulo)
         .ToListAsync();
 
@@ -76,7 +77,7 @@ public class PlaylistController : Controller
     [HttpGet]
     public async Task<IActionResult> EditarPlaylist(int id)
     {
-       int usuarioLogadoId = ObterUsuarioLogadoId();
+        int usuarioLogadoId = ObterUsuarioLogadoId();
 
         var playlist = await _context.Playlist.FindAsync(id);
 
@@ -95,7 +96,7 @@ public class PlaylistController : Controller
         return View(playlist);
     }
 
-     [HttpPost]
+    [HttpPost]
     public async Task<IActionResult> EditarPlaylist(int id, Playlist playlistAtualizada)
     {
         if (id != playlistAtualizada.IdPlaylist)
@@ -151,32 +152,50 @@ public class PlaylistController : Controller
         var curtidaExistente = await _context.Favorito
         .FirstOrDefaultAsync(f => f.IdFav == model.IdFav);
 
-    if (curtidaExistente == null)
-    {
-        Favorito novoFav = new Favorito
+        if (curtidaExistente == null)
         {
-            IdMusica = model.IdMusica,
-            IdFav = model.IdFav,
-            DataCurtida = DateTime.Now 
-        };
-        
-        _context.Favorito.Add(novoFav);
+            Favorito novoFav = new Favorito
+            {
+                IdMusica = model.IdMusica,
+                IdFav = model.IdFav,
+                DataCurtida = DateTime.Now
+            };
+
+            _context.Favorito.Add(novoFav);
+        }
+        else
+        {
+            _context.Favorito.Remove(curtidaExistente);
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { favoritado = curtidaExistente == null });
+
+
     }
-    else
-    {
-        _context.Favorito.Remove(curtidaExistente);
-    }
 
-    await _context.SaveChangesAsync();
-
-    return Ok(new { favoritado = curtidaExistente == null });
-
-
-    }
-    
     //----------------- buton de ordem aleatoria -------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> OrdemAleatoria(int id)
+    {
+        var musicas = await _context.PlaylistMusica // Ajuste para o nome da sua tabela de ligação
+            .Where(pm => pm.IdPlaylist == id)
+            .Select(pm => pm.IdMusicaNavigation)
+            .ToArrayAsync();
+
+        Random.Shared.Shuffle(musicas);
+
+        return View("Detalhes", musicas);
+    }
+
+    // //----------------- buton de baixar playlist -------------------------------------
 
 
+    // //----------------- buton de play -------------------------------------
 
-    //----------------- buton de baixar playlist -------------------------------------
+
+    // //----------------- parte de mostrar qntas musicas tem no album e os min -------------------------------------
+
+
 }

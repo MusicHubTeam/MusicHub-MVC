@@ -1,23 +1,78 @@
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject MusicHub.Data.MusicHubContext Banco
+
 @{
-    var avatar = ViewData["Avatar"] as string;
     var caminhoAssets = ViewData["CaminhoAssets"] as string ?? "/imgs";
+
+    // Foto do usuário logado; sem foto (ou sem login) usa a padrão
+    string? avatar = null;
+    if (int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var idUsuario))
+    {
+        avatar = await Banco.Usuario
+            .Where(u => u.IdUsuario == idUsuario)
+            .Select(u => u.CaminhoFotoPerfil)
+            .FirstOrDefaultAsync();
+    }
+
+    if (string.IsNullOrWhiteSpace(avatar))
+    {
+        avatar = "/imgs/perfil/avatar-padrao.svg";
+    }
 }
 
 <header class="topbar">
-    <a class="topbar__logo" href="#">
+    <a class="topbar__logo" asp-controller="Home" asp-action="Index">
         <img src="@caminhoAssets/logo-hub.svg" alt="MusicHub" width="102" height="40">
     </a>
 
-    <form class="search" role="search" id="search-form">
+    <form class="search" role="search" id="search-form" method="get" asp-controller="Busca" asp-action="Index">
         <i class="fa-solid fa-magnifying-glass search__icon"></i>
         <input class="search__input" type="search" id="search-input" name="q"
-               placeholder="Search artists, tracks, playlists..." aria-label="Buscar">
+               value="@Context.Request.Query["q"]"
+               placeholder="Buscar músicas, artistas, álbuns, playlists..." aria-label="Buscar">
     </form>
 
-    <button class="topbar__avatar" type="button" id="btn-perfil" aria-label="Perfil">
-        @if (!string.IsNullOrEmpty(avatar))
-        {
-            <img src="@avatar" alt="placeholder user avatar">
-        }
-    </button>
+    <div class="perfil-menu">
+        <button class="topbar__avatar" type="button" id="btn-perfil" aria-label="Perfil"
+                aria-expanded="false" aria-controls="menu-avatar">
+            <img src="@Url.Content("~" + avatar)" alt="Sua foto de perfil">
+        </button>
+
+        <div class="perfil-menu__caixa" id="menu-avatar" hidden>
+            <a class="perfil-menu__item" asp-controller="Perfil" asp-action="Conta">
+                <i class="fa-solid fa-user"></i> Perfil
+            </a>
+            <a class="perfil-menu__item" asp-controller="Perfil" asp-action="Configuracoes">
+                <i class="fa-solid fa-gear"></i> Configurações
+            </a>
+            <form method="post" asp-controller="Perfil" asp-action="Sair">
+                <button class="perfil-menu__item" type="submit">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+            </form>
+        </div>
+    </div>
 </header>
+
+<script>
+    (function () {
+        const botao = document.getElementById('btn-perfil');
+        const menu = document.getElementById('menu-avatar');
+
+        function abrir(aberto) {
+            menu.hidden = !aberto;
+            botao.setAttribute('aria-expanded', aberto);
+        }
+
+        botao.addEventListener('click', () => abrir(menu.hidden));
+
+        // fecha ao clicar fora ou apertar Esc
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.perfil-menu')) abrir(false);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') abrir(false);
+        });
+    })();
+</script>

@@ -1,0 +1,59 @@
+/* Animação de entrada: roda sempre que uma página abre ou recarrega.
+   Para mudar a velocidade ou a distância, edite as variáveis abaixo. */
+:root {
+    --entrada-duracao: .6s;
+    --entrada-distancia: 24px;
+}
+
+/* conteúdo: sobe enquanto aparece */
+.main-content > :not(.home),
+.home > *,
+.perfil-conteudo > *,
+.card-login,
+.card-form {
+    animation: entrar-subindo var(--entrada-duracao) ease-out backwards;
+}
+
+/* na home, uma seção depois da outra */
+.home > :nth-child(2) { animation-delay: .12s; }
+.home > :nth-child(3) { animation-delay: .24s; }
+.home > :nth-child(4) { animation-delay: .36s; }
+
+/* barras fixas: só aparecem (elas já usam transform para se posicionar) */
+.topbar,
+.sidebar,
+.player {
+    animation: entrar-aparecendo var(--entrada-duracao) ease-out backwards;
+}
+
+@keyframes entrar-subindo {
+    from {
+        opacity: 0;
+        transform: translateY(var(--entrada-distancia));
+    }
+}
+
+@keyframes entrar-aparecendo {
+    from {
+        opacity: 0;
+    }
+}
+
+/* transição suave entre uma página e outra (Chrome e Edge) */
+@view-transition {
+    navigation: auto;
+}
+
+/* esconde a barra de rolagem em todas as telas (a rolagem continua funcionando) */
+html,
+* {
+    scrollbar-width: none;
+}
+
+html {
+    scrollbar-gutter: auto; /* não reserva o espaço da barra */
+}
+
+*::-webkit-scrollbar {
+    display: none;
+}
