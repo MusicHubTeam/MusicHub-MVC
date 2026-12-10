@@ -1,13 +1,16 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MusicHub.Models;
 
 namespace MusicHub.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
     public IActionResult Index()
     {
+    
         return View();
     }
 

@@ -1,0 +1,201 @@
+
+@model IEnumerable<MusicHub.Models.Musica>
+
+@{
+    ViewData["Title"] = "Músicas";
+
+    var musicas = Model?.ToList() ?? new List<MusicHub.Models.Musica>();
+    var buscaAtual = ViewBag.Busca as string ?? "";
+    var generoAtual = ViewBag.Genero as string ?? "";
+}
+
+<link rel="stylesheet" href="~/css/musica-crud.css" asp-append-version="true" />
+
+<div class="crud-page">
+
+    <div class="page-bg"></div>
+
+    <main class="crud">
+
+        <div class="crud__topo">
+            <div>
+                <h1 class="crud__titulo">Músicas</h1>
+
+                <p class="crud__sub">
+                    @musicas.Count @(musicas.Count == 1
+                        ? "música cadastrada"
+                        : "músicas cadastradas")
+                </p>
+            </div>
+
+            <a class="botao botao--principal"
+               asp-controller="Musica"
+               asp-action="Adicionar">
+                Adicionar música
+            </a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="aviso" role="status">
+                @TempData["Sucesso"]
+            </div>
+        }
+
+        <form class="busca" method="get" asp-action="Index">
+
+            <input class="campo"
+                   type="search"
+                   name="busca"
+                   value="@buscaAtual"
+                   placeholder="Buscar por título ou artista"
+                   aria-label="Buscar por título ou artista" />
+
+            <input class="campo"
+                   type="search"
+                   name="genero"
+                   value="@generoAtual"
+                   placeholder="Filtrar por gênero"
+                   aria-label="Filtrar por gênero" />
+
+            <button class="botao" type="submit">
+                Buscar
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(buscaAtual) ||
+                 !string.IsNullOrWhiteSpace(generoAtual))
+            {
+                <a class="botao" asp-action="Index">
+                    Limpar
+                </a>
+            }
+
+        </form>
+
+        <section class="lista vidro">
+
+            @if (!musicas.Any())
+            {
+                <div class="vazio">
+                    <p class="vazio__titulo">
+                        Nenhuma música encontrada
+                    </p>
+
+                    <p class="vazio__texto">
+                        Tente alterar os filtros ou adicionar uma nova música.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="lista__cabecalho" aria-hidden="true">
+                    <span></span>
+                    <span>Música</span>
+                    <span>Gênero</span>
+                    <span>Duração</span>
+                    <span>Lançamento</span>
+                    <span></span>
+                </div>
+
+                @foreach (var m in musicas)
+                {
+                    <article class="lista__linha">
+
+                        @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
+                        {
+                            <img class="lista__capa"
+                                 src="@m.CapaUrl"
+                                 alt="Capa de @m.Titulo" />
+                        }
+                        else
+                        {
+                            <div class="lista__capa" aria-hidden="true"></div>
+                        }
+
+                        <div class="lista__musica">
+
+                            <div class="lista__titulo">
+                                @m.Titulo
+                            </div>
+
+                            <div class="lista__artista">
+                                @{
+                                    var artistas = m.MusicaArtista?
+                                        .Where(ma => ma.IdArtistaNavigation != null)
+                                        .Select(ma => ma.IdArtistaNavigation.NomeArtistico)
+                                        .ToList();
+                                }
+
+                                @(artistas != null && artistas.Any()
+                                    ? string.Join(", ", artistas)
+                                    : "Artista não informado")
+                            </div>
+
+                        </div>
+
+                        <div class="lista__dado">
+                            @(m.IdGeneroNavigation?.Nome ?? "-")
+                        </div>
+
+                        <div class="lista__dado">
+                            @(m.DuracaoSeg?.ToString("mm\\:ss") ?? "-")
+                        </div>
+
+                        <div class="lista__dado">
+                            @(m.DataLancamento?.ToString("dd/MM/yyyy") ?? "-")
+                        </div>
+
+                        <div class="lista__acoes">
+
+                            <a class="botao botao--pequeno"
+                               asp-controller="Musica"
+                               asp-action="Editar"
+                               asp-route-IdMusica="@m.IdMusica">
+                                Editar
+                            </a>
+
+                            <form method="post"
+                                  asp-controller="Musica"
+                                  asp-action="Excluir"
+                                  class="js-excluir"
+                                  data-titulo="@m.Titulo">
+
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="IdMusica"
+                                       value="@m.IdMusica" />
+
+                                <button type="submit"
+                                        class="botao botao--pequeno botao--perigo">
+                                    Excluir
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+                }
+            }
+
+        </section>
+
+    </main>
+</div>
+
+<script>
+    document.querySelectorAll(".js-excluir").forEach(function (form) {
+
+        form.addEventListener("submit", function (e) {
+
+            const titulo = form.dataset.titulo;
+
+            if (!confirm('Tem certeza que deseja excluir a música "' + titulo + '"?')) {
+                e.preventDefault();
+            }
+
+        });
+
+    });
+</script>

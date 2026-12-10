@@ -1,0 +1,45 @@
+<div class="player" id="player">
+    <div class="player__musica">
+        <img class="player__capa" id="player-capa" src="~/imgs/Shared/capa.png" alt="" width="50" height="50">
+        <div class="player__info">
+            <span class="player__titulo" id="player-titulo">nome musica</span>
+            <a href="#" class="player__artista" id="player-artista">artista</a>
+        </div>
+        <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
+            <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">
+        </button>
+    </div>
+
+    <div class="player__centro">
+        <div class="player__controles">
+            <button class="player__botao" type="button" id="btn-aleatorio" aria-label="Aleatório" aria-pressed="false">
+                <img src="~/imgs/Shared/icon-shuffle.svg" alt="" width="15" height="15">
+            </button>
+            <button class="player__botao" type="button" id="btn-anterior" aria-label="Anterior">
+                <img src="~/imgs/Shared/icon-anterior.svg" alt="" width="15" height="14">
+            </button>
+            <button class="player__play" type="button" id="btn-play" aria-label="Tocar">
+                <img src="~/imgs/Shared/icon-play.svg" alt="" width="40" height="40">
+            </button>
+            <button class="player__botao" type="button" id="btn-proxima" aria-label="Próxima">
+                <img src="~/imgs/Shared/icon-proxima.svg" alt="" width="15" height="14">
+            </button>
+            <button class="player__botao" type="button" id="btn-repetir" aria-label="Repetir" aria-pressed="false">
+                <img src="~/imgs/Shared/icon-repeat.svg" alt="" width="15" height="15">
+            </button>
+        </div>
+
+        <div class="player__tempo">
+            <span class="player__tempo-texto" id="tempo-atual">0:00</span>
+            <input class="barra player__progresso" type="range" id="progresso" min="0" max="165" value="84"
+                   aria-label="Posição da música">
+            <span class="player__tempo-texto" id="tempo-total">0:00</span>
+        </div>
+    </div>
+
+    <div class="player__volume">
+        <img class="player__volume-icone" id="volume-icon" src="~/imgs/Shared/icon-volume-max.svg" width="16"
+             height="16" alt="Volume" />
+        <input type="range" min="1" max="100" value="50" class="barra player__volume-barra" id="volume">
+    </div>
+</div>
