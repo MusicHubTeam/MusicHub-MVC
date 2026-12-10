@@ -1,0 +1,31 @@
+@{
+    var caminhoAssets = ViewData["CaminhoAssets"] as string ?? "/imgs";
+    var ativo = ViewData["Ativo"] as string;
+
+    var itens = new[]
+    {
+        new { Id = "home", Rotulo = "Início", Icone = "icon-home.svg", Classe = "sidebar__icon--home" },
+        new { Id = "biblioteca", Rotulo = "Biblioteca", Icone = "icon-biblioteca.svg", Classe = "" },
+        new { Id = "favoritos", Rotulo = "Favoritos", Icone = "icon-favoritos.svg", Classe = "" }
+    };
+}
+
+<nav class="sidebar" aria-label="Navegação principal">
+    @foreach (var item in itens)
+    {
+        var atual = item.Id == ativo;
+        var classeAtivo = atual ? "sidebar__item--active" : "";
+        var href = ViewData[$"Href-{item.Id}"] as string ?? "#";
+
+        <a class="sidebar__item @classeAtivo"
+           href="@href"
+           id="nav-@item.Id"
+           aria-label="@item.Rotulo"
+           aria-current="@(atual ? "page" : null)">
+
+            <img class="sidebar__icon @item.Classe"
+                 src="@caminhoAssets/Shared/@item.Icone"
+                 alt="">
+        </a>
+    }
+</nav>

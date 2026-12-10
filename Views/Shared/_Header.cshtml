@@ -1,0 +1,23 @@
+@{
+    var avatar = ViewData["Avatar"] as string;
+    var caminhoAssets = ViewData["CaminhoAssets"] as string ?? "/imgs";
+}
+
+<header class="topbar">
+    <a class="topbar__logo" href="#">
+        <img src="@caminhoAssets/logo-hub.svg" alt="MusicHub" width="102" height="40">
+    </a>
+
+    <form class="search" role="search" id="search-form">
+        <i class="fa-solid fa-magnifying-glass search__icon"></i>
+        <input class="search__input" type="search" id="search-input" name="q"
+               placeholder="Search artists, tracks, playlists..." aria-label="Buscar">
+    </form>
+
+    <button class="topbar__avatar" type="button" id="btn-perfil" aria-label="Perfil">
+        @if (!string.IsNullOrEmpty(avatar))
+        {
+            <img src="@avatar" alt="placeholder user avatar">
+        }
+    </button>
+</header>
