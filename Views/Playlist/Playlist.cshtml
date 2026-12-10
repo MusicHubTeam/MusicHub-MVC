@@ -1,194 +1,238 @@
- @{
-    ViewData["Titlte"] = "Playlist";
+@{
+  ViewData["Titlte"] = "Playlist";
 }
  
-@section Styles{
-    <link rel="stylesheet" href="~/css/playlist.css">
+@section Styles {
+  <link rel="stylesheet" href="~/css/playlist.css">
 }
- 
-<partial name="_Sidebar" />
-<partial name="_Header" />
-<partial name="_Player" />
 
- 
-  <main class="conteudo">
+@model IEnumerable<MusicHub.Models.Playlist>
 
-    <!-- ===== Topo da playlist ===== -->
-    <section class="playlist">
-      <div class="playlist__capa">
-        <img src="/imgs/login/logo-hub.svg" alt="" width="160" height="64">
+@{
+  ViewData["Title"] = "Playlist";
+
+  // Pega o ID da primeira playlist vinda do banco (ajuste se passar um ID específico na rota)
+  int idDaPlaylistAtual = Model?.FirstOrDefault()?.IdPlaylist ?? 0;
+
+  var offlineIds = ViewBag.PlaylistsOfflineIds as List<int> ?? new List<int>();
+  bool jaBaixada = offlineIds.Contains(idDaPlaylistAtual);
+}
+
+<main class="conteudo">
+
+  <!-- ===== Topo da playlist ===== -->
+  <section class="playlist">
+    <div class="playlist__capa">
+      <img src="/imgs/login/logo-hub.svg" alt="" width="160" height="64">
+    </div>
+
+    <div class="playlist__info">
+      <p class="playlist__tipo">PLAYLIST PRIVADA</p>
+      <h1 class="playlist__titulo">nome</h1>
+      <p class="playlist__descricao">Seu espaço privado para ouvir seus sucessos favoritos.</p>
+
+      <div class="playlist__meta">
+        <span class="playlist__avatar vidro">
+          <img src="/imgs/login/icon-FTperfil.svg" alt="">
+        </span>
+        <span class="playlist__autor">por usuário HUB</span>
+        <span class="playlist__ponto" aria-hidden="true">·</span>
+        <span class="playlist__total">
+          @ViewBag.TotalMusicas @(ViewBag.TotalMusicas == 1 ? "música" : "músicas"), @ViewBag.DuracaoTotal
+        </span>
+
       </div>
 
-      <div class="playlist__info">
-        <p class="playlist__tipo">PLAYLIST PRIVADA</p>  
-        <h1 class="playlist__titulo">nome</h1>
-        <p class="playlist__descricao">Seu espaço privado para ouvir seus sucessos favoritos.</p>
+      <div class="playlist__acoes">
+        <button type="button" id="btnPlayPlaylist" data-playlist-id="@idDaPlaylistAtual" class="botao-tocar">
+          <img src="~/imgs/Shared/icon-play.svg" alt="" width="50" height="50">
+          <span>Play</span>
+        </button>
 
-        <div class="playlist__meta">
-          <span class="playlist__avatar vidro">
-            <img src="/imgs/login/icon-FTperfil.svg" alt="">
-          </span>
-          <span class="playlist__autor">por usuário HUB</span>
-          <span class="playlist__ponto" aria-hidden="true">·</span>
-          <span class="playlist__total">56 músicas, 3h 10min</span>
-        </div>
-
-        <div class="playlist__acoes">
-          <button type="button" class="botao-tocar">
-            <img src="~/imgs/Shared/icon-play.svg" alt="" width="50" height="50">
-            <span>PLay</span>
+        <div class="playlist__controles">
+          <button asp-action="OrdemAleatoria" type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
+            <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
           </button>
-
-          <div class="playlist__controles">
-            <button asp-action="OrdemAleatoria" type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
-              <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
-            </button>
-          </div>
-          <button type="button" class="botao-baixar vidro">Baixar</button>
         </div>
-      </div>
-    </section>
+        @if (ViewBag.PermiteOffline == true)
+        {
+          <form asp-controller="Playlist" asp-action="SalvarOffline" method="post" style="display: inline;">
+            <input type="hidden" name="playlistId" value="@idDaPlaylistAtual" />
 
-    <!-- ===== Lista de músicas ===== -->
-    <section class="lista vidro" aria-label="Lista de músicas curtidas">
-      <table class="tabela">
-        <thead>
-          <tr>
-            <th scope="col" class="col-numero">#</th>
-            <th scope="col" class="col-titulo">TÍTULO</th>
-            <th scope="col" class="col-artista">ARTISTA</th>
-            <th scope="col" class="col-album">ÁLBUM</th>
-            <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
-            <th scope="col" class="col-duracao">
-              <!-- Sem asset de relógio nas pastas: desenhado em SVG -->
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
-                <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5"/>
-                <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="col-numero">1</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/Fever.svg" alt="" class="tabela__capa">
-                <span>Fever</span>
-              </div>
-            </td>
-            <td class="col-artista">Fakemink</td>
-            <td class="col-album">Fever</td>
-            <td class="col-favorito">
-              <button asp-action ="Favoritar" type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Fever das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
+            @if (jaBaixada)
+            {
+              <button type="submit" class="botao-baixar vidro" title="Clique para remover do Modo Offline">
+                Baixada ✓
               </button>
-            </td>
-            <td class="col-duracao">2:24</td>
-          </tr>
-          <tr>
-            <td class="col-numero">2</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/good4u.svg" alt="" class="tabela__capa">
-                <span>drivers license</span>
-              </div>
-            </td>
-            <td class="col-artista">Olivia Rodrigo</td>
-            <td class="col-album">SOUR</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover drivers license das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
+            }
+            else
+            {
+              <button type="submit" class="botao-baixar vidro" title="Salvar playlist offline">
+                Baixar
               </button>
-            </td>
-            <td class="col-duracao">3:49</td>
-          </tr>
-          <tr>
-            <td class="col-numero">3</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/auto.svg" alt="" class="tabela__capa">
-                <span>Automotivo Místico 2</span>
-              </div>
-            </td>
-            <td class="col-artista">DJ Blakes, Mc Nauan, Love Funk</td>
-            <td class="col-album">Automotivo Místico 2</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Automotivo Místico 2 das curtidas">
-                <img src="" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">2:57</td>
-          </tr>
-          <tr>
-            <td class="col-numero">4</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/graduation.svg" alt="" class="tabela__capa">
-                <span>Flashing Lights</span>
-              </div>
-            </td>
-            <td class="col-artista">Kanye West, Dwele</td>
-            <td class="col-album">Graduation</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Flashing Lights das curtidas">
-                <img src="assets/musica/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:56</td>
-          </tr>
-          <tr>
-            <td class="col-numero">5</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/home/eminem.jpg" alt="" class="tabela__capa">
-                <span>Superman</span>
-              </div>
-            </td>
-            <td class="col-artista">Eminem, Dina Rae</td>
-            <td class="col-album">The Eminem Show</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Superman das curtidas">
-                <img src="" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">5:49</td>
-          </tr>
-          <tr>
-            <td class="col-numero">6</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/here.svg" alt="" class="tabela__capa">
-                <span>Here Comes The Sun - Remastered</span>
-              </div>
-            </td>
-            <td class="col-artista">The Beatles</td>
-            <td class="col-album">Abbey Road (Remastered)</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Here Comes The Sun das curtidas">
-                <img src="assets/musica/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:05</td>
-          </tr>
-          <tr>
-            <td class="col-numero">7</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/hills.svg" alt="" class="tabela__capa">
-                <span>Run To The Hills</span>
-              </div>
-            </td>
-            <td class="col-artista">Iron Maiden</td>
-            <td class="col-album">The Number of the Beast</td>
-            <td class="col-favorito">
-              <button asp-action = "Favoritar "type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Run To The Hills das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:52</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
+            }
+          </form>
+        }
+        else
+        {
+          <button type="button" class="botao-baixar vidro" disabled style="opacity: 0.5; cursor: not-allowed;"
+                  title="Desbloqueie com um de nossos planos">
+            Baixar
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Lista de músicas ===== -->
+  <section class="lista vidro" aria-label="Lista de músicas curtidas">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col" class="col-numero">#</th>
+          <th scope="col" class="col-titulo">TÍTULO</th>
+          <th scope="col" class="col-artista">ARTISTA</th>
+          <th scope="col" class="col-album">ÁLBUM</th>
+          <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
+          <th scope="col" class="col-duracao">
+            <!-- Sem asset de relógio nas pastas: desenhado em SVG -->
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
+              <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5" />
+              <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-numero">1</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/Fever.svg" alt="" class="tabela__capa">
+              <span>Fever</span>
+            </div>
+          </td>
+          <td class="col-artista">Fakemink</td>
+          <td class="col-album">Fever</td>
+          <td class="col-favorito">
+            <button asp-action="Favoritar" type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover Fever das curtidas">
+              <img src="~/img/Shared/icon-favoritar.svg" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">2:24</td>
+        </tr>
+        <tr>
+          <td class="col-numero">2</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/good4u.svg" alt="" class="tabela__capa">
+              <span>drivers license</span>
+            </div>
+          </td>
+          <td class="col-artista">Olivia Rodrigo</td>
+          <td class="col-album">SOUR</td>
+          <td class="col-favorito">
+            <button type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover drivers license das curtidas">
+              <img src="~/img/Shared/icon-favoritar.svg" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">3:49</td>
+        </tr>
+        <tr>
+          <td class="col-numero">3</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/auto.svg" alt="" class="tabela__capa">
+              <span>Automotivo Místico 2</span>
+            </div>
+          </td>
+          <td class="col-artista">DJ Blakes, Mc Nauan, Love Funk</td>
+          <td class="col-album">Automotivo Místico 2</td>
+          <td class="col-favorito">
+            <button type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover Automotivo Místico 2 das curtidas">
+              <img src="" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">2:57</td>
+        </tr>
+        <tr>
+          <td class="col-numero">4</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/graduation.svg" alt="" class="tabela__capa">
+              <span>Flashing Lights</span>
+            </div>
+          </td>
+          <td class="col-artista">Kanye West, Dwele</td>
+          <td class="col-album">Graduation</td>
+          <td class="col-favorito">
+            <button type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover Flashing Lights das curtidas">
+              <img src="assets/musica/icon-favoritar.svg" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">3:56</td>
+        </tr>
+        <tr>
+          <td class="col-numero">5</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/home/eminem.jpg" alt="" class="tabela__capa">
+              <span>Superman</span>
+            </div>
+          </td>
+          <td class="col-artista">Eminem, Dina Rae</td>
+          <td class="col-album">The Eminem Show</td>
+          <td class="col-favorito">
+            <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Superman das curtidas">
+              <img src="" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">5:49</td>
+        </tr>
+        <tr>
+          <td class="col-numero">6</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/here.svg" alt="" class="tabela__capa">
+              <span>Here Comes The Sun - Remastered</span>
+            </div>
+          </td>
+          <td class="col-artista">The Beatles</td>
+          <td class="col-album">Abbey Road (Remastered)</td>
+          <td class="col-favorito">
+            <button type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover Here Comes The Sun das curtidas">
+              <img src="assets/musica/icon-favoritar.svg" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">3:05</td>
+        </tr>
+        <tr>
+          <td class="col-numero">7</td>
+          <td class="col-titulo">
+            <div class="tabela__musica">
+              <img src="/imgs/musica/hills.svg" alt="" class="tabela__capa">
+              <span>Run To The Hills</span>
+            </div>
+          </td>
+          <td class="col-artista">Iron Maiden</td>
+          <td class="col-album">The Number of the Beast</td>
+          <td class="col-favorito">
+            <button asp-action="Favoritar " type="button" class="botao-favorito" aria-pressed="true"
+                    aria-label="Remover Run To The Hills das curtidas">
+              <img src="~/img/Shared/icon-favoritar.svg" alt="">
+            </button>
+          </td>
+          <td class="col-duracao">3:52</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script src="~/js/playlist.js" asp-append-version="true"></script>
+

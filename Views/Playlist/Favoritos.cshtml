@@ -6,10 +6,6 @@
     <link rel="stylesheet" href="~/css/favoritas.css">
 }
 
-<partial name="_Sidebar" />
-<partial name="_Header" />
-<partial name="_Player" />
-
  <main class="conteudo">
 
     <!-- ===== Topo da playlist ===== -->
@@ -38,7 +34,7 @@
           </button>
 
           <div class="playlist__controles">
-            <button type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
+            <button asp-action="OrdemAleatória" type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
               <img src="/imgs/musica/icon-shuffle.svg" alt="">
             </button>
           </div>
