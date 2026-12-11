@@ -1,67 +1,82 @@
-let filaPlaylist = [];
-let indiceAtual = 0;
+document.addEventListener("DOMContentLoaded", function () {
+  // 3. Controle da aba/modal de Criar Playlist
+const btnAbrirModal = document.getElementById("btnAbrirModalCriar");
+const btnFecharModal = document.getElementById("btnFecharModalCriar");
+const btnFecharModalX = document.getElementById("btnFecharModalX");
+const modalCriar = document.getElementById("modalCriarPlaylist");
 
-document.addEventListener("DOMContentLoaded", () => {
-    const btnPlay = document.getElementById("btnPlayPlaylist");
-    const audioPlayer = document.querySelector("audio");
+if (btnAbrirModal && modalCriar) {
+  btnAbrirModal.addEventListener("click", function () {
+    if (menuOpcoes) menuOpcoes.style.display = "none"; // Fecha o menuzinho de 3 tracinhos
+    modalCriar.style.display = "grid";
+  });
+}
 
-    if (!btnPlay) return;
+function fecharModalCriar() {
+  if (modalCriar) modalCriar.style.display = "none";
+}
 
-    btnPlay.addEventListener("click", async () => {
-        const playlistId = btnPlay.getAttribute("data-playlist-id");
+if (btnFecharModal) btnFecharModal.addEventListener("click", fecharModalCriar);
+if (btnFecharModalX) btnFecharModalX.addEventListener("click", fecharModalCriar);
 
-        // Se já carregou essa playlist, apenas alterna entre Play e Pause
-        if (filaPlaylist.length > 0 && audioPlayer) {
-            if (audioPlayer.paused) {
-                audioPlayer.play();
-                atualizarTextoBotao(btnPlay, "Pausar");
-            } else {
-                audioPlayer.pause();
-                atualizarTextoBotao(btnPlay, "Play");
-            }
-            return;
-        }
+// Fecha se clicar na área escura fora da caixinha
+if (modalCriar) {
+  modalCriar.addEventListener("click", function (e) {
+    if (e.target === modalCriar) fecharModalCriar();
+  });
+}
+// 1. Controle do menu dropdown (Nova / Editar / Excluir playlist)
+  const btnMenu = document.getElementById("btnMenuPlaylist");
+  const menuOpcoes = document.getElementById("menuOpcoesPlaylist");
 
-        // Busca as músicas da playlist no Controller
-        try {
-            const resposta = await fetch(`/Playlist/TocarPlaylist?id=${playlistId}`);
-            if (!resposta.ok) {
-                alert("Esta playlist ainda não possui músicas.");
-                return;
-            }
-
-            filaPlaylist = await resposta.json();
-            indiceAtual = 0;
-            tocarFaixa(indiceAtual, btnPlay);
-        } catch (erro) {
-            console.error("Erro ao carregar a playlist:", erro);
-        }
+  if (btnMenu && menuOpcoes) {
+    btnMenu.addEventListener("click", function (e) {
+      e.stopPropagation();
+      menuOpcoes.style.display = menuOpcoes.style.display === "block" ? "none" : "block";
     });
+
+    document.addEventListener("click", function () {
+      menuOpcoes.style.display = "none";
+    });
+  }
+
+  // 2. Cor de fundo dinâmica pela capa da 1ª música
+  const imgCapa = document.getElementById("capaPrimeiraMusica");
+  if (!imgCapa || imgCapa.src.includes("logo-hub.svg")) return;
+
+  function extrairEAplicarCor() {
+    try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = 50;
+      canvas.height = 50;
+      ctx.drawImage(imgCapa, 0, 0, 50, 50);
+
+      const pixels = ctx.getImageData(0, 0, 50, 50).data;
+      let r = 0, g = 0, b = 0, total = 0;
+
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        r += pixels[i];
+        g += pixels[i + 1];
+        b += pixels[i + 2];
+        total++;
+      }
+
+      if (total === 0) return;
+      r = Math.round(r / total);
+      g = Math.round(g / total);
+      b = Math.round(b / total);
+
+      document.body.style.background = `linear-gradient(180deg, rgb(${r}, ${g}, ${b}) 0%, rgb(${Math.round(r * 0.45)}, ${Math.round(g * 0.45)}, ${Math.round(b * 0.55)}) 100%)`;
+    } catch (erro) {
+      console.warn("Não foi possível ler a cor da capa:", erro);
+    }
+  }
+
+  if (imgCapa.complete && imgCapa.naturalWidth > 0) {
+    extrairEAplicarCor();
+  } else {
+    imgCapa.addEventListener("load", extrairEAplicarCor);
+  }
 });
-
-function tocarFaixa(indice, btnPlay) {
-    const musica = filaPlaylist[indice];
-    const audioPlayer = document.querySelector("audio");
-
-    if (!musica || !audioPlayer) return;
-
-    audioPlayer.src = musica.arquivo;
-    audioPlayer.play();
-    atualizarTextoBotao(btnPlay, "Pausar");
-
-    // Quando a faixa terminar, passa para a próxima da lista
-    audioPlayer.onended = () => {
-        indiceAtual++;
-        if (indiceAtual < filaPlaylist.length) {
-            tocarFaixa(indiceAtual, btnPlay);
-        } else {
-            indiceAtual = 0;
-            atualizarTextoBotao(btnPlay, "Play");
-        }
-    };
-}
-
-function atualizarTextoBotao(botao, texto) {
-    const span = botao.querySelector("span");
-    if (span) span.textContent = texto;
-}
