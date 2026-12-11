@@ -9,7 +9,6 @@
 
     var banners = new[]
     {
-        // Cover = true: a imagem preenche o banner inteiro
         new { Imagem = "banner",  Cor = "#5e1030", Destaque = "#ff4d94", Particulas = "#a87885", Cover = false, Posicao = "right bottom" },
         new { Imagem = "banner2", Cor = "#7a0c12", Destaque = "#ffd400", Particulas = "#a88478", Cover = true,  Posicao = "center top" },
         new { Imagem = "banner3", Cor = "#102a5e", Destaque = "#4da3ff", Particulas = "#7889a8", Cover = true,  Posicao = "center" }
@@ -19,7 +18,6 @@
         .Select(ext => $"/imgs/{nome}.{ext}")
         .FirstOrDefault(c => Ambiente.WebRootFileProvider.GetFileInfo(c).Exists);
 
-    // só entram no sorteio os banners que já têm imagem na pasta
     var disponiveis = banners.Where(b => Arquivo(b.Imagem) != null).ToArray();
     var banner = disponiveis.Length > 0
         ? disponiveis[Random.Shared.Next(disponiveis.Length)]
@@ -42,7 +40,6 @@
         {
             @:--banner-tamanho: cover;
             @:--banner-posicao: @banner.Posicao;
-            // escurece o lado esquerdo para o texto continuar legível
             @:--banner-sombra: linear-gradient(90deg, @banner.Cor 20%, transparent 65%);
         }
     }

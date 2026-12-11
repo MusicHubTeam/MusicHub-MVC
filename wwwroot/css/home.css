@@ -97,7 +97,7 @@ body::after {
 
 .banner__botao,
 .banner__play {
-    background: #ffe9f1;
+    background: #ffffff;
     color: #3a0018;
     font-weight: 700;
     transition: scale .2s;
