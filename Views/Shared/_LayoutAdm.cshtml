@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - MusicHub</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/MusicHub.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Album.css">
+    <link rel="stylesheet" href="~/css/Shared/base.css">
+    <link rel="stylesheet" href="~/css/Shared/componentes.css">
+    <link rel="stylesheet" href="~/css/Shared/player.css" asp-append-version="true">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+          crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <link rel="stylesheet" href="~/css/fundo-parallax.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Shared/entrada.css" asp-append-version="true" />
+</head>
+
+<body>
+
+    <canvas id="bg3d" aria-hidden="true"
+        style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
+
+    @if (ViewData["Ondas"] is true)
+    {
+        <div id="ondas" aria-hidden="true" data-ativo="@(ViewData["OndasAtivas"] is true ? "sim" : "nao")"></div>
+        <div id="textura" aria-hidden="true"></div>
+    }
+
+    <div class="app-layout">
+
+        <main class="main-content">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        window.CAMINHO_ASSETS = '@Url.Content("~/imgs")';
+    </script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/shared.js"></script>
+    <script src="~/js/cor-imagem.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="~/js/fundo3d.js" asp-append-version="true"></script>
+    <script src="~/js/flutuar.js" asp-append-version="true"></script>
+    <script src="~/js/ondas.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>
