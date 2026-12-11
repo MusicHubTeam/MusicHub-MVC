@@ -28,8 +28,8 @@ builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
-        options.LoginPath = "/Login/Index";
-        options.AccessDeniedPath = "/Login/AcessoNegado";
+        options.LoginPath = "/Home/Index";
+        options.AccessDeniedPath = "/Home/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
         options.AccessDeniedPath = "/Home/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(2);
@@ -51,6 +51,7 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Login}/{action=Index}/{id?}")
+    pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 app.Run();
+    

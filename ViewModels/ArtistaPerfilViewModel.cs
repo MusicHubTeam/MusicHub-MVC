@@ -3,9 +3,15 @@ namespace MusicHub.ViewModels;
 public class ArtistaPerfilViewModel
 {
     public int IdArtista { get; set; }
+
+    public IFormFile? Foto { get; set; }
+
+    public string? CaminhoFoto { get; set; }
+
+
+
     public string NomeArtistico { get; set; } = string.Empty;
     public string? Biografia { get; set; }
-    public bool EmailVerif { get; set; }
     public int TotalSeguidores { get; set; }
     public int TotalReproducoes { get; set; }
     public bool Seguindo { get; set; }

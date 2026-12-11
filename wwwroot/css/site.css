@@ -19,7 +19,7 @@ html {
 
 body {
   margin-bottom: 60px;
-  background-color: blue;
+  background: radial-gradient(ellipse at 20% 10%, rgba(185, 28, 39, .34), transparent 45%), linear-gradient(145deg, #651016 0%, #39090e 58%, #160407 100%);
 }
 
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {

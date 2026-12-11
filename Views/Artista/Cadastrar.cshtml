@@ -27,7 +27,7 @@
             </div>
 
             <div class="col-md-6 mb-3">
-                <label asp-for="Caeipi" class="form-label">Nome Caeipi</label>
+                <label asp-for="Caeipi" class="form-label">C.A.E.I.P.I</label>
                 <input asp-for="Caeipi" class="form-control" />
                 <span asp-validation-for="Caeipi" class="text-danger"></span>
             </div>
@@ -40,28 +40,12 @@
                 <span asp-validation-for="DataNasc" class="text-danger"></span>
             </div>
 
-            <div class="col-md-6 mb-3">
-                <label asp-for="CodVerifEmail" class="form-label">Código de Verificação de Email</label>
-                <input asp-for="CodVerifEmail" class="form-control" />
-                <span asp-validation-for="CodVerifEmail" class="text-danger"></span>
-            </div>
-        </div>
-
-        <div class="mb-3">
+         <div class="mb-3">
             <label asp-for="Biografia" class="form-label">Biografia</label>
             <textarea asp-for="Biografia" class="form-control" rows="4" maxlength="500"></textarea>
             <span asp-validation-for="Biografia" class="text-danger"></span>
+         </div>
         </div>
-
-        <div class="form-check mb-2">
-            <input asp-for="EmailVerif" class="form-check-input" />
-            <label asp-for="EmailVerif" class="form-check-label">Email verificado</label>
-        </div>
-@* 
-        <div class="form-check mb-4">
-            <input asp-for="Excluido" class="form-check-input" />
-            <label asp-for="Excluido" class="form-check-label">Excluído</label>
-        </div> *@
 
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Cadastrar</button>

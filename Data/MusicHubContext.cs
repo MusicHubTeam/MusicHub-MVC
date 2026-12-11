@@ -87,8 +87,6 @@ public partial class MusicHubContext : DbContext
         {
             entity.HasKey(e => e.IdArtista).HasName("PK__Artista__0A2C1925754BDC94");
 
-            entity.HasIndex(e => e.CodVerifEmail, "UQ__Artista__7584A7F091C3DC54").IsUnique();
-
             entity.HasIndex(e => e.Caeipi, "UQ__Artista__AD451EE5D8E092B1").IsUnique();
 
             entity.Property(e => e.Biografia)
@@ -98,8 +96,8 @@ public partial class MusicHubContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasColumnName("CAEIPI");
-            entity.Property(e => e.CodVerifEmail)
-                .HasMaxLength(10)
+            entity.Property(e => e.CaminhoFoto)
+                .HasMaxLength(255)
                 .IsUnicode(false);
             entity.Property(e => e.DataNasc).HasColumnType("datetime");
             entity.Property(e => e.NomeArtistico)

@@ -13,9 +13,8 @@
 <div class="artista-perfil-page">
     <main class="artista-perfil">
         <section class="artista-hero">
-            <div class="artista-hero__arte" aria-hidden="true">
-                <div class="artista-hero__iniciais">@iniciais</div>
-                <div class="artista-hero__nome-fundo">@Model.NomeArtistico</div>
+            <div class="artista-hero__arte" aria-hidden="true"> 
+                    <div class="artista-hero__iniciais">@iniciais</div>
             </div>
 
             <div class="artista-hero__rodape">
@@ -23,10 +22,7 @@
                     <p class="artista-eyebrow">ARTISTA</p>
                     <h1>
                         @Model.NomeArtistico
-                        @if (Model.EmailVerif)
-                        {
-                            <span class="artista-verificado" title="Artista verificado">✓</span>
-                        }
+                       <span class="artista-verificado" title="Artista verificado">✓</span>
                     </h1>
                     <p class="artista-estatisticas">
                         <strong>@Model.TotalSeguidores.ToString("N0")</strong> seguidores

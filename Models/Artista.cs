@@ -7,16 +7,13 @@ public partial class Artista
 {
     public int IdArtista { get; set; }
 
+    public string? CaminhoFoto { get; set; }
+
     public string? Caeipi { get; set; }
 
     public string NomeArtistico { get; set; } = null!;
 
     public DateTime? DataNasc { get; set; }
-
-    public string? CodVerifEmail { get; set; }
-
-    public bool EmailVerif { get; set; }
-
     public string? Biografia { get; set; }
 
     public bool Excluido { get; set; }
