@@ -1,50 +1,50 @@
 document.addEventListener("DOMContentLoaded", function () {
 
   // 4. Clique no botão Play da playlist
-const btnPlay = document.getElementById("btnPlayPlaylist");
+  const btnPlay = document.getElementById("btnPlayPlaylist");
 
-if (btnPlay) {
-  btnPlay.addEventListener("click", function () {
-    // Verifica se existem linhas de música na tabela (ignorando a linha de aviso vazia)
-    const linhasMusicas = document.querySelectorAll(".tabela tbody tr .tabela__musica");
+  if (btnPlay) {
+    btnPlay.addEventListener("click", function () {
+      // Verifica se existem linhas de música na tabela (ignorando a linha de aviso vazia)
+      const linhasMusicas = document.querySelectorAll(".tabela tbody tr .tabela__musica");
 
-    if (linhasMusicas.length === 0) {
-      alert("Não há músicas nesta playlist ainda.");
-      return;
-    }
+      if (linhasMusicas.length === 0) {
+        alert("Não há músicas nesta playlist ainda.");
+        return;
+      }
 
-    // Se houver músicas, inicia a reprodução da primeira faixa
-    console.log("Tocando playlist ID:", btnPlay.dataset.playlistId);
-  });
-}
+      // Se houver músicas, inicia a reprodução da primeira faixa
+      console.log("Tocando playlist ID:", btnPlay.dataset.playlistId);
+    });
+  }
 
   // 3. Controle da aba/modal de Criar Playlist
-const btnAbrirModal = document.getElementById("btnAbrirModalCriar");
-const btnFecharModal = document.getElementById("btnFecharModalCriar");
-const btnFecharModalX = document.getElementById("btnFecharModalX");
-const modalCriar = document.getElementById("modalCriarPlaylist");
+  const btnAbrirModal = document.getElementById("btnAbrirModalCriar");
+  const btnFecharModal = document.getElementById("btnFecharModalCriar");
+  const btnFecharModalX = document.getElementById("btnFecharModalX");
+  const modalCriar = document.getElementById("modalCriarPlaylist");
 
-if (btnAbrirModal && modalCriar) {
-  btnAbrirModal.addEventListener("click", function () {
-    if (menuOpcoes) menuOpcoes.style.display = "none"; // Fecha o menuzinho de 3 tracinhos
-    modalCriar.style.display = "grid";
-  });
-}
+  if (btnAbrirModal && modalCriar) {
+    btnAbrirModal.addEventListener("click", function () {
+      if (menuOpcoes) menuOpcoes.style.display = "none"; // Fecha o menuzinho de 3 tracinhos
+      modalCriar.style.display = "grid";
+    });
+  }
 
-function fecharModalCriar() {
-  if (modalCriar) modalCriar.style.display = "none";
-}
+  function fecharModalCriar() {
+    if (modalCriar) modalCriar.style.display = "none";
+  }
 
-if (btnFecharModal) btnFecharModal.addEventListener("click", fecharModalCriar);
-if (btnFecharModalX) btnFecharModalX.addEventListener("click", fecharModalCriar);
+  if (btnFecharModal) btnFecharModal.addEventListener("click", fecharModalCriar);
+  if (btnFecharModalX) btnFecharModalX.addEventListener("click", fecharModalCriar);
 
-// Fecha se clicar na área escura fora da caixinha
-if (modalCriar) {
-  modalCriar.addEventListener("click", function (e) {
-    if (e.target === modalCriar) fecharModalCriar();
-  });
-}
-// 1. Controle do menu dropdown (Nova / Editar / Excluir playlist)
+  // Fecha se clicar na área escura fora da caixinha
+  if (modalCriar) {
+    modalCriar.addEventListener("click", function (e) {
+      if (e.target === modalCriar) fecharModalCriar();
+    });
+  }
+  // 1. Controle do menu dropdown (Nova / Editar / Excluir playlist)
   const btnMenu = document.getElementById("btnMenuPlaylist");
   const menuOpcoes = document.getElementById("menuOpcoesPlaylist");
 
@@ -99,3 +99,23 @@ if (modalCriar) {
     imgCapa.addEventListener("load", extrairEAplicarCor);
   }
 });
+
+const modalEditar = document.getElementById("modalEditarPlaylist");
+const btnAbrirEditar = document.getElementById("btnAbrirModalEditar");
+const btnFecharEditar = document.getElementById("btnFecharModalEditar");
+const btnFecharEditarX = document.getElementById("btnFecharModalEditarX");
+
+if (btnAbrirEditar && modalEditar) {
+  btnAbrirEditar.addEventListener("click", () => {
+    modalEditar.style.display = "grid";
+  });
+}
+
+[btnFecharEditar, btnFecharEditarX].forEach(btn => {
+  if (btn && modalEditar) {
+    btn.addEventListener("click", () => {
+      modalEditar.style.display = "none";
+    });
+  }
+});
+

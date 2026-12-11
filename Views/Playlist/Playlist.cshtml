@@ -19,7 +19,8 @@
   var primeiraCapa = musicasDaPlaylist.FirstOrDefault()?.CapaUrl;
   var urlCapaPlaylist = !string.IsNullOrEmpty(primeiraCapa) ? primeiraCapa : "/imgs/Shared/logo-hub.svg";
 
-  var totalSegundos = musicasDaPlaylist.Sum(m => m.DuracaoSeg.HasValue ? m.DuracaoSeg.Value.ToTimeSpan().TotalSeconds : 0);
+  var totalSegundos = musicasDaPlaylist.Sum(m => m.DuracaoSeg.HasValue ? m.DuracaoSeg.Value.ToTimeSpan().TotalSeconds :
+0);
   var totalMinutos = (int)Math.Round(totalSegundos / 60);
 
   var curtidasIds = ViewBag.MusicasCurtidasIds as List<int> ?? new List<int>();
@@ -28,6 +29,15 @@
 }
 
 <main class="conteudo">
+
+  @if (TempData["ErroPlaylist"] != null)
+  {
+    <div
+      style="background: rgba(255, 107, 107, 0.2); border: 1px solid #ff6b6b; color: #fff; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px;">
+      @TempData["ErroPlaylist"]
+    </div>
+  }
+
 
   <!-- ===== Seletor rápido de playlists (aparece quando você tem 1 ou mais) ===== -->
   @if (Model != null && Model.Any())
@@ -77,26 +87,33 @@
           </button>
 
           <!-- Botão dos 3 tracinhos para abrir o menu -->
-          <button type="button" id="btnMenuPlaylist" class="botao-circular vidro" aria-label="Mais opções" title="Opções da playlist">
+          <button type="button" id="btnMenuPlaylist" class="botao-circular vidro" aria-label="Mais opções"
+                  title="Opções da playlist">
             <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
               <path d="M1 1h14M1 6h14M1 11h14" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
             </svg>
           </button>
 
           <!-- Menuzinho dropdown -->
-          <div id="menuOpcoesPlaylist" class="vidro" style="display: none; position: absolute; top: 50px; left: 0; min-width: 185px; border-radius: 12px; padding: 8px; z-index: 100; background: rgba(30, 25, 60, 0.95); box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
-            <button type="button" id="btnAbrirModalCriar" style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #fff; font-size: 14px; cursor: pointer; border-radius: 8px;">
+          <div id="menuOpcoesPlaylist" class="vidro"
+               style="display: none; position: absolute; top: 50px; left: 0; min-width: 185px; border-radius: 12px; padding: 8px; z-index: 100; background: rgba(30, 25, 60, 0.95); box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+            <button type="button" id="btnAbrirModalCriar"
+                    style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #fff; font-size: 14px; cursor: pointer; border-radius: 8px;">
               ➕ Nova playlist
             </button>
 
             @if (idDaPlaylistAtual > 0)
             {
-              <a asp-controller="Playlist" asp-action="EditarPlaylist" asp-route-id="@idDaPlaylistAtual" style="display: block; padding: 10px 14px; color: #fff; text-decoration: none; font-size: 14px; border-radius: 8px;">
+              <button type="button" id="btnAbrirModalEditar"
+                      style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #fff; font-size: 14px; cursor: pointer; border-radius: 8px;">
                 ✏️ Editar playlist
-              </a>
+              </button>
 
-              <form asp-controller="Playlist" asp-action="ExcluirPlaylist" asp-route-id="@idDaPlaylistAtual" method="post" style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja excluir esta playlist?');">
-                <button type="submit" style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #ff6b6b; font-size: 14px; cursor: pointer; border-radius: 8px;">
+
+              <form asp-controller="Playlist" asp-action="ExcluirPlaylist" asp-route-id="@idDaPlaylistAtual" method="post"
+                    style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja excluir esta playlist?');">
+                <button type="submit"
+                        style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #ff6b6b; font-size: 14px; cursor: pointer; border-radius: 8px;">
                   🗑️ Excluir playlist
                 </button>
               </form>
@@ -115,7 +132,8 @@
         }
         else
         {
-          <button type="button" class="botao-baixar vidro" disabled style="opacity: 0.5; cursor: not-allowed;" title="Desbloqueie com um de nossos planos">
+          <button type="button" class="botao-baixar vidro" disabled style="opacity: 0.5; cursor: not-allowed;"
+                  title="Desbloqueie com um de nossos planos">
             Baixar
           </button>
         }
@@ -158,7 +176,8 @@
               <td class="col-numero">@numero</td>
               <td class="col-titulo">
                 <div class="tabela__musica">
-                  <img src="@Url.Content(musica.CapaUrl ?? "/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo" class="tabela__capa">
+                  <img src="@Url.Content(musica.CapaUrl ?? "/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo"
+                       class="tabela__capa">
                   <span>@musica.Titulo</span>
                 </div>
               </td>
@@ -168,7 +187,8 @@
                 <form asp-controller="Playlist" asp-action="AlternarCurtida" method="post" style="display:inline;">
                   <input type="hidden" name="idMusica" value="@musica.IdMusica" />
                   <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                  <button type="submit" class="botao-favorito" aria-pressed="@estaCurtida.ToString().ToLower()" aria-label="Curtir ou descurtir @musica.Titulo">
+                  <button type="submit" class="botao-favorito" aria-pressed="@estaCurtida.ToString().ToLower()"
+                          aria-label="Curtir ou descurtir @musica.Titulo">
                     <img src="~/imgs/Shared/icon-favoritar.svg" alt="">
                   </button>
                 </form>
@@ -194,38 +214,90 @@
 </main>
 
 <!-- ===== Aba/Modal Flutuante: Criar Nova Playlist ===== -->
-<div id="modalCriarPlaylist" style="display: none; position: fixed; inset: 0; background: rgba(15, 12, 35, 0.72); backdrop-filter: blur(6px); z-index: 999; place-items: center;">
-  <div class="vidro" style="background: rgba(35, 29, 72, 0.96); padding: 28px; border-radius: 20px; width: 92%; max-width: 420px; color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.45);">
+<div id="modalCriarPlaylist"
+     style="display: none; position: fixed; inset: 0; background: rgba(15, 12, 35, 0.72); backdrop-filter: blur(6px); z-index: 999; place-items: center;">
+  <div class="vidro"
+       style="background: rgba(35, 29, 72, 0.96); padding: 28px; border-radius: 20px; width: 92%; max-width: 420px; color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.45);">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
       <h2 style="margin: 0; font-size: 20px; font-weight: 600;">Nova Playlist</h2>
-      <button type="button" id="btnFecharModalX" style="background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+      <button type="button" id="btnFecharModalX"
+              style="background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
     </div>
 
     <form asp-controller="Playlist" asp-action="CriarPlaylist" method="post">
+      @Html.AntiForgeryToken()
+
       <div style="margin-bottom: 16px;">
-        <label for="Nome" style="display: block; margin-bottom: 6px; font-size: 14px; opacity: 0.9;">Nome da playlist</label>
-        <input type="text" id="Nome" name="Nome" required placeholder="Ex: Minhas Favoritas"
-               style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; outline: none;">
-      </div>
+        <label for="Nome" style="display: block; margin-bottom: 6px; font-size: 14px; opacity: 0.9;">Nome da
+          playlist</label>
+          <input type="text" id="Nome" name="Nome" required placeholder="Ex: Minhas Favoritas"
+                 style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; outline: none;">
+        </div>
 
-      <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
-        <input type="checkbox" id="Publica" name="Publica" value="true" style="width: 16px; height: 16px; accent-color: var(--violeta-escuro); cursor: pointer;">
-        <label for="Publica" style="font-size: 14px; cursor: pointer;">Tornar playlist pública</label>
-      </div>
+        <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+          <input type="checkbox" id="Publica" name="Publica" value="true"
+                 style="width: 16px; height: 16px; accent-color: var(--violeta-escuro); cursor: pointer;">
+          <input type="hidden" name="Publica" value="false" />
+          <label for="Publica" style="font-size: 14px; cursor: pointer;">Tornar playlist pública</label>
+        </div>
 
-      <div style="display: flex; justify-content: flex-end; gap: 10px;">
-        <button type="button" id="btnFecharModalCriar" class="botao-baixar vidro" style="cursor: pointer;">
-          Cancelar
-        </button>
-        <button type="submit" class="botao-tocar" style="width: auto; padding: 0 24px; font-size: 15px;">
-          Criar
-        </button>
-      </div>
-    </form>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+          <button type="button" id="btnFecharModalCriar" class="botao-baixar vidro" style="cursor: pointer;">
+            Cancelar
+          </button>
+          <button type="submit" class="botao-tocar" style="width: auto; padding: 0 24px; font-size: 15px;">
+            Criar
+          </button>
+        </div>
+      </form>
+
+    </div>
   </div>
-</div>
+  <!-- ===== Modal Flutuante: Editar Playlist ===== -->
+  @if (idDaPlaylistAtual > 0)
+  {
+    <div id="modalEditarPlaylist"
+         style="display: none; position: fixed; inset: 0; background: rgba(15, 12, 35, 0.72); backdrop-filter: blur(6px); z-index: 999; place-items: center;">
+      <div class="vidro"
+           style="background: rgba(35, 29, 72, 0.96); padding: 28px; border-radius: 20px; width: 92%; max-width: 420px; color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.45);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+          <h2 style="margin: 0; font-size: 20px; font-weight: 600;">Editar Playlist</h2>
+          <button type="button" id="btnFecharModalEditarX"
+                  style="background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+        </div>
 
-@section Scripts {
-  <script src="~/js/playlist.js" asp-append-version="true"></script>
-}
+        <form asp-controller="Playlist" asp-action="EditarPlaylist" asp-route-id="@idDaPlaylistAtual" method="post">
+          @Html.AntiForgeryToken()
+          <input type="hidden" name="IdPlaylist" value="@idDaPlaylistAtual" />
+
+          <div style="margin-bottom: 16px;">
+            <label for="EditTitulo" style="display: block; margin-bottom: 6px; font-size: 14px; opacity: 0.9;">Nome da
+              playlist</label>
+              <input type="text" id="EditTitulo" name="Titulo" value="@playlistAtual?.Titulo" required
+                     style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; outline: none;">
+            </div>
+
+            <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+              <input type="checkbox" id="EditPublica" name="Publica" value="true" @(playlistAtual?.Publica == true ? "checked"        : "") style="width: 16px; height: 16px; accent-color: var(--violeta-escuro); cursor: pointer;">
+              <input type="hidden" name="Publica" value="false" />
+              <label for="EditPublica" style="font-size: 14px; cursor: pointer;">Tornar playlist pública</label>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="button" id="btnFecharModalEditar" class="botao-baixar vidro" style="cursor: pointer;">
+                Cancelar
+              </button>
+              <button type="submit" class="botao-tocar" style="width: auto; padding: 0 24px; font-size: 15px;">
+                Salvar
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    }
+
+
+    @section Scripts {
+      <script src="~/js/playlist.js" asp-append-version="true"></script>
+    }
 

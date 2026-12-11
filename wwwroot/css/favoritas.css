@@ -223,21 +223,18 @@ body::before {
 
 .playlist__capa {
   flex-shrink: 0;
-  display: grid;
-  place-items: center;
   width: 290px;
   height: 290px;
   border-radius: var(--raio);
+  overflow: hidden;
+  /* Fallback caso a imagem não carregue */
   background: linear-gradient(180deg, var(--rosa-capa) 0%, #000 100%);
 }
 
-/* capa.png centralizado e contido, sem esticar nem cortar */
 .playlist__capa img {
-  width: auto;
-  height: auto;
-  max-width: 160px;
-  max-height: 160px;
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .playlist__info {
@@ -305,29 +302,34 @@ body::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  width: 126px;
+  gap: 8px;
+  width: 115px;
   height: 43px;
-  padding: 0 14px 0 6px;
+  padding: 0 18px;
+  border: none;
   border-radius: 100px;
   background: var(--branco);
   box-shadow:
     inset -7px -8px 21px rgba(255, 255, 255, 0.3),
     inset 6px 6px 10.6px rgba(255, 255, 255, 0.3);
   color: var(--violeta-escuro);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.6px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
   transition: transform 0.15s;
 }
 
-/* Ícone cabe dentro da pílula (antes vazava 50px numa altura de 43px) */
 .botao-tocar img {
-  flex-shrink: 0;
   width: 36px;
   height: 36px;
+  margin: 0 -10px 0 -8px;
   object-fit: contain;
+  background-color: var(--violeta-escuro);
+  filter: brightness(0) saturate(100%) invert(14%) sepia(35%) saturate(2800%) hue-rotate(235deg) brightness(90%) contrast(95%);
+  clip-path: polygon(38% 30%, 72% 50%, 38% 70%);
 }
+
 
 .botao-tocar:hover {
   transform: scale(1.04);
@@ -468,9 +470,6 @@ td.col-titulo {
 .botao-favorito img {
   width: 17px;
   height: 15px;
-  object-fit: contain;
-  /* Força o ícone a ficar branco, qualquer que seja a cor original do SVG */
-  filter: brightness(0) invert(1);
 }
 
 /* =========================================================

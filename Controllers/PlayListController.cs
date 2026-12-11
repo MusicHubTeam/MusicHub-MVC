@@ -27,77 +27,64 @@ public class PlaylistController : Controller
     //-------------------------------------------------------------------- Criar ------------------------------------------------------
 
     [HttpGet]
-public async Task<IActionResult> Index(int? id = null)
-{
-    ViewBag.PlaylistSelecionadaId = id;
+    public async Task<IActionResult> Index(int? id = null)
+    {
+        ViewBag.PlaylistSelecionadaId = id;
 
-    List<Playlist> playlists = await _context.Playlist
-        .Where(p => !p.Excluido)
-        .Include(p => p.IdOuvinteNavigation)
-            .ThenInclude(o => o.IdOuvinteNavigation)
-        .Include(p => p.PlaylistMusica)
-            .ThenInclude(pm => pm.IdMusicaNavigation)
-                .ThenInclude(m => m.MusicaArtista)
-                    .ThenInclude(ma => ma.IdArtistaNavigation)
-        .Include(p => p.PlaylistMusica)
-            .ThenInclude(pm => pm.IdMusicaNavigation)
-                .ThenInclude(m => m.AlbumMusica)
-                    .ThenInclude(am => am.IdAlbumNavigation)
-        .OrderBy(p => p.Titulo)
-        .ToListAsync();
+        List<Playlist> playlists = await _context.Playlist
+            .Where(p => !p.Excluido)
+            .Include(p => p.IdOuvinteNavigation)
+                .ThenInclude(o => o.IdOuvinteNavigation)
+            .Include(p => p.PlaylistMusica)
+                .ThenInclude(pm => pm.IdMusicaNavigation)
+                    .ThenInclude(m => m.MusicaArtista)
+                        .ThenInclude(ma => ma.IdArtistaNavigation)
+            .Include(p => p.PlaylistMusica)
+                .ThenInclude(pm => pm.IdMusicaNavigation)
+                    .ThenInclude(m => m.AlbumMusica)
+                        .ThenInclude(am => am.IdAlbumNavigation)
+            .OrderBy(p => p.Titulo)
+            .ToListAsync();
 
-    int usuarioLogadoId = ObterUsuarioLogadoId();
-    ViewBag.MusicasCurtidasIds = await _context.Favorito
-        .Where(f => f.IdOuvinte == usuarioLogadoId)
-        .Select(f => f.IdMusica)
-        .ToListAsync();
+        int usuarioLogadoId = ObterUsuarioLogadoId();
+        ViewBag.MusicasCurtidasIds = await _context.Favorito
+            .Where(f => f.IdOuvinte == usuarioLogadoId)
+            .Select(f => f.IdMusica)
+            .ToListAsync();
 
-    return View("Playlist", playlists);
-}
-
-
-    // [HttpPost]
-    // [ValidateAntiForgeryToken]
-    // public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel model)
-    // {
-    //     if (!ModelState.IsValid)
-    //     {
-    //         return View(model);
-    //     }
-
-    //     var novaPlaylist = new Playlist
-    //     {
-    //         Titulo = model.Nome,
-    //         Publica = model.Publica,
-    //         IdOuvinte = ObterUsuarioLogadoId()
-    //     };
-
-    //     _context.Playlist.Add(novaPlaylist);
-    //     await _context.SaveChangesAsync();
-
-    //     return RedirectToAction("Index", new { id = novaPlaylist.IdPlaylist });
-    // }
+        return View("Playlist", playlists);
+    }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel model)
+    public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel? model)
     {
-        if (!ModelState.IsValid)
+        if (model == null || string.IsNullOrWhiteSpace(model.Nome))
         {
+            TempData["ErroPlaylist"] = "Não foi possível ler os dados do formulário. Verifique o nome da playlist.";
             return RedirectToAction("Index");
         }
 
-        int idOuvinte = ObterUsuarioLogadoId();
+        var idOuvinte = ObterUsuarioLogadoId();
 
-        // Verifica se esse ID realmente existe na tabela Ouvinte (evita erro de FK se estiver logado como Admin)
-        bool ouvinteExiste = await _context.Ouvinte.AnyAsync(o => o.IdOuvinte == idOuvinte);
+        if (idOuvinte == 0)
+        {
+            TempData["ErroPlaylist"] = "Você precisa estar logado para criar uma playlist.";
+            return RedirectToAction("Index");
+        }
+
+        var ouvinteExiste = await _context.Ouvinte.AnyAsync(o => o.IdOuvinte == idOuvinte);
+
         if (!ouvinteExiste)
         {
-            var primeiroOuvinte = await _context.Ouvinte.FirstOrDefaultAsync();
-            if (primeiroOuvinte != null)
+            // Cria o perfil de Ouvinte automaticamente caso o usuário exista na tabela Usuario mas ainda não na Ouvinte
+            var novoOuvinte = new Ouvinte
             {
-                idOuvinte = primeiroOuvinte.IdOuvinte;
-            }
+                IdOuvinte = idOuvinte,
+                EmailVerif = true
+            };
+            _context.Ouvinte.Add(novoOuvinte);
+            await _context.SaveChangesAsync();
         }
 
         var novaPlaylist = new Playlist
@@ -112,12 +99,8 @@ public async Task<IActionResult> Index(int? id = null)
         _context.Playlist.Add(novaPlaylist);
         await _context.SaveChangesAsync();
 
-        // Redireciona abrindo exatamente a playlist que você acabou de criar!
         return RedirectToAction("Index", new { id = novaPlaylist.IdPlaylist });
     }
-
-
-
     //-------------------------------------------------------------------- Editar ------------------------------------------------------
 
     [HttpGet]
@@ -151,7 +134,6 @@ public async Task<IActionResult> Index(int? id = null)
         }
 
         int usuarioLogadoId = ObterUsuarioLogadoId();
-
         var playlistBanco = await _context.Playlist.FindAsync(id);
 
         if (playlistBanco == null)
@@ -161,23 +143,24 @@ public async Task<IActionResult> Index(int? id = null)
 
         if (playlistBanco.IdOuvinte != usuarioLogadoId)
         {
-            TempData["Erro"] = "Ação negada: esta playlist pertence a outro usuário.";
-            return RedirectToAction(nameof(Index));
+            TempData["ErroPlaylist"] = "Ação negada: esta playlist pertence a outro usuário.";
+            return RedirectToAction(nameof(Index), new { id });
         }
 
-        if (!string.IsNullOrWhiteSpace(playlistAtualizada.Titulo))
+        if (string.IsNullOrWhiteSpace(playlistAtualizada.Titulo))
         {
-            playlistBanco.Titulo = playlistAtualizada.Titulo;
-            playlistBanco.Publica = playlistAtualizada.Publica;
-
-            await _context.SaveChangesAsync();
-
-            TempData["Sucesso"] = "Playlist atualizada com sucesso!";
-            return RedirectToAction(nameof(Index));
+            TempData["ErroPlaylist"] = "O nome da playlist não pode ficar em branco.";
+            return RedirectToAction(nameof(Index), new { id });
         }
 
-        return View(playlistAtualizada);
+        playlistBanco.Titulo = playlistAtualizada.Titulo;
+        playlistBanco.Publica = playlistAtualizada.Publica;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index), new { id });
     }
+
 
     //-------------------------------------------------------------------- Excluir ------------------------------------------------------
 
