@@ -173,7 +173,3 @@
   height: 3px;
   background: var(--color-white);
 }
-/* sem música: some capa, nome, artista e favoritar (o espaço fica para não mover os controles) */
-.player__musica--vazio {
-  visibility: hidden;
-}

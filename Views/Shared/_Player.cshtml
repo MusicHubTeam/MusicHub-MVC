@@ -5,7 +5,7 @@
 }
 
 <div class="player" id="player">
-    <div class="player__musica @(musica == null ? "player__musica--vazio" : "")">
+    <div class="player__musica">
         <img class="player__capa" id="player-capa" src="@Url.Content("~" + capaPlayer)" alt="" width="50" height="50">
         <div class="player__info">
             @if (musica != null)
@@ -13,10 +13,17 @@
                 <a href="~/playing/@musica.IdMusica" class="player__titulo" id="player-titulo">@musica.Titulo</a>
                 <a asp-controller="Artista" class="player__artista" id="player-artista">@string.Join(", ", musica.Artistas)</a>
             }
+            else
+            {
+                <span class="player__titulo" id="player-titulo">Nenhuma música tocando</span>
+            }
         </div>
-        <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
-            <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">
-        </button>
+        @if (musica != null)
+        {
+            <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
+                <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">
+            </button>
+        }
     </div>
 
     <div class="player__centro">
