@@ -11,66 +11,87 @@
     <title>Entrar - MusicHub</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
-    <link rel="stylesheet" href="~/css/global.css"/>
-    <link rel="stylesheet" href="~/css/Shared/entrada.css"/>
+    <link rel="stylesheet" href="~/css/global.css" />
+    <link rel="stylesheet" href="~/css/Shared/entrada.css" />
     <link rel="stylesheet" href="~/css/login.css">
     <link rel="stylesheet" href="~/css/site.css">
 </head>
 
 <body class="tela-login">
-
     <div class="tela-fundo-login" aria-hidden="true">
-        
     </div>
-
     <main class="card-login">
         <header class="card-login__brand">
             <img class="card-login__logo" src="/imgs/logo-hub.svg" alt="" width="102" height="40">
             <h1 class="card-login__title">MusicHub</h1>
         </header>
-
         <form class="form-login" id="form-login" asp-controller="Login" asp-action="Index" method="post" novalidate>
             <div class="campo">
                 <label class="campo__label" for="login-email">E-mail/usuário</label>
-                <input class="campo__input" type="text" id="login-email" name="Email" placeholder="Ex.: example@gmail.com" autocomplete="username" required>
+                <input class="campo__input" type="text" id="login-email" name="Email" value="@Model?.Email"
+                       placeholder="Ex.: example@gmail.com" autocomplete="username" required>
             </div>
-
             <div class="campo">
                 <label class="campo__label" for="login-senha">Senha</label>
-                <input class="campo__input" type="password" id="login-senha" name="Senha" placeholder="Senha" autocomplete="current-password" required>
+                <input class="campo__input" type="password" id="login-senha" name="Senha" placeholder="Senha"
+                       autocomplete="current-password" required>
             </div>
-
             <div asp-validation-summary="ModelOnly">
             </div>
-
             <a class="form-login__forgot" href="#" id="link-esqueci-senha">Esqueceu sua senha?</a>
-
             <button class="btn-entrar" type="submit" id="btn-entrar">Entrar</button>
-
             <div class="cadastrar">
                 <span>Não tem uma conta?</span>
                 <a asp-controller="Login" asp-action="Cadastrar">Cadastre-se</a>
             </div>
         </form>
-
         <span class="card-login__ou">ou</span>
-
         <div class="social-login">
             <button class="btn-social btn-social--google" type="button" id="btn-google">
                 <img class="btn-social__icon" src="/imgs/Shared/icon-google.svg" alt="">
                 <span>Continuar com o Google</span>
             </button>
-
             <button class="btn-social btn-social--apple" type="button" id="btn-apple">
                 <img class="btn-social__icon" src="/imgs/Shared/icon-apple.svg" alt="">
                 <span>Continuar com o Apple</span>
             </button>
-
             <button class="btn-social btn-social--facebook" type="button" id="btn-facebook">
                 <img class="btn-social__icon" src="/imgs/Shared/icon-facebook.svg" alt="">
                 <span>Continuar com o Facebook</span>
             </button>
         </div>
     </main>
+    <!-- Popup de Verificação de NIF -->
+    <div class="nif-overlay @(TempData["AbrirPopupNif"] != null ? "ativo" : "")" id="modalNifAdmin">
+        <div class="card-login nif-modal-card">
+            <header class="card-login__brand" style="width: auto; max-width: 100%;">
+                <img class="card-login__logo" src="/imgs/logo-hub.svg" alt="" width="102" height="40">
+                <h2 class="card-login__title" style="font-size: 1.4rem; width: auto; max-width: 100%;">Acesso Admin</h2>
+            </header>
+            <p class="nif-subtitulo">
+                Detectamos um e-mail <strong>@@musichub.com</strong>.<br>
+                Informe seu NIF de 9 dígitos para continuar.
+            </p>
+            @if (TempData["ErroNif"] != null)
+            {
+                <div class="nif-erro">@TempData["ErroNif"]</div>
+            }
+            <form class="form-login" asp-controller="Login" asp-action="ValidarNifAdmin" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="idUsuario" value="@TempData["AdminPendenteId"]" />
+                <div class="campo">
+                    <label class="campo__label" for="nif-admin">NIF do Administrador</label>
+                    <input class="campo__input" type="text" id="nif-admin" name="nif" maxlength="9" inputmode="numeric"
+                           pattern="[0-9]{9}" placeholder="000000000" style="text-align: center; letter-spacing: 0.12em;"
+                           required autofocus />
+                </div>
+                <div class="nif-acoes">
+                    <button class="btn-entrar" type="submit">Confirmar NIF</button>
+                    <a class="nif-cancelar" asp-controller="Login" asp-action="Index">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
+
 </html>

@@ -1,0 +1,47 @@
+@model List<MusicHub.Models.Usuario>
+@{
+    ViewData["Title"] = "Painel Administrativo - MusicHub";
+}
+
+<div class="container py-5 text-white">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Painel do Administrador</h2>
+        <span class="badge bg-success fs-6">Logado como: @User.Identity?.Name</span>
+    </div>
+
+    <div class="card bg-dark border-secondary">
+        <div class="card-header border-secondary">
+            <h5 class="mb-0">Usuários Cadastrados (@Model.Count)</h5>
+        </div>
+        <div class="card-body p-0">
+            <table class="table table-dark table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>E-mail</th>
+                        <th>País</th>
+                        <th>Cadastro</th>
+                        <th>Perfil</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        bool isAdm = u.Email.EndsWith("@musichub.com", StringComparison.OrdinalIgnoreCase);
+                        <tr>
+                            <td>@u.Nome</td>
+                            <td>@u.Email</td>
+                            <td>@(u.PaisOrigem ?? "-")</td>
+                            <td>@u.DataCadastro.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <span class="badge @(isAdm ? "bg-warning text-dark" : "bg-secondary")">
+                                    @(isAdm ? "Admin" : "Usuário")
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

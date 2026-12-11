@@ -19,6 +19,46 @@ namespace MusicHub.Controllers
         private readonly IPasswordHasher<Usuario> _passwordHasher = passwordHasher;
         private readonly IWebHostEnvironment _environment = environment;
 
+        private bool EhEmailAdmin(string email)
+        {
+            return !string.IsNullOrWhiteSpace(email) &&
+                   email.Trim().EndsWith("@musichub.com", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private async Task AutenticarUsuarioAsync(Usuario usuario, string role)
+        {
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
+                new Claim(ClaimTypes.Name, usuario.Nome),
+                new Claim(ClaimTypes.Email, usuario.Email),
+                new Claim(ClaimTypes.Role, role)
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity));
+        }
+
+        private async Task<string> GerarProximoNifAsync()
+        {
+            var ultimoNif = await _context.Usuario
+                .Where(u => u.Nif != null)
+                .OrderByDescending(u => u.Nif)
+                .Select(u => u.Nif)
+                .FirstOrDefaultAsync();
+
+            if (long.TryParse(ultimoNif, out long numeroAtual))
+            {
+                return (numeroAtual + 1).ToString("D9"); // Ex: 100000002 -> 100000003
+            }
+
+            return "100000001"; // Primeiro NIF caso não exista nenhum
+        }
+
+
         [HttpGet]
         public IActionResult Index()
         {
@@ -81,22 +121,46 @@ namespace MusicHub.Controllers
                 await _context.SaveChangesAsync();
             }
 
-            var claims = new List<Claim>
+            // Se for e-mail @musichub.com, abre o popup pedindo o NIF antes de logar
+            if (EhEmailAdmin(usuario.Email))
             {
-                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-                new Claim(ClaimTypes.Name, usuario.Nome),
-                new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim(ClaimTypes.Role, "Usuario")
-            };
+                TempData["AdminPendenteId"] = usuario.IdUsuario;
+                TempData["AbrirPopupNif"] = true;
+                return View(model);
+            }
 
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
-
+            // Usuário comum entra direto
+            await AutenticarUsuarioAsync(usuario, "Usuario");
             return RedirectToAction("Index", "Home");
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ValidarNifAdmin(int idUsuario, string nif)
+        {
+            var usuario = await _context.Usuario.FindAsync(idUsuario);
+            if (usuario == null || !EhEmailAdmin(usuario.Email))
+            {
+                return RedirectToAction("Index");
+            }
+
+            // Compara o NIF digitado com o NIF salvo no banco para este administrador
+            bool nifValido = !string.IsNullOrWhiteSpace(nif) &&
+                             !string.IsNullOrWhiteSpace(usuario.Nif) &&
+                             usuario.Nif == nif.Trim();
+
+            if (!nifValido)
+            {
+                TempData["AdminPendenteId"] = usuario.IdUsuario;
+                TempData["AbrirPopupNif"] = true;
+                TempData["ErroNif"] = "NIF incorreto para este administrador.";
+                return View("Index", new LoginViewModel { Email = usuario.Email });
+            }
+
+            await AutenticarUsuarioAsync(usuario, "Admin");
+            return RedirectToAction("Index", "Admin");
+        }
+
 
         [HttpGet]
         public IActionResult Cadastrar()
@@ -136,7 +200,6 @@ namespace MusicHub.Controllers
                 }
             }
 
-            // País é opcional, mas se vier precisa ser um código da lista
             if (!string.IsNullOrWhiteSpace(model.PaisOrigem) &&
                 !PaisValidoAttribute.ListaPaises.Any(p => p.Codigo == model.PaisOrigem))
             {
@@ -176,23 +239,42 @@ namespace MusicHub.Controllers
                 usuario.CaminhoFotoPerfil = "/imgs/usuarios/" + nomeArquivo;
             }
 
+            if (model.Foto != null)
+            {
+                var pasta = Path.Combine(_environment.WebRootPath, "imgs", "usuarios");
+                Directory.CreateDirectory(pasta);
+
+                var extensao = Path.GetExtension(model.Foto.FileName).ToLower();
+                var nomeArquivo = Guid.NewGuid().ToString() + extensao;
+                var caminhoArquivo = Path.Combine(pasta, nomeArquivo);
+
+                using (var stream = new FileStream(caminhoArquivo, FileMode.Create))
+                {
+                    await model.Foto.CopyToAsync(stream);
+                }
+
+                usuario.CaminhoFotoPerfil = "/imgs/usuarios/" + nomeArquivo;
+            }
+
+            // Gera o próximo NIF sequencial (ex: 100000003) se for e-mail @musichub.com
+            if (EhEmailAdmin(usuario.Email))
+            {
+                usuario.Nif = await GerarProximoNifAsync();
+            }
+
             _context.Usuario.Add(usuario);
             await _context.SaveChangesAsync();
 
-            var claims = new List<Claim>
+            // Se cadastrou com @musichub.com, manda para o Login abrindo o popup do NIF
+            if (EhEmailAdmin(usuario.Email))
             {
-                new Claim(ClaimTypes.NameIdentifier, usuario.IdUsuario.ToString()),
-                new Claim(ClaimTypes.Name, usuario.Nome),
-                new Claim(ClaimTypes.Email, usuario.Email),
-                new Claim(ClaimTypes.Role, "Usuario")
-            };
+                TempData["AdminPendenteId"] = usuario.IdUsuario;
+                TempData["AbrirPopupNif"] = true;
+                TempData["NovoNifGerado"] = usuario.Nif;
+                return RedirectToAction("Index");
+            }
 
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                new ClaimsPrincipal(claimsIdentity));
-
+            await AutenticarUsuarioAsync(usuario, "Usuario");
             return RedirectToAction("Index", "Home");
         }
 

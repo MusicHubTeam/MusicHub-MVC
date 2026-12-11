@@ -21,6 +21,8 @@ public partial class Usuario
 
     public string Senha { get; set; } = null!;
 
+    public string? Nif { get; set; } // NULL para usuários comuns; 9 dígitos sequenciais para Admins
+
     public virtual ICollection<Assinatura> Assinatura { get; set; } = new List<Assinatura>();
 
     public virtual ICollection<HistoricoReproducao> HistoricoReproducao { get; set; } = new List<HistoricoReproducao>();
