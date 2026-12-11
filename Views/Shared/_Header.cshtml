@@ -46,8 +46,8 @@
             <a class="perfil-menu__item" asp-controller="Perfil" asp-action="Configuracoes">
                 <i class="fa-solid fa-gear"></i> Configurações
             </a>
-            <form method="post" asp-controller="Perfil" asp-action="Sair">
-                <button class="perfil-menu__item" type="submit">
+            <form method="post">
+                <button class="perfil-menu__item" type="submit" asp-controller="Login" asp-action="Logout"> 
                     <i class="fa-solid fa-right-from-bracket"></i> Sair
                 </button>
             </form>

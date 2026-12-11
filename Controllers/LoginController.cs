@@ -136,7 +136,7 @@ namespace MusicHub.Controllers
                 }
             }
 
-            // País é opcional, mas se vier precisa ser um código da lista (o banco guarda 2 letras)
+            // País é opcional, mas se vier precisa ser um código da lista
             if (!string.IsNullOrWhiteSpace(model.PaisOrigem) &&
                 !PaisValidoAttribute.ListaPaises.Any(p => p.Codigo == model.PaisOrigem))
             {
