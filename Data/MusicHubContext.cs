@@ -46,6 +46,9 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<Usuario> Usuario { get; set; }
 
+    public virtual DbSet<PlaylistOffline> PlaylistOffline { get; set; }
+
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Album>(entity =>
@@ -214,165 +217,197 @@ public partial class MusicHubContext : DbContext
         });
 
         modelBuilder.Entity<Musica>(entity =>
-        {
+            {
             entity.HasKey(e => e.IdMusica).HasName("PK__Musica__F026ACA76756B596");
 
             entity.Property(e => e.CapaUrl)
                 .HasMaxLength(255)
                 .IsUnicode(false);
+            modelBuilder.Entity<Musica>(entity =>
+            {
+            entity.Property(e => e.CaminhoArquivo)
+                .HasMaxLength(255)
+                .IsUnicode(false);
+
             entity.Property(e => e.DataLancamento).HasColumnType("datetime");
             entity.Property(e => e.DuracaoSeg).HasPrecision(0);
             entity.Property(e => e.Titulo)
-                .HasMaxLength(50)
-                .IsUnicode(false);
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
 
             entity.HasOne(d => d.IdGeneroNavigation).WithMany(p => p.Musica)
-                .HasForeignKey(d => d.IdGenero)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Musica_Genero");
+                    .HasForeignKey(d => d.IdGenero)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Musica_Genero");
+            });
+        
+
+            modelBuilder.Entity<MusicaArtista>(entity =>
+            {
+                entity.HasKey(e => new { e.IdMusica, e.IdArtista }).HasName("PK__Musica_A__B0846D352E60CA90");
+
+                entity.ToTable("Musica_Artista");
+
+                entity.Property(e => e.TipoParticipacao)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.MusicaArtista)
+                    .HasForeignKey(d => d.IdArtista)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_MusicaArtista_Artista");
+
+                entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.MusicaArtista)
+                    .HasForeignKey(d => d.IdMusica)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_MusicaArtista_Musica");
+            });
+
+            modelBuilder.Entity<Ouvinte>(entity =>
+            {
+                entity.HasKey(e => e.IdOuvinte).HasName("PK__Ouvinte__FD677C5E28A324ED");
+
+                entity.HasIndex(e => e.Celular, "UQ__Ouvinte__0E9B6C3BE43ED888").IsUnique();
+
+                entity.HasIndex(e => e.CodVerifEmail, "UQ__Ouvinte__7584A7F0FF580FEF").IsUnique();
+
+                entity.Property(e => e.IdOuvinte).ValueGeneratedNever();
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+                entity.Property(e => e.CodVerifEmail)
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
+                entity.Property(e => e.DataNasc).HasColumnType("datetime");
+
+                entity.HasOne(d => d.IdOuvinteNavigation).WithOne(p => p.Ouvinte)
+                    .HasForeignKey<Ouvinte>(d => d.IdOuvinte)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Ouvinte_Usuario");
+            });
+
+            modelBuilder.Entity<Plano>(entity =>
+            {
+                entity.HasKey(e => e.IdPlano).HasName("PK__Plano__4C970C546C35DAF0");
+
+                entity.Property(e => e.CaminhoImagem)
+                    .HasMaxLength(2000)
+                    .IsUnicode(false);
+                entity.Property(e => e.Descricao)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+                entity.Property(e => e.Nome)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+                entity.Property(e => e.Preco).HasColumnType("decimal(5, 2)");
+            });
+
+            modelBuilder.Entity<Playlist>(entity =>
+            {
+                entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23BCC1423D7");
+
+                entity.Property(e => e.CaminhoImagemCapa)
+                    .HasMaxLength(2000)
+                    .IsUnicode(false);
+                entity.Property(e => e.DataCriacao)
+                    .HasDefaultValueSql("(getdate())")
+                    .HasColumnType("datetime");
+                entity.Property(e => e.Publica).HasDefaultValue(true);
+                entity.Property(e => e.Titulo)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.Playlist)
+                    .HasForeignKey(d => d.IdMusica)
+                    .HasConstraintName("FK_Playlist_Musica");
+
+                entity.HasOne(d => d.IdOuvinteNavigation).WithMany(p => p.Playlist)
+                    .HasForeignKey(d => d.IdOuvinte)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Playlist_Ouvinte");
+            });
+
+            modelBuilder.Entity<PlaylistMusica>(entity =>
+            {
+                entity.HasKey(e => new { e.IdMusica, e.IdPlaylist }).HasName("PK__Playlist__570C6384EBFCA625");
+
+                entity.ToTable("Playlist_Musica");
+
+                entity.Property(e => e.DataAdicao).HasDefaultValueSql("(getdate())");
+
+                entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.PlaylistMusica)
+                    .HasForeignKey(d => d.IdMusica)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_PlaylistMusica_Musica");
+
+                entity.HasOne(d => d.IdPlaylistNavigation).WithMany(p => p.PlaylistMusica)
+                    .HasForeignKey(d => d.IdPlaylist)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_PlaylistMusica_Playlist");
+            });
+
+            modelBuilder.Entity<Status>(entity =>
+            {
+                entity.HasKey(e => e.IdStatus).HasName("PK__Status__B450643AF84FDE72");
+
+                entity.Property(e => e.Descricao)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<Usuario>(entity =>
+            {
+                entity.HasKey(e => e.IdUsuario).HasName("PK__Usuario__5B65BF97A280CDAB");
+
+                entity.HasIndex(e => e.Email, "UQ__Usuario__A9D1053417780766").IsUnique();
+
+                entity.Property(e => e.CaminhoFotoPerfil)
+                    .HasMaxLength(2000)
+                    .IsUnicode(false);
+                entity.Property(e => e.DataCadastro)
+                    .HasDefaultValueSql("(getdate())")
+                    .HasColumnType("datetime");
+                entity.Property(e => e.Email)
+                    .HasMaxLength(256)
+                    .IsUnicode(false);
+                entity.Property(e => e.Nome)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+                entity.Property(e => e.PaisOrigem)
+                    .HasMaxLength(2)
+                    .IsUnicode(false);
+                entity.Property(e => e.Senha)
+                    .HasMaxLength(60)
+                    .IsUnicode(false)
+                    .HasDefaultValue("");
+            });
+
+            OnModelCreatingPartial(modelBuilder);
+
+            modelBuilder.Entity<PlaylistOffline>(entity =>
+            {
+                entity.HasKey(e => e.IdPlaylistOffline);
+
+                entity.HasIndex(e => new { e.IdUsuario, e.IdPlaylist })
+                    .IsUnique();
+
+                entity.Property(e => e.DataSalvamento)
+                    .HasDefaultValueSql("(getdate())")
+                    .HasColumnType("datetime");
+
+                entity.HasOne(d => d.IdPlaylistNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.IdPlaylist)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+
+                entity.HasOne(d => d.IdUsuarioNavigation)
+                    .WithMany()
+                    .HasForeignKey(d => d.IdUsuario)
+                    .OnDelete(DeleteBehavior.ClientSetNull);
+            });
+
         });
-
-        modelBuilder.Entity<MusicaArtista>(entity =>
-        {
-            entity.HasKey(e => new { e.IdMusica, e.IdArtista }).HasName("PK__Musica_A__B0846D352E60CA90");
-
-            entity.ToTable("Musica_Artista");
-
-            entity.Property(e => e.TipoParticipacao)
-                .HasMaxLength(50)
-                .IsUnicode(false);
-
-            entity.HasOne(d => d.IdArtistaNavigation).WithMany(p => p.MusicaArtista)
-                .HasForeignKey(d => d.IdArtista)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_MusicaArtista_Artista");
-
-            entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.MusicaArtista)
-                .HasForeignKey(d => d.IdMusica)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_MusicaArtista_Musica");
-        });
-
-        modelBuilder.Entity<Ouvinte>(entity =>
-        {
-            entity.HasKey(e => e.IdOuvinte).HasName("PK__Ouvinte__FD677C5E28A324ED");
-
-            entity.HasIndex(e => e.Celular, "UQ__Ouvinte__0E9B6C3BE43ED888").IsUnique();
-
-            entity.HasIndex(e => e.CodVerifEmail, "UQ__Ouvinte__7584A7F0FF580FEF").IsUnique();
-
-            entity.Property(e => e.IdOuvinte).ValueGeneratedNever();
-            entity.Property(e => e.Celular)
-                .HasMaxLength(20)
-                .IsUnicode(false);
-            entity.Property(e => e.CodVerifEmail)
-                .HasMaxLength(10)
-                .IsUnicode(false);
-            entity.Property(e => e.DataNasc).HasColumnType("datetime");
-
-            entity.HasOne(d => d.IdOuvinteNavigation).WithOne(p => p.Ouvinte)
-                .HasForeignKey<Ouvinte>(d => d.IdOuvinte)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Ouvinte_Usuario");
-        });
-
-        modelBuilder.Entity<Plano>(entity =>
-        {
-            entity.HasKey(e => e.IdPlano).HasName("PK__Plano__4C970C546C35DAF0");
-
-            entity.Property(e => e.CaminhoImagem)
-                .HasMaxLength(2000)
-                .IsUnicode(false);
-            entity.Property(e => e.Descricao)
-                .HasMaxLength(255)
-                .IsUnicode(false);
-            entity.Property(e => e.Nome)
-                .HasMaxLength(100)
-                .IsUnicode(false);
-            entity.Property(e => e.Preco).HasColumnType("decimal(5, 2)");
-        });
-
-        modelBuilder.Entity<Playlist>(entity =>
-        {
-            entity.HasKey(e => e.IdPlaylist).HasName("PK__Playlist__72ACF23BCC1423D7");
-
-            entity.Property(e => e.CaminhoImagemCapa)
-                .HasMaxLength(2000)
-                .IsUnicode(false);
-            entity.Property(e => e.DataCriacao)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
-            entity.Property(e => e.Publica).HasDefaultValue(true);
-            entity.Property(e => e.Titulo)
-                .HasMaxLength(100)
-                .IsUnicode(false);
-
-            entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.Playlist)
-                .HasForeignKey(d => d.IdMusica)
-                .HasConstraintName("FK_Playlist_Musica");
-
-            entity.HasOne(d => d.IdOuvinteNavigation).WithMany(p => p.Playlist)
-                .HasForeignKey(d => d.IdOuvinte)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_Playlist_Ouvinte");
-        });
-
-        modelBuilder.Entity<PlaylistMusica>(entity =>
-        {
-            entity.HasKey(e => new { e.IdMusica, e.IdPlaylist }).HasName("PK__Playlist__570C6384EBFCA625");
-
-            entity.ToTable("Playlist_Musica");
-
-            entity.Property(e => e.DataAdicao).HasDefaultValueSql("(getdate())");
-
-            entity.HasOne(d => d.IdMusicaNavigation).WithMany(p => p.PlaylistMusica)
-                .HasForeignKey(d => d.IdMusica)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_PlaylistMusica_Musica");
-
-            entity.HasOne(d => d.IdPlaylistNavigation).WithMany(p => p.PlaylistMusica)
-                .HasForeignKey(d => d.IdPlaylist)
-                .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK_PlaylistMusica_Playlist");
-        });
-
-        modelBuilder.Entity<Status>(entity =>
-        {
-            entity.HasKey(e => e.IdStatus).HasName("PK__Status__B450643AF84FDE72");
-
-            entity.Property(e => e.Descricao)
-                .HasMaxLength(255)
-                .IsUnicode(false);
-        });
-
-        modelBuilder.Entity<Usuario>(entity =>
-        {
-            entity.HasKey(e => e.IdUsuario).HasName("PK__Usuario__5B65BF97A280CDAB");
-
-            entity.HasIndex(e => e.Email, "UQ__Usuario__A9D1053417780766").IsUnique();
-
-            entity.Property(e => e.CaminhoFotoPerfil)
-                .HasMaxLength(2000)
-                .IsUnicode(false);
-            entity.Property(e => e.DataCadastro)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime");
-            entity.Property(e => e.Email)
-                .HasMaxLength(256)
-                .IsUnicode(false);
-            entity.Property(e => e.Nome)
-                .HasMaxLength(100)
-                .IsUnicode(false);
-            entity.Property(e => e.PaisOrigem)
-                .HasMaxLength(2)
-                .IsUnicode(false);
-            entity.Property(e => e.Senha)
-                .HasMaxLength(60)
-                .IsUnicode(false)
-                .HasDefaultValue("");
-        });
-
-        OnModelCreatingPartial(modelBuilder);
+        
     }
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);

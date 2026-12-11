@@ -5,56 +5,107 @@
     Layout = "_LayoutPerfil";
 
     var paises = PaisValidoAttribute.ListaPaises;
-    var pais = paises.FirstOrDefault(p => p.Codigo.Equals(Model.PaisOrigem, StringComparison.OrdinalIgnoreCase))
-               ?? paises.FirstOrDefault(p => p.Codigo == "BR")
-               ?? new PaisItem { Codigo = "BR", Nome = "Brasil", ClasseBandeira = "fi-br" };
+
+    var paisesTelefone = new[]
+    {
+        new { Codigo = "BR", Nome = "Brasil", Ddi = "55" },
+        new { Codigo = "US", Nome = "Estados Unidos", Ddi = "1" },
+        new { Codigo = "PT", Nome = "Portugal", Ddi = "351" },
+        new { Codigo = "AR", Nome = "Argentina", Ddi = "54" },
+        new { Codigo = "ES", Nome = "Espanha", Ddi = "34" },
+        new { Codigo = "GB", Nome = "Reino Unido", Ddi = "44" }
+    };
+    var paisTelefone = paisesTelefone.FirstOrDefault(p => p.Codigo == Model.PaisTelefone) ?? paisesTelefone[0];
 }
 
-<h1 class="perfil-titulo perfil-titulo--conta">Conta</h1>
+<h1 class="perfil-titulo">Conta</h1>
 
-<form asp-action="Conta" method="post" enctype="multipart/form-data" class="perfil-form perfil-form--conta" novalidate>
+<form asp-action="Conta" method="post" enctype="multipart/form-data" class="perfil-form" novalidate>
     <div asp-validation-summary="ModelOnly" class="perfil-erros"></div>
 
-    <div class="conta-foto">
-        <img class="conta-foto__imagem" src="@Url.Content(Model.FotoUrl)" alt="Sua foto de perfil"
-             width="289" height="275" data-foto-preview />
-        <label for="Foto" class="conta-foto__trocar" title="Trocar foto">
-            <img src="~/img/perfil/icone-trocar-foto.svg" alt="Trocar foto de perfil" width="72" height="72" />
-        </label>
-        <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-               class="visualmente-oculto" data-foto-input />
-        <span asp-validation-for="Foto" class="campo__erro" data-foto-erro></span>
+    @* Dados à esquerda, foto no topo direito (igual à tela de cadastro) *@
+    <div class="conta-topo">
+        <div class="conta-topo__dados">
+            <div class="perfil-form__linha">
+                <div class="campo">
+                    <label asp-for="Nome" class="campo__rotulo"></label>
+                    <input asp-for="Nome" class="campo__input" autocomplete="given-name" required />
+                    <span asp-validation-for="Nome" class="campo__erro"></span>
+                </div>
+                <div class="campo">
+                    <label asp-for="Sobrenome" class="campo__rotulo"></label>
+                    <input asp-for="Sobrenome" class="campo__input" autocomplete="family-name" />
+                    <span asp-validation-for="Sobrenome" class="campo__erro"></span>
+                </div>
+            </div>
+
+            <div class="campo">
+                <label asp-for="Email" class="campo__rotulo"></label>
+                <input asp-for="Email" type="email" class="campo__input" autocomplete="email" required />
+                <span asp-validation-for="Email" class="campo__erro"></span>
+            </div>
+
+            <div class="campo">
+                <label asp-for="Senha" class="campo__rotulo"></label>
+                <input asp-for="Senha" class="campo__input" autocomplete="new-password"
+                       placeholder="Deixe em branco para manter a atual" />
+                <span asp-validation-for="Senha" class="campo__erro"></span>
+            </div>
+        </div>
+
+        <div class="foto">
+            <img class="foto__preview" src="@Url.Content(Model.FotoUrl)" alt="Sua foto de perfil" data-foto-preview />
+            <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                   class="foto__input" data-foto-input />
+            <label class="foto__botao" for="Foto">Trocar foto</label>
+            <p class="foto__ajuda">JPG, PNG ou WEBP<br />Máximo de 5 MB</p>
+            <span asp-validation-for="Foto" class="campo__erro" data-foto-erro></span>
+            <span class="foto__plano">Plano @Model.Plano</span>
+        </div>
     </div>
 
-    <div class="perfil-form__linha perfil-form__linha--conta">
+    <div class="perfil-form__linha">
         <div class="campo">
-            <label asp-for="Nome" class="campo__rotulo campo__rotulo--grande"></label>
-            <input asp-for="Nome" class="campo__input campo__input--conta" autocomplete="name" required />
-            <span asp-validation-for="Nome" class="campo__erro"></span>
+            <label asp-for="Telefone" class="campo__rotulo"></label>
+            <div class="campo__input campo-telefone">
+                <span class="select-bandeira select-bandeira--pequeno">
+                    <span class="fi fi-@paisTelefone.Codigo.ToLower() select-bandeira__bandeira" data-bandeira></span>
+                    <img class="select-bandeira__seta" src="~/imgs/perfil/seta-rosa.svg" alt="" width="11" height="6" />
+                    <select asp-for="PaisTelefone" class="select-bandeira__select" aria-label="País do telefone" data-select-bandeira>
+                        @foreach (var p in paisesTelefone)
+                        {
+                            <option value="@p.Codigo" data-ddi="@p.Ddi" selected="@(p.Codigo == paisTelefone.Codigo)">@p.Nome (+@p.Ddi)</option>
+                        }
+                    </select>
+                </span>
+                <span class="campo-telefone__ddi" data-ddi-texto>(+@paisTelefone.Ddi)</span>
+                <input asp-for="Telefone" type="tel" inputmode="tel" class="campo-telefone__numero"
+                       autocomplete="tel-national" data-mascara-telefone />
+            </div>
+            <span asp-validation-for="Telefone" class="campo__erro"></span>
         </div>
+
         <div class="campo">
-            <span class="campo__rotulo campo__rotulo--grande" id="rotulo-plano">Plano</span>
-            <p class="campo__input campo__input--conta campo__plano" aria-labelledby="rotulo-plano">@Model.Plano</p>
+            <label asp-for="DataNascimento" class="campo__rotulo"></label>
+            <input asp-for="DataNascimento" type="date" class="campo__input conta-data"
+                   max="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="bday" />
+            <span asp-validation-for="DataNascimento" class="campo__erro"></span>
         </div>
     </div>
 
-    <div class="campo campo--centro">
-        <label asp-for="PaisOrigem" class="campo__rotulo campo__rotulo--grande"></label>
-        <span class="select-bandeira select-bandeira--grande">
-            <span class="fi @pais.ClasseBandeira select-bandeira__bandeira" data-bandeira></span>
-            <img class="select-bandeira__seta" src="~/img/perfil/seta-rosa.png" alt="" width="21" height="15" />
-            <select asp-for="PaisOrigem" class="select-bandeira__select" data-select-bandeira>
-                @foreach (var p in paises)
-                {
-                    <option value="@p.Codigo" selected="@(p.Codigo == pais.Codigo)">@p.Nome</option>
-                }
-            </select>
-        </span>
+    <div class="campo">
+        <label asp-for="PaisOrigem" class="campo__rotulo"></label>
+        <select asp-for="PaisOrigem" class="campo__input conta-pais">
+            @foreach (var p in paises)
+            {
+                <option value="@p.Codigo" selected="@(p.Codigo == Model.PaisOrigem)">@p.Nome</option>
+            }
+        </select>
         <span asp-validation-for="PaisOrigem" class="campo__erro"></span>
     </div>
 
-    <div class="perfil-acoes perfil-acoes--conta">
-        <button type="submit" class="botao botao--salvar">Salvar</button>
+    <div class="perfil-acoes">
         <a asp-action="Conta" class="botao botao--cancelar">Cancelar</a>
+        <button type="submit" class="botao botao--salvar">Salvar</button>
     </div>
 </form>

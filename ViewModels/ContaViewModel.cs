@@ -5,13 +5,9 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace MusicHub.ViewModels;
 
-public class ContaViewModel
+// Nome, e-mail, senha, telefone e nascimento vêm de InformacoesPessoaisViewModel
+public class ContaViewModel : InformacoesPessoaisViewModel
 {
-    [Display(Name = "Nome")]
-    [Required(ErrorMessage = "Informe seu nome.")]
-    [StringLength(100, ErrorMessage = "O nome pode ter no máximo {1} caracteres.")]
-    public string Nome { get; set; } = string.Empty;
-
     [Display(Name = "Nacionalidade")]
     [PaisValido(ErrorMessage = "Escolha uma nacionalidade válida.")]
     public string PaisOrigem { get; set; } = "BR";
@@ -23,7 +19,7 @@ public class ContaViewModel
     public string Plano { get; set; } = "Gratuito";
 
     [BindNever]
-    public string FotoUrl { get; set; } = "/images/avatar-padrao.png";
+    public string FotoUrl { get; set; } = "/imgs/perfil/avatar-padrao.svg";
 }
 
 public class PaisValidoAttribute : ValidationAttribute

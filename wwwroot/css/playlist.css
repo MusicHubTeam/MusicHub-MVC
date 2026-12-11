@@ -301,27 +301,35 @@ body::before {
 .botao-tocar {
   display: flex;
   align-items: center;
-  gap: 0;
-  width: 126px;
+  justify-content: center;
+  gap: 8px;
+  width: 115px;
   height: 43px;
-  padding-left: 4px;
+  padding: 0 18px;
+  border: none;
   border-radius: 100px;
   background: var(--branco);
   box-shadow:
     inset -7px -8px 21px rgba(255, 255, 255, 0.3),
     inset 6px 6px 10.6px rgba(255, 255, 255, 0.3);
   color: var(--violeta-escuro);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.6px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
   transition: transform 0.15s;
 }
 
 .botao-tocar img {
-  width: 50px;
-  height: 50px;
-  margin: -4px -6px -4px 0;
+  width: 36px;
+  height: 36px;
+  margin: 0 -10px 0 -8px;
+  object-fit: contain;
+  background-color: var(--violeta-escuro);
+  filter: brightness(0) saturate(100%) invert(14%) sepia(35%) saturate(2800%) hue-rotate(235deg) brightness(90%) contrast(95%);
+  clip-path: polygon(38% 30%, 72% 50%, 38% 70%);
 }
+
 
 .botao-tocar:hover {
   transform: scale(1.04);

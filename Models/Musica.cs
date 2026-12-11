@@ -12,6 +12,7 @@ public partial class Musica
     public string Titulo { get; set; } = null!;
 
     public string? CapaUrl { get; set; }
+    public string? CaminhoArquivo { get; set; } 
 
     public DateTime? DataLancamento { get; set; }
 

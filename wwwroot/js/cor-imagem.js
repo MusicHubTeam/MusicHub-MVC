@@ -104,6 +104,7 @@ async function aplicarCorDaImagem(img, opcoes) {
   const cor = await pegarCorDaImagem(img, opcoes);
   if (cor) {
     document.documentElement.style.setProperty('--accent', cor);
+    window.dispatchEvent(new CustomEvent('cor-accent-mudou', { detail: cor }));
   }
   return cor;
 }

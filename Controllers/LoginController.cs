@@ -129,6 +129,18 @@ namespace MusicHub.Controllers
                 {
                     ModelState.AddModelError("Foto", "Formato de imagem inválido.");
                 }
+
+                if (model.Foto.Length > 5 * 1024 * 1024)
+                {
+                    ModelState.AddModelError("Foto", "A foto deve ter no máximo 5 MB.");
+                }
+            }
+
+            // País é opcional, mas se vier precisa ser um código da lista (o banco guarda 2 letras)
+            if (!string.IsNullOrWhiteSpace(model.PaisOrigem) &&
+                !PaisValidoAttribute.ListaPaises.Any(p => p.Codigo == model.PaisOrigem))
+            {
+                ModelState.AddModelError("PaisOrigem", "Escolha um país da lista.");
             }
 
             if (!ModelState.IsValid)

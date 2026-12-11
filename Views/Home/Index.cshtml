@@ -1,30 +1,151 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model MusicHub.ViewModels.HomeViewModel
+@inject IWebHostEnvironment Ambiente
+
+@{
+    ViewData["Title"] = "Home";
+    ViewData["Ondas"] = true;
+    var destaque = Model.Recentes.FirstOrDefault();
+
+
+    var banners = new[]
+    {
+        // Cover = true: a imagem preenche o banner inteiro
+        new { Imagem = "banner", Cor = "#5e1030", Destaque = "#ff4d94", Particulas = "#a87885", Cover = false, Posicao = "right bottom" },
+        new { Imagem = "banner2", Cor = "#7a0c12", Destaque = "#ffd400", Particulas = "#a88478", Cover = true, Posicao = "center top" },
+        new { Imagem = "banner3", Cor = "#102a5e", Destaque = "#4da3ff", Particulas = "#7889a8", Cover = true, Posicao =
+"center" }
+    };
+
+    string? Arquivo(string nome) => new[] { "svg", "png", "jpg", "jpeg", "webp" }
+        .Select(ext => $"/imgs/{nome}.{ext}")
+        .FirstOrDefault(c => Ambiente.WebRootFileProvider.GetFileInfo(c).Exists);
+
+    // só entram no sorteio os banners que já têm imagem na pasta
+    var disponiveis = banners.Where(b => Arquivo(b.Imagem) != null).ToArray();
+    var banner = disponiveis.Length > 0
+        ? disponiveis[Random.Shared.Next(disponiveis.Length)]
+        : banners[0];
+    var imagemBanner = Arquivo(banner.Imagem);
 }
 
-<partial name="_Sidebar" />
-<partial name="_Header" />
-<partial name="_Player" />
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
 <body class="musica-page">
-  <div class="page-bg">
-  </div>
+    <div class="page-bg">
+    </div>
 
+    <section class="banner flutua" data-z="10" data-amp="4" aria-label="Destaque">
+        <div class="banner__texto">
+            <h1 class="banner__titulo">
+                Sua música,<br />
+                <em>seu momento,</em><br />
+                Seu MusicHub
+            </h1>
 
-  <mh-sidebar></mh-sidebar>
+            <p class="banner__sub">
+                Descubra novos sons, crie playlists<br />
+                e conecte-se com o que te move.
+            </p>
 
-  <main class="musica">
-    <mh-album-3d class="musica__album" id="album-3d" src="~/imgs/capa.png" alt="Capa do álbum"
-      data-cor-dinamica></mh-album-3d>
-
-    <section class="letra" id="letra" aria-label="Letra da música">
-      <p class="letra__linha letra__linha--atual">Well, good for you,</p>
-      <p class="letra__linha">you look happy and healthy</p>
-      <p class="letra__linha">Not me, if you ever cared to ask</p>
-      <p class="letra__linha">Good for you, you're doing great out there without me, baby</p>
-      <p class="letra__linha">Like a damn sociopath</p>
-      <p class="letra__mais" aria-hidden="true">...</p>
+            @if (destaque != null)
+            {
+                <div class="banner__acoes">
+                    <a class="banner__botao" href="~/playing/@destaque.Id">OUÇA AGORA</a>
+                    <a class="banner__play" href="~/playing/@destaque.Id" aria-label="Tocar @destaque.Titulo">
+                        <i class="fa-solid fa-play"></i>
+                    </a>
+                </div>
+            }
+        </div>
     </section>
-  </main>
 
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Recentes</h2>
+            <a asp-controller="Musica" asp-action="Index">Mostrar tudo</a>
+        </div>
+
+        @if (Model.Recentes.Any())
+        {
+            <div class="grade">
+                @foreach (var m in Model.Recentes)
+                {
+                    <a class="capa flutua" data-z="20" href="~/playing/@m.Id" title="@m.Titulo">
+                        @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
+                        {
+                            <img src="@m.CapaUrl" alt="@m.Titulo" />
+                        }
+                        else
+                        {
+                            <span>@m.Titulo</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="secao__vazio">Nenhuma música cadastrada ainda.</p>
+        }
+    </section>
+
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Suas Playlists</h2>
+            <a asp-controller="Home" asp-action="Playlists">Mostrar tudo</a>
+        </div>
+
+        @if (Model.Playlists.Any())
+        {
+            <div class="grade">
+                @foreach (var p in Model.Playlists)
+                {
+                    <div class="capa flutua" data-z="25" title="@p.Titulo">
+                        @if (!string.IsNullOrWhiteSpace(p.CapaUrl))
+                        {
+                            <img src="@p.CapaUrl" alt="@p.Titulo" />
+                        }
+                        else
+                        {
+                            <span>@p.Titulo</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="secao__vazio">Você ainda não criou nenhuma playlist.</p>
+        }
+    </section>
+
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Músicas Curtidas</h2>
+            <a asp-controller="Home" asp-action="Curtidas">Mostrar tudo</a>
+        </div>
+
+        @if (Model.Curtidas.Any())
+        {
+            <div class="grade">
+                @foreach (var m in Model.Curtidas)
+                {
+                    <a class="capa flutua" data-z="15" href="~/playing/@m.Id" title="@m.Titulo">
+                        @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
+                        {
+                            <img src="@m.CapaUrl" alt="@m.Titulo" />
+                        }
+                        else
+                        {
+                            <span>@m.Titulo</span>
+                        }
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <p class="secao__vazio">Você ainda não curtiu nenhuma música.</p>
+        }
+    </section>
 </body>

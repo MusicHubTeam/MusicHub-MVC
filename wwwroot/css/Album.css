@@ -24,15 +24,32 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("wwwroot/imgs/bg-textura.png") center / cover no-repeat;
+  background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
   mix-blend-mode: multiply;
-  opacity: 0.1;
+  opacity: 0.15;
+}
+
+/* Na tela de tocando a textura fica no body, para cobrir também o header.
+   (.page-bg fica presa dentro do .main-content por causa do perspective) */
+.musica-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+.musica-page .page-bg {
+  display: none;
 }
 
 .musica {
   width: 1200px;
-  height: 100vh;
-  margin: -70px auto 0;
+  height: 85vh;
+  margin: 0px auto 0;
   padding-left: 61px;
   display: grid;
   grid-template-columns: 500px 519px;

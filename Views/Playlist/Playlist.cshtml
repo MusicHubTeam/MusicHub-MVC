@@ -1,194 +1,231 @@
- @{
-    ViewData["Titlte"] = "Playlist";
-}
- 
-@section Styles{
-    <link rel="stylesheet" href="~/css/playlist.css">
-}
- 
-<partial name="_Sidebar" />
-<partial name="_Header" />
-<partial name="_Player" />
+@model IEnumerable<MusicHub.Models.Playlist>
 
- 
-  <main class="conteudo">
+@section Styles {
+  <link rel="stylesheet" href="~/css/playlist.css">
+}
 
-    <!-- ===== Topo da playlist ===== -->
-    <section class="playlist">
-      <div class="playlist__capa">
-        <img src="/imgs/login/logo-hub.svg" alt="" width="160" height="64">
+@{
+  ViewData["Title"] = "Playlist";
+
+  int? idSelecionada = ViewBag.PlaylistSelecionadaId as int?;
+  var playlistAtual = Model?.FirstOrDefault(p => p.IdPlaylist == idSelecionada) ?? Model?.FirstOrDefault();
+  int idDaPlaylistAtual = playlistAtual?.IdPlaylist ?? 0;
+
+  var musicasDaPlaylist = playlistAtual?.PlaylistMusica?
+      .Select(pm => pm.IdMusicaNavigation)
+      .Where(m => m != null && !m.Excluido)
+      .ToList() ?? new List<MusicHub.Models.Musica>();
+
+  var primeiraCapa = musicasDaPlaylist.FirstOrDefault()?.CapaUrl;
+  var urlCapaPlaylist = !string.IsNullOrEmpty(primeiraCapa) ? primeiraCapa : "/imgs/Shared/logo-hub.svg";
+
+  var totalSegundos = musicasDaPlaylist.Sum(m => m.DuracaoSeg.HasValue ? m.DuracaoSeg.Value.ToTimeSpan().TotalSeconds : 0);
+  var totalMinutos = (int)Math.Round(totalSegundos / 60);
+
+  var curtidasIds = ViewBag.MusicasCurtidasIds as List<int> ?? new List<int>();
+  var offlineIds = ViewBag.PlaylistsOfflineIds as List<int> ?? new List<int>();
+  bool jaBaixada = offlineIds.Contains(idDaPlaylistAtual);
+}
+
+<main class="conteudo">
+
+  <!-- ===== Seletor rápido de playlists (aparece quando você tem 1 ou mais) ===== -->
+  @if (Model != null && Model.Any())
+  {
+    <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+      @foreach (var p in Model)
+      {
+        <a asp-controller="Playlist" asp-action="Index" asp-route-id="@p.IdPlaylist" class="vidro"
+           style="padding: 8px 18px; border-radius: 20px; font-size: 14px; color: #fff; text-decoration: none; @(p.IdPlaylist == idDaPlaylistAtual ? "border: 1px solid #fff; font-weight: 600;" : "opacity: 0.7;")">
+          @p.Titulo
+        </a>
+      }
+    </div>
+  }
+
+  <!-- ===== Topo da playlist ===== -->
+  <section class="playlist">
+    <div class="playlist__capa">
+      <img id="capaPrimeiraMusica" src="@Url.Content(urlCapaPlaylist)" crossorigin="anonymous" alt="">
+    </div>
+
+    <div class="playlist__info">
+      <p class="playlist__tipo">@(playlistAtual?.Publica == true ? "PLAYLIST PÚBLICA" : "PLAYLIST PRIVADA")</p>
+      <h1 class="playlist__titulo">@(playlistAtual?.Titulo ?? "Minha Playlist")</h1>
+      <p class="playlist__descricao">Seu espaço privado para ouvir seus sucessos favoritos.</p>
+
+      <div class="playlist__meta">
+        <span class="playlist__avatar vidro">
+          <img src="/imgs/login/icon-FTperfil.svg" alt="">
+        </span>
+        <span class="playlist__autor">por @(playlistAtual?.IdOuvinteNavigation?.IdOuvinteNavigation?.Nome ?? "usuário HUB")</span>
+        <span class="playlist__ponto" aria-hidden="true">·</span>
+        <span class="playlist__total">
+          @musicasDaPlaylist.Count @(musicasDaPlaylist.Count == 1 ? "música" : "músicas"), @totalMinutos min
+        </span>
       </div>
 
-      <div class="playlist__info">
-        <p class="playlist__tipo">PLAYLIST PRIVADA</p>  
-        <h1 class="playlist__titulo">nome</h1>
-        <p class="playlist__descricao">Seu espaço privado para ouvir seus sucessos favoritos.</p>
+      <div class="playlist__acoes">
+        <button type="button" id="btnPlayPlaylist" data-playlist-id="@idDaPlaylistAtual" class="botao-tocar">
+          <img src="~/imgs/Shared/icon-play.svg" alt="">
+          <span>Play</span>
+        </button>
 
-        <div class="playlist__meta">
-          <span class="playlist__avatar vidro">
-            <img src="/imgs/login/icon-FTperfil.svg" alt="">
-          </span>
-          <span class="playlist__autor">por usuário HUB</span>
-          <span class="playlist__ponto" aria-hidden="true">·</span>
-          <span class="playlist__total">56 músicas, 3h 10min</span>
-        </div>
-
-        <div class="playlist__acoes">
-          <button type="button" class="botao-tocar">
-            <img src="~/imgs/Shared/icon-play.svg" alt="" width="50" height="50">
-            <span>PLay</span>
+        <div class="playlist__controles" style="position: relative; display: flex; gap: 10px;">
+          <button asp-action="OrdemAleatoria" type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
+            <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
           </button>
 
-          <div class="playlist__controles">
-            <button type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
-              <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
-            </button>
-          </div>
-          <button type="button" class="botao-baixar vidro">Baixar</button>
-        </div>
-      </div>
-    </section>
+          <!-- Botão dos 3 tracinhos para abrir o menu -->
+          <button type="button" id="btnMenuPlaylist" class="botao-circular vidro" aria-label="Mais opções" title="Opções da playlist">
+            <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+              <path d="M1 1h14M1 6h14M1 11h14" stroke="#fff" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </button>
 
-    <!-- ===== Lista de músicas ===== -->
-    <section class="lista vidro" aria-label="Lista de músicas curtidas">
-      <table class="tabela">
-        <thead>
+          <!-- Menuzinho dropdown -->
+          <div id="menuOpcoesPlaylist" class="vidro" style="display: none; position: absolute; top: 50px; left: 0; min-width: 185px; border-radius: 12px; padding: 8px; z-index: 100; background: rgba(30, 25, 60, 0.95); box-shadow: 0 8px 24px rgba(0,0,0,0.4);">
+            <button type="button" id="btnAbrirModalCriar" style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #fff; font-size: 14px; cursor: pointer; border-radius: 8px;">
+              ➕ Nova playlist
+            </button>
+
+            @if (idDaPlaylistAtual > 0)
+            {
+              <a asp-controller="Playlist" asp-action="EditarPlaylist" asp-route-id="@idDaPlaylistAtual" style="display: block; padding: 10px 14px; color: #fff; text-decoration: none; font-size: 14px; border-radius: 8px;">
+                ✏️ Editar playlist
+              </a>
+
+              <form asp-controller="Playlist" asp-action="ExcluirPlaylist" asp-route-id="@idDaPlaylistAtual" method="post" style="margin: 0;" onsubmit="return confirm('Tem certeza que deseja excluir esta playlist?');">
+                <button type="submit" style="width: 100%; text-align: left; background: none; border: none; padding: 10px 14px; color: #ff6b6b; font-size: 14px; cursor: pointer; border-radius: 8px;">
+                  🗑️ Excluir playlist
+                </button>
+              </form>
+            }
+          </div>
+        </div>
+
+        @if (ViewBag.PermiteOffline == true)
+        {
+          <form asp-controller="Playlist" asp-action="SalvarOffline" method="post" style="display: inline;">
+            <input type="hidden" name="playlistId" value="@idDaPlaylistAtual" />
+            <button type="submit" class="botao-baixar vidro">
+              @(jaBaixada ? "Baixada ✓" : "Baixar")
+            </button>
+          </form>
+        }
+        else
+        {
+          <button type="button" class="botao-baixar vidro" disabled style="opacity: 0.5; cursor: not-allowed;" title="Desbloqueie com um de nossos planos">
+            Baixar
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Lista de músicas ===== -->
+  <section class="lista vidro" aria-label="Lista de músicas da playlist">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col" class="col-numero">#</th>
+          <th scope="col" class="col-titulo">TÍTULO</th>
+          <th scope="col" class="col-artista">ARTISTA</th>
+          <th scope="col" class="col-album">ÁLBUM</th>
+          <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
+          <th scope="col" class="col-duracao">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
+              <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5" />
+              <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (musicasDaPlaylist.Any())
+        {
+          int numero = 1;
+          foreach (var musica in musicasDaPlaylist)
+          {
+            var artistas = musica.MusicaArtista != null && musica.MusicaArtista.Any()
+                ? string.Join(", ", musica.MusicaArtista.Select(ma => ma.IdArtistaNavigation?.NomeArtistico))
+                : "Artista desconhecido";
+
+            var album = musica.AlbumMusica?.FirstOrDefault()?.IdAlbumNavigation?.Titulo ?? "Single";
+            bool estaCurtida = curtidasIds.Contains(musica.IdMusica);
+
+            <tr>
+              <td class="col-numero">@numero</td>
+              <td class="col-titulo">
+                <div class="tabela__musica">
+                  <img src="@Url.Content(musica.CapaUrl ?? "/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo" class="tabela__capa">
+                  <span>@musica.Titulo</span>
+                </div>
+              </td>
+              <td class="col-artista">@artistas</td>
+              <td class="col-album">@album</td>
+              <td class="col-favorito">
+                <form asp-controller="Playlist" asp-action="AlternarCurtida" method="post" style="display:inline;">
+                  <input type="hidden" name="idMusica" value="@musica.IdMusica" />
+                  <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                  <button type="submit" class="botao-favorito" aria-pressed="@estaCurtida.ToString().ToLower()" aria-label="Curtir ou descurtir @musica.Titulo">
+                    <img src="~/imgs/Shared/icon-favoritar.svg" alt="">
+                  </button>
+                </form>
+              </td>
+              <td class="col-duracao">@(musica.DuracaoSeg?.ToString("m\\:ss") ?? "0:00")</td>
+            </tr>
+            numero++;
+          }
+        }
+        else
+        {
           <tr>
-            <th scope="col" class="col-numero">#</th>
-            <th scope="col" class="col-titulo">TÍTULO</th>
-            <th scope="col" class="col-artista">ARTISTA</th>
-            <th scope="col" class="col-album">ÁLBUM</th>
-            <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
-            <th scope="col" class="col-duracao">
-              <!-- Sem asset de relógio nas pastas: desenhado em SVG -->
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
-                <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5"/>
-                <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </th>
+            <td colspan="6" style="text-align: center; padding: 24px; opacity: 0.8;">
+              Nenhuma música adicionada nesta playlist ainda.
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="col-numero">1</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/Fever.svg" alt="" class="tabela__capa">
-                <span>Fever</span>
-              </div>
-            </td>
-            <td class="col-artista">Fakemink</td>
-            <td class="col-album">Fever</td>
-            <td class="col-favorito">
-              <button asp-action ="Favoritar" type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Fever das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">2:24</td>
-          </tr>
-          <tr>
-            <td class="col-numero">2</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/good4u.svg" alt="" class="tabela__capa">
-                <span>drivers license</span>
-              </div>
-            </td>
-            <td class="col-artista">Olivia Rodrigo</td>
-            <td class="col-album">SOUR</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover drivers license das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:49</td>
-          </tr>
-          <tr>
-            <td class="col-numero">3</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/auto.svg" alt="" class="tabela__capa">
-                <span>Automotivo Místico 2</span>
-              </div>
-            </td>
-            <td class="col-artista">DJ Blakes, Mc Nauan, Love Funk</td>
-            <td class="col-album">Automotivo Místico 2</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Automotivo Místico 2 das curtidas">
-                <img src="" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">2:57</td>
-          </tr>
-          <tr>
-            <td class="col-numero">4</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/graduation.svg" alt="" class="tabela__capa">
-                <span>Flashing Lights</span>
-              </div>
-            </td>
-            <td class="col-artista">Kanye West, Dwele</td>
-            <td class="col-album">Graduation</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Flashing Lights das curtidas">
-                <img src="assets/musica/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:56</td>
-          </tr>
-          <tr>
-            <td class="col-numero">5</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/home/eminem.jpg" alt="" class="tabela__capa">
-                <span>Superman</span>
-              </div>
-            </td>
-            <td class="col-artista">Eminem, Dina Rae</td>
-            <td class="col-album">The Eminem Show</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Superman das curtidas">
-                <img src="" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">5:49</td>
-          </tr>
-          <tr>
-            <td class="col-numero">6</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/here.svg" alt="" class="tabela__capa">
-                <span>Here Comes The Sun - Remastered</span>
-              </div>
-            </td>
-            <td class="col-artista">The Beatles</td>
-            <td class="col-album">Abbey Road (Remastered)</td>
-            <td class="col-favorito">
-              <button type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Here Comes The Sun das curtidas">
-                <img src="assets/musica/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:05</td>
-          </tr>
-          <tr>
-            <td class="col-numero">7</td>
-            <td class="col-titulo">
-              <div class="tabela__musica">
-                <img src="/imgs/musica/hills.svg" alt="" class="tabela__capa">
-                <span>Run To The Hills</span>
-              </div>
-            </td>
-            <td class="col-artista">Iron Maiden</td>
-            <td class="col-album">The Number of the Beast</td>
-            <td class="col-favorito">
-              <button asp-action = "Favoritar "type="button" class="botao-favorito" aria-pressed="true" aria-label="Remover Run To The Hills das curtidas">
-                <img src="~/img/Shared/icon-favoritar.svg" alt="">
-              </button>
-            </td>
-            <td class="col-duracao">3:52</td>
-          </tr>
-        </tbody>
-      </table>
-    </section>
-  </main>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>
+
+</main>
+
+<!-- ===== Aba/Modal Flutuante: Criar Nova Playlist ===== -->
+<div id="modalCriarPlaylist" style="display: none; position: fixed; inset: 0; background: rgba(15, 12, 35, 0.72); backdrop-filter: blur(6px); z-index: 999; place-items: center;">
+  <div class="vidro" style="background: rgba(35, 29, 72, 0.96); padding: 28px; border-radius: 20px; width: 92%; max-width: 420px; color: #fff; box-shadow: 0 16px 40px rgba(0,0,0,0.45);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+      <h2 style="margin: 0; font-size: 20px; font-weight: 600;">Nova Playlist</h2>
+      <button type="button" id="btnFecharModalX" style="background: none; border: none; color: #fff; font-size: 22px; cursor: pointer; line-height: 1;">&times;</button>
+    </div>
+
+    <form asp-controller="Playlist" asp-action="CriarPlaylist" method="post">
+      <div style="margin-bottom: 16px;">
+        <label for="Nome" style="display: block; margin-bottom: 6px; font-size: 14px; opacity: 0.9;">Nome da playlist</label>
+        <input type="text" id="Nome" name="Nome" required placeholder="Ex: Minhas Favoritas"
+               style="width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff; font-size: 15px; outline: none;">
+      </div>
+
+      <div style="margin-bottom: 24px; display: flex; align-items: center; gap: 10px;">
+        <input type="checkbox" id="Publica" name="Publica" value="true" style="width: 16px; height: 16px; accent-color: var(--violeta-escuro); cursor: pointer;">
+        <label for="Publica" style="font-size: 14px; cursor: pointer;">Tornar playlist pública</label>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" id="btnFecharModalCriar" class="botao-baixar vidro" style="cursor: pointer;">
+          Cancelar
+        </button>
+        <button type="submit" class="botao-tocar" style="width: auto; padding: 0 24px; font-size: 15px;">
+          Criar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+@section Scripts {
+  <script src="~/js/playlist.js" asp-append-version="true"></script>
+}
+

@@ -1,0 +1,225 @@
+/* ==========================================================================
+   MusicHub · Tela Pagamentos (Views/Perfil/Pagamentos.cshtml)
+   Menu lateral, cores, título, botões e .perfil-cartao: Shared/menu-perfil.css
+   ========================================================================== */
+
+.pagamentos {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 16px;
+}
+
+/* --------------------------------------------------------------------------
+   Plano atual
+   -------------------------------------------------------------------------- */
+
+.plano {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.plano__topo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.plano__identidade {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.plano__icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #5b172c;
+    color: #f7b6c9;
+    font-size: 18px;
+}
+
+.plano__icone img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.plano__nome {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--mh-texto-claro);
+}
+
+.plano__tipo {
+    margin: 2px 0 0;
+    font-size: 16px;
+    color: var(--mh-texto-rotulo);
+}
+
+.plano__selo {
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(74, 222, 128, 0.1);
+    color: var(--mh-verde);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.plano__linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 24px;
+}
+
+.plano__preco {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--mh-texto-claro);
+}
+
+.plano__preco span {
+    font-size: 22px;
+    font-weight: 600;
+}
+
+.plano__cobranca {
+    margin: 0;
+    font-size: 17px;
+    color: var(--mh-texto-rotulo);
+}
+
+.plano__cobranca strong {
+    font-weight: 600;
+    color: var(--mh-texto-claro);
+}
+
+.plano__botao {
+    align-self: flex-start;
+    height: 50px;
+}
+
+/* --------------------------------------------------------------------------
+   Forma de pagamento
+   -------------------------------------------------------------------------- */
+
+.forma-pagamento {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.cartao-credito {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.cartao-credito__icone {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 70px;
+    height: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: #2a2829;
+    color: #bdbdbd;
+    font-size: 22px;
+}
+
+.cartao-credito__numero {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--mh-texto-claro);
+}
+
+.cartao-credito__detalhe {
+    margin: 4px 0 0;
+    font-size: 15px;
+    color: var(--mh-texto-rotulo);
+}
+
+.cartao-credito--vazio .cartao-credito__numero {
+    font-size: 18px;
+    letter-spacing: normal;
+}
+
+.forma-pagamento .botao {
+    height: 46px;
+    min-width: 100px;
+    font-size: 17px;
+}
+
+/* --------------------------------------------------------------------------
+   Histórico de pagamentos
+   -------------------------------------------------------------------------- */
+
+.historico__tabela {
+    width: 100%;
+    margin-top: 6px;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    font-size: 16px;
+    color: var(--mh-texto-claro);
+}
+
+.historico__tabela td {
+    padding: 13px 18px;
+    background: rgba(0, 0, 0, 0.35);
+    white-space: nowrap;
+}
+
+.historico__tabela td:first-child {
+    border-radius: 10px 0 0 10px;
+    color: var(--mh-texto-rotulo);
+}
+
+.historico__tabela td:last-child {
+    border-radius: 0 10px 10px 0;
+    text-align: right;
+}
+
+.historico__valor {
+    font-weight: 700;
+}
+
+.historico__status {
+    color: var(--mh-verde);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.historico__vazio {
+    margin: 14px 0 0;
+    font-size: 16px;
+    color: var(--mh-texto-rotulo);
+}
+
+/* --------------------------------------------------------------------------
+   Telas menores
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 720px) {
+    .historico__tabela td { padding: 12px 10px; font-size: 14px; }
+    .historico__tabela td:nth-child(2) { white-space: normal; }
+}

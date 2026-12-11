@@ -43,7 +43,7 @@ public class MusicaController : Controller
     // ---------------------------------------------------------------
 
     [HttpGet]
-    public async Task<IActionResult> Index(string? busca, string? genero)
+    public async Task<IActionResult> Index(string? busca, int? genero)
     {
         var query = _context.Musica
             .Include(m => m.IdGeneroNavigation)
@@ -64,16 +64,19 @@ public class MusicaController : Controller
         }
 
         // Filtro por gênero
-        if (!string.IsNullOrWhiteSpace(genero))
+        if (genero is > 0)
         {
-            query = query.Where(m =>
-                m.IdGeneroNavigation.Nome == genero
-            );
+            query = query.Where(m => m.IdGenero == genero);
         }
 
         var musicas = await query
             .OrderBy(m => m.Titulo)
             .ToListAsync();
+
+        // lista de gêneros do banco + o que foi escolhido na busca
+        await CarregarGeneros();
+        ViewBag.Busca = busca;
+        ViewBag.Genero = genero;
 
         return View(musicas);
     }
@@ -82,7 +85,7 @@ public class MusicaController : Controller
     // ADICIONAR - GET
     // ---------------------------------------------------------------
 
-    [HttpGet]
+    [HttpGet("AdicionarMusica")]
     public async Task<IActionResult> Adicionar()
     {
         await CarregarGeneros();
@@ -94,7 +97,7 @@ public class MusicaController : Controller
     // ---------------------------------------------------------------
 
     // [Authorize(Roles = "Administrador")]
-    [HttpPost]
+    [HttpPost("AdicionarMusica")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Adicionar(AdicionarMusicaViewModel model)
     {

@@ -32,23 +32,79 @@ public class PlaylistController : Controller
     }
 
     //-------------------------------------------------------------------- Criar ------------------------------------------------------
-
     [HttpGet]
     public async Task<IActionResult> Index()
     {
         List<Playlist> playlists = await _context.Playlist
-        .Include(p => p.IdMusicaNavigation)
-        .Include(p => p.IdOuvinteNavigation)
-        .OrderBy(p => p.Titulo)
-        .ToListAsync();
+            .Include(p => p.IdMusicaNavigation)
+            .Include(p => p.IdOuvinteNavigation)
+            .Include(p => p.PlaylistMusica)
+                .ThenInclude(pm => pm.IdMusicaNavigation)
+            .OrderBy(p => p.Titulo)
+            .ToListAsync();
 
-        if (User.IsInRole("Administrador"))
+        // Pega a playlist exibida na tela para calcular quantidade e tempo total
+        var playlistAtual = playlists.FirstOrDefault();
+        int totalMusicas = 0;
+        string duracaoFormatada = "0 min";
+
+        if (playlistAtual != null && playlistAtual.PlaylistMusica.Any())
         {
-            return View("Playlist", playlists);
+            var musicasAtivas = playlistAtual.PlaylistMusica
+                .Select(pm => pm.IdMusicaNavigation)
+                .Where(m => m != null && !m.Excluido)
+                .ToList();
+
+            totalMusicas = musicasAtivas.Count;
+
+            // Soma os valores de DuracaoSeg (TimeOnly?) convertendo para TimeSpan
+            TimeSpan tempoTotal = TimeSpan.Zero;
+            foreach (var musica in musicasAtivas)
+            {
+                if (musica.DuracaoSeg.HasValue)
+                {
+                    tempoTotal += musica.DuracaoSeg.Value.ToTimeSpan();
+                }
+            }
+
+            // Formata igual ao seu layout (ex: "3h 10min" ou apenas "45 min")
+            int horas = (int)tempoTotal.TotalHours;
+            int minutos = tempoTotal.Minutes;
+
+            duracaoFormatada = horas > 0
+                ? $"{horas}h {minutos}min"
+                : $"{minutos} min";
         }
+
+        ViewBag.TotalMusicas = totalMusicas;
+        ViewBag.DuracaoTotal = duracaoFormatada;
+
+        // ... mantém aqui o código de PermiteOffline e PlaylistsOfflineIds que já fizemos ...
+        int usuarioId = ObterUsuarioLogadoId();
+        bool permiteOffline = false;
+        List<int> playlistsOfflineIds = new List<int>();
+
+        if (usuarioId > 0)
+        {
+            permiteOffline = await _context.Assinatura
+                .Include(a => a.IdPlanoNavigation)
+                .AnyAsync(a => a.IdUsuario == usuarioId
+                            && (a.DataFinal == null || a.DataFinal >= DateTime.Now)
+                            && a.IdPlanoNavigation.ModoOffline);
+
+            playlistsOfflineIds = await _context.PlaylistOffline
+                .Where(po => po.IdUsuario == usuarioId)
+                .Select(po => po.IdPlaylist)
+                .ToListAsync();
+        }
+
+        ViewBag.PermiteOffline = permiteOffline;
+        ViewBag.PlaylistsOfflineIds = playlistsOfflineIds;
 
         return View("Playlist", playlists);
     }
+
+
 
     [HttpPost]
     public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel model)
@@ -76,7 +132,7 @@ public class PlaylistController : Controller
     [HttpGet]
     public async Task<IActionResult> EditarPlaylist(int id)
     {
-       int usuarioLogadoId = ObterUsuarioLogadoId();
+        int usuarioLogadoId = ObterUsuarioLogadoId();
 
         var playlist = await _context.Playlist.FindAsync(id);
 
@@ -95,7 +151,7 @@ public class PlaylistController : Controller
         return View(playlist);
     }
 
-     [HttpPost]
+    [HttpPost]
     public async Task<IActionResult> EditarPlaylist(int id, Playlist playlistAtualizada)
     {
         if (id != playlistAtualizada.IdPlaylist)
@@ -151,32 +207,115 @@ public class PlaylistController : Controller
         var curtidaExistente = await _context.Favorito
         .FirstOrDefaultAsync(f => f.IdFav == model.IdFav);
 
-    if (curtidaExistente == null)
-    {
-        Favorito novoFav = new Favorito
+        if (curtidaExistente == null)
         {
-            IdMusica = model.IdMusica,
-            IdFav = model.IdFav,
-            DataCurtida = DateTime.Now 
-        };
-        
-        _context.Favorito.Add(novoFav);
+            Favorito novoFav = new Favorito
+            {
+                IdMusica = model.IdMusica,
+                IdFav = model.IdFav,
+                DataCurtida = DateTime.Now
+            };
+
+            _context.Favorito.Add(novoFav);
+        }
+        else
+        {
+            _context.Favorito.Remove(curtidaExistente);
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new { favoritado = curtidaExistente == null });
+
+
     }
-    else
-    {
-        _context.Favorito.Remove(curtidaExistente);
-    }
 
-    await _context.SaveChangesAsync();
-
-    return Ok(new { favoritado = curtidaExistente == null });
-
-
-    }
-    
     //----------------- buton de ordem aleatoria -------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> OrdemAleatoria(int id)
+    {
+        var musicas = await _context.PlaylistMusica // Ajuste para o nome da sua tabela de ligação
+            .Where(pm => pm.IdPlaylist == id)
+            .Select(pm => pm.IdMusicaNavigation)
+            .ToArrayAsync();
 
+        Random.Shared.Shuffle(musicas);
 
+        return View("Detalhes", musicas);
+    }
 
     //----------------- buton de baixar playlist -------------------------------------
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> SalvarOffline(int playlistId)
+    {
+        int usuarioId = ObterUsuarioLogadoId();
+
+        if (usuarioId == 0)
+        {
+            TempData["Erro"] = "Você precisa estar logado para baixar playlists.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 1. Verifica se o usuário tem uma assinatura ativa com ModoOffline = true
+        bool permiteOffline = await _context.Assinatura
+            .Include(a => a.IdPlanoNavigation)
+            .AnyAsync(a => a.IdUsuario == usuarioId
+                        && (a.DataFinal == null || a.DataFinal >= DateTime.Now)
+                        && a.IdPlanoNavigation.ModoOffline);
+
+        if (!permiteOffline)
+        {
+            TempData["Erro"] = "Seu plano atual não inclui o Modo Offline.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // 2. Salva ou remove a playlist offline no banco (usando PlaylistOffline no singular)
+        var jaSalva = await _context.PlaylistOffline
+            .FirstOrDefaultAsync(p => p.IdPlaylist == playlistId && p.IdUsuario == usuarioId);
+
+        if (jaSalva == null)
+        {
+            _context.PlaylistOffline.Add(new PlaylistOffline
+            {
+                IdUsuario = usuarioId,
+                IdPlaylist = playlistId,
+                DataSalvamento = DateTime.Now
+            });
+            TempData["Sucesso"] = "Playlist salva no Modo Offline!";
+        }
+        else
+        {
+            _context.PlaylistOffline.Remove(jaSalva);
+            TempData["Info"] = "Playlist removida do Modo Offline.";
+        }
+
+        await _context.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    //----------------- buton de play -------------------------------------
+    [HttpGet]
+    public async Task<IActionResult> TocarPlaylist(int id)
+    {
+        var musicas = await _context.PlaylistMusica
+            .Where(pm => pm.IdPlaylist == id)
+            .Include(pm => pm.IdMusicaNavigation)
+            .Select(pm => new
+            {
+                idMusica = pm.IdMusicaNavigation.IdMusica,
+                titulo = pm.IdMusicaNavigation.Titulo,
+                arquivo = pm.IdMusicaNavigation.CaminhoArquivo,
+                capa = pm.IdMusicaNavigation.CapaUrl
+            })
+            .ToListAsync();
+
+        if (!musicas.Any())
+        {
+            return NotFound(new { mensagem = "Esta playlist ainda não possui músicas." });
+        }
+
+        return Ok(musicas);
+    }    
+
 }
