@@ -1,0 +1,62 @@
+/* =========================================================
+   base.css — tokens e peças compartilhadas (carregar ANTES
+   de crud.css e musica.css)
+   ========================================================= */
+:root {
+  --accent: #7d78be;
+
+  --color-bg: oklch(from var(--accent) clamp(0.4, l, 0.62) min(c, 0.16) h);
+  --color-bg-light: oklch(from var(--color-bg) calc(l + 0.1) c h);
+
+  --glass-tint: color-mix(in srgb, var(--color-bg-light) 55%, transparent);
+  --glass-strong: color-mix(in srgb, oklch(from var(--color-bg) calc(l + 0.18) c h) 60%, transparent);
+  --glass-line: rgba(255, 255, 255, 0.18);
+
+  /* aliases, caso o header/sidebar ainda usem esses nomes */
+  --sidebar-bg: var(--glass-tint);
+  --sidebar-active: var(--glass-strong);
+
+  --perigo-rgb: 190 50 70;
+}
+
+/* ---------- Fundo com textura ---------- */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.page-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/musica/bg-textura.png") center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.1;
+}
+
+/* ---------- Vidro (usado também pelo .player) ---------- */
+.vidro,
+.player {
+  border-radius: 24px;
+  background: var(--glass-tint);
+  backdrop-filter: var(--glass-blur, blur(20px));
+  -webkit-backdrop-filter: var(--glass-blur, blur(20px));
+  box-shadow: var(--glass-edge, inset 0 0 0 1px var(--glass-line));
+}
+
+/* ---------- Foco ---------- */
+:where(.botao, .campo):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.link-artista {
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.link-artista:hover {
+    color: #f5d400;
+}

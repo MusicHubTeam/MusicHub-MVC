@@ -1,0 +1,70 @@
+:root {
+  --accent: #7d78be;
+
+  --color-bg: oklch(from var(--accent) clamp(0.4, l, 0.62) min(c, 0.16) h);
+  --color-bg-light: oklch(from var(--color-bg) calc(l + 0.1) c h);
+
+  --glass-tint: color-mix(in srgb, var(--color-bg-light) 55%, transparent);
+  --sidebar-bg: var(--glass-tint);
+  --sidebar-active: color-mix(in srgb, oklch(from var(--color-bg) calc(l + 0.18) c h) 60%, transparent);
+}
+
+.musica-page {
+  overflow: hidden;
+  background-color: var(--color-bg);
+}
+
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.page-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("wwwroot/imgs/bg-textura.png") center / cover no-repeat;
+  mix-blend-mode: multiply;
+  opacity: 0.1;
+}
+
+.musica {
+  width: 1200px;
+  height: 100vh;
+  margin: -70px auto 0;
+  padding-left: 61px;
+  display: grid;
+  grid-template-columns: 500px 519px;
+  column-gap: 100px;
+  align-items: center;
+}
+
+.letra {
+  scale: 0.9;
+  width: 110%;
+  height: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  font-size: 40px;
+  line-height: normal;
+  font-weight: 100;
+  color: #ffffffea; 
+  line-height: 1.3em;
+}
+
+.letra__linha--atual {
+  font-size: 50px;
+  color: #fff;
+  margin-bottom: 20px;
+  font-weight: 600;
+  opacity: 100%;
+}
+
+.letra__mais {
+  opacity: 70%;
+  font-size: 50px;
+  line-height: 0.54;
+  color: #e5e5e5;
+}

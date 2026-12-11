@@ -4,12 +4,19 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        (function () {
+            var c = localStorage.getItem('accent');
+            if (c) document.documentElement.style.setProperty('--accent', c);
+        })();
+    </script>
     <title>@ViewData["Title"] - MusicHub</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/MusicHub.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Album.css">
+    <link rel="stylesheet" href="~/css/global.css">
     <link rel="stylesheet" href="~/css/Shared/base.css">
     <link rel="stylesheet" href="~/css/Shared/componentes.css">
     <link rel="stylesheet" href="~/css/Shared/player.css" asp-append-version="true">
@@ -21,10 +28,10 @@
 </head>
 
 <body>
-    <partial name="_Header"/>
+    <partial name="_Header" />
 
     <canvas id="bg3d" aria-hidden="true"
-        style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
+            style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
 
     @if (ViewData["Ondas"] is true)
     {

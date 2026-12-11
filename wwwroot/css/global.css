@@ -15,3 +15,12 @@
             --field-width: 275px;
             --radius-pill: 30px;
         }
+
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+}
