@@ -1,4 +1,23 @@
 document.addEventListener("DOMContentLoaded", function () {
+
+  // 4. Clique no botão Play da playlist
+const btnPlay = document.getElementById("btnPlayPlaylist");
+
+if (btnPlay) {
+  btnPlay.addEventListener("click", function () {
+    // Verifica se existem linhas de música na tabela (ignorando a linha de aviso vazia)
+    const linhasMusicas = document.querySelectorAll(".tabela tbody tr .tabela__musica");
+
+    if (linhasMusicas.length === 0) {
+      alert("Não há músicas nesta playlist ainda.");
+      return;
+    }
+
+    // Se houver músicas, inicia a reprodução da primeira faixa
+    console.log("Tocando playlist ID:", btnPlay.dataset.playlistId);
+  });
+}
+
   // 3. Controle da aba/modal de Criar Playlist
 const btnAbrirModal = document.getElementById("btnAbrirModalCriar");
 const btnFecharModal = document.getElementById("btnFecharModalCriar");
