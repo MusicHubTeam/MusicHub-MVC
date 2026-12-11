@@ -13,7 +13,6 @@ namespace MusicHub.Controllers;
 
 public class PerfilController : Controller
 {
-    private const long TamanhoMaximoFoto = 5 * 1024 * 1024; // 5 MB
     private const string PastaFotos = "uploads/perfil";
     private const string FotoPadrao = "/images/perfil-padrao.png";
     private static readonly string[] ExtensoesFoto = { ".jpg", ".jpeg", ".png", ".webp" };
@@ -62,7 +61,6 @@ public class PerfilController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Informacoes(InformacoesPessoaisViewModel vm)
     {
         var usuario = await CarregarUsuarioLogadoAsync();
@@ -144,8 +142,6 @@ public class PerfilController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequestSizeLimit(TamanhoMaximoFoto + 1024 * 1024)]
     public async Task<IActionResult> Conta(ContaViewModel vm)
     {
         var usuario = await CarregarUsuarioLogadoAsync();
@@ -194,7 +190,6 @@ public class PerfilController : Controller
     // SAIR
     // ------------------------------------------------------------------
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Sair([FromServices] IAuthenticationSchemeProvider esquemas)
     {
         if (await esquemas.GetDefaultSignOutSchemeAsync() is not null)
@@ -319,8 +314,6 @@ public class PerfilController : Controller
         var extensao = Path.GetExtension(foto.FileName).ToLowerInvariant();
         if (!ExtensoesFoto.Contains(extensao) || !foto.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
             ModelState.AddModelError(nameof(ContaViewModel.Foto), "Envie uma imagem JPG, PNG ou WEBP.");
-        else if (foto.Length > TamanhoMaximoFoto)
-            ModelState.AddModelError(nameof(ContaViewModel.Foto), "A foto pode ter no máximo 5 MB.");
     }
     private async Task<string> SalvarFotoAsync(IFormFile foto, int idUsuario)
     {

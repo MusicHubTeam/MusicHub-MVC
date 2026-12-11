@@ -101,7 +101,7 @@ public class ArtistaController : Controller
 
     private bool ValidarFoto(IFormFile? foto)
     {
-        if (foto == null || foto.Length == 0)
+        if (foto == null)
         {
             ModelState.AddModelError(
                 "Foto",
@@ -118,15 +118,6 @@ public class ArtistaController : Controller
             ModelState.AddModelError(
                 "Foto",
                 "Formato inválido. Utilize JPG, JPEG, PNG ou WEBP.");
-
-            return false;
-        }
-
-        if (foto.Length > 5 * 1024 * 1024)
-        {
-            ModelState.AddModelError(
-                "Foto",
-                "A imagem deve possuir no máximo 5 MB.");
 
             return false;
         }
@@ -221,8 +212,6 @@ public class ArtistaController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Cadastrar(
         CadastrarArtistaViewModel vm)
     {
@@ -308,8 +297,6 @@ public class ArtistaController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
-    [RequestSizeLimit(6 * 1024 * 1024)]
     public async Task<IActionResult> Editar(
         int id,
         EditarArtistaViewModel vm)
@@ -384,7 +371,6 @@ public class ArtistaController : Controller
     // =========================================================
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Excluir(int id)
     {
         var artista = await _context.Artista
@@ -494,7 +480,6 @@ public class ArtistaController : Controller
     // =========================================================
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Seguir(int id)
     {
         var artistaExiste = await _context.Artista
@@ -552,7 +537,6 @@ public class ArtistaController : Controller
     // =========================================================
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeixarDeSeguir(int id)
     {
         if (!int.TryParse(
