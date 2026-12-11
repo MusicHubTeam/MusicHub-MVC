@@ -1,0 +1,120 @@
+@model IEnumerable<MusicHub.Models.Favorito>
+
+@section Styles {
+  <link rel="stylesheet" href="~/css/favoritas.css">
+}
+
+@{
+  ViewData["Title"] = "Músicas Curtidas";
+
+  var listaFavoritos = Model?.ToList() ?? new List<MusicHub.Models.Favorito>();
+  var musicas = listaFavoritos
+      .Select(f => f.IdMusicaNavigation)
+      .Where(m => m != null && !m.Excluido)
+      .ToList();
+
+  var totalSegundos = musicas.Sum(m => m.DuracaoSeg.HasValue ? m.DuracaoSeg.Value.ToTimeSpan().TotalSeconds : 0);
+  var totalMinutos = (int)Math.Round(totalSegundos / 60);
+}
+
+<main class="conteudo">
+
+  <!-- ===== Topo da página de Favoritos ===== -->
+  <section class="playlist">
+    <div class="playlist__capa">
+      <img src="~/imgs/Shared/icon-favoritar.svg" alt="Músicas Curtidas" style="padding: 80px; object-fit: contain;">
+    </div>
+
+
+    <div class="playlist__info">
+      <p class="playlist__tipo">PLAYLIST PRIVADA</p>
+      <h1 class="playlist__titulo">Músicas Curtidas</h1>
+      <p class="playlist__descricao">As músicas que marcaram você, sempre prontas para tocar.</p>
+
+      <div class="playlist__meta">
+        <span class="playlist__avatar vidro">
+          <img src="/imgs/login/icon-FTperfil.svg" alt="">
+        </span>
+        <span class="playlist__autor">Suas curtidas</span>
+        <span class="playlist__ponto" aria-hidden="true">·</span>
+        <span class="playlist__total">
+          @musicas.Count @(musicas.Count == 1 ? "música" : "músicas"), @totalMinutos min
+        </span>
+      </div>
+
+      <div class="playlist__acoes">
+        <button type="button" id="btnPlayFavoritos" class="botao-tocar">
+          <img src="~/imgs/Shared/icon-play.svg" alt="">
+          <span>Play</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Lista de músicas curtidas ===== -->
+  <section class="lista vidro" aria-label="Lista de músicas curtidas">
+    <table class="tabela">
+      <thead>
+        <tr>
+          <th scope="col" class="col-numero">#</th>
+          <th scope="col" class="col-titulo">TÍTULO</th>
+          <th scope="col" class="col-artista">ARTISTA</th>
+          <th scope="col" class="col-album">ÁLBUM</th>
+          <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
+          <th scope="col" class="col-duracao">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
+              <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5" />
+              <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (musicas.Any())
+        {
+          int numero = 1;
+          foreach (var musica in musicas)
+          {
+            var artistas = musica.MusicaArtista != null && musica.MusicaArtista.Any()
+                ? string.Join(", ", musica.MusicaArtista.Select(ma => ma.IdArtistaNavigation?.NomeArtistico))
+                : "Artista desconhecido";
+
+            var album = musica.AlbumMusica?.FirstOrDefault()?.IdAlbumNavigation?.Titulo ?? "Single";
+
+            <tr>
+              <td class="col-numero">@numero</td>
+              <td class="col-titulo">
+                <div class="tabela__musica">
+                  <img src="@Url.Content(musica.CapaUrl ?? "/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo"
+                       class="tabela__capa">
+                  <span>@musica.Titulo</span>
+                </div>
+              </td>
+              <td class="col-artista">@artistas</td>
+              <td class="col-album">@album</td>
+              <td class="col-favorito">
+                <form asp-controller="Playlist" asp-action="AlternarCurtida" method="post" style="display:inline;">
+                  <input type="hidden" name="idMusica" value="@musica.IdMusica" />
+                  <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                  <button type="submit" class="botao-favorito" aria-pressed="true" title="Remover das curtidas">
+                    <img src="~/imgs/Shared/icon-favoritar.svg" alt="Descurtir">
+                  </button>
+                </form>
+              </td>
+              <td class="col-duracao">@(musica.DuracaoSeg?.ToString("m\\:ss") ?? "0:00")</td>
+            </tr>
+            numero++;
+          }
+        }
+        else
+        {
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 24px; opacity: 0.8;">
+              Você ainda não curtiu nenhuma música.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>
