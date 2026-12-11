@@ -1,4 +1,224 @@
-﻿
+﻿/* ==========================================================================
+   MusicHub · Área do perfil (CSS GLOBAL)
+   --------------------------------------------------------------------------
+   Estilos compartilhados por TODAS as telas da área de perfil/configurações:
+   Conta, Configurações, Informações, Pagamentos, Localização e
+   Perguntas Frequentes.
+
+   Contém: variáveis de cor, fundo "HUB", grade da página, menu lateral
+   (_MenuPerfil.cshtml), título/subtítulo, botões e aviso de sucesso.
+   É carregado pelo Views/Shared/_LayoutPerfil.cshtml — as views não
+   precisam (nem devem) linkar este arquivo de novo.
+   ========================================================================== */
+
+:root {
+    --mh-fundo: #2c0013;
+    --mh-campo: #151515;
+    --mh-cartao: rgba(21, 21, 21, 0.92);
+    --mh-cartao-borda: rgba(255, 255, 255, 0.06);
+    --mh-texto-claro: #f2e8ec;
+    --mh-texto-rotulo: rgba(204, 204, 204, 0.8);
+    --mh-texto-menu: #c0c0c0;
+    --mh-texto-placeholder: #858585;
+    --mh-rosa: #fb60d8;
+    --mh-rosa-forte: #cb2c5b;
+    --mh-verde: #4ade80;
+    --mh-erro: #ff8fb8;
+
+    --mh-menu: rgba(70, 0, 30, 0.5);
+    --mh-menu-hover: rgba(70, 0, 30, 0.8);
+    --mh-menu-ativo: linear-gradient(90deg, rgba(203, 44, 91, 0.5), rgba(26, 14, 20, 0.5));
+    --mh-menu-escuro: rgba(0, 0, 0, 0.5);
+    --mh-brilho: inset 0 4px 4px rgba(255, 255, 255, 0.25);
+
+    --mh-salvar: linear-gradient(90deg, rgba(165, 32, 83, 0.5), rgba(234, 51, 111, 0.5));
+    --mh-cancelar: rgba(0, 0, 0, 0.7);
+
+    --mh-fonte: "SF Pro Display", "SF Pro", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Título e subtítulo das telas
+   -------------------------------------------------------------------------- */
+
+.perfil-titulo {
+    margin: 20px 0 0;
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 60px;
+    text-align: center;
+    color: var(--mh-texto-rotulo);
+}
+
+/* Variante alinhada à esquerda e mais clara (Pagamentos, Localização) */
+.perfil-titulo--esquerda {
+    margin-top: 6px;
+    text-align: left;
+    color: var(--mh-texto-claro);
+}
+
+.perfil-subtitulo {
+    margin: 4px 0 0;
+    font-size: 18px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--mh-texto-rotulo);
+}
+
+/* --------------------------------------------------------------------------
+   Botões
+   -------------------------------------------------------------------------- */
+
+.perfil-acoes {
+    display: flex;
+    justify-content: center;
+    gap: 19px;
+    margin-top: 99px;
+}
+
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 170px;
+    height: 60px;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    color: #f2f2f2;
+    font: 600 30px/normal var(--mh-fonte);
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.botao:hover { filter: brightness(1.2); }
+.botao:active { transform: scale(0.98); }
+
+.botao:disabled,
+.botao[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: grayscale(0.4) brightness(0.8);
+    transform: none;
+}
+
+.botao--salvar {
+    background: var(--mh-salvar);
+    box-shadow: var(--mh-brilho);
+}
+
+.botao--cancelar {
+    background: var(--mh-cancelar);
+    box-shadow: var(--mh-brilho);
+}
+
+/* Botões menores usados dentro de cartões (Pagamentos, Localização) */
+.botao--pequeno {
+    width: auto;
+    min-width: 130px;
+    height: 56px;
+    padding: 0 28px;
+    border-radius: 15px;
+    font-size: 18px;
+}
+
+.botao--rosa {
+    background: var(--mh-rosa-forte);
+    box-shadow: var(--mh-brilho);
+}
+
+.botao--cinza {
+    background: #2b2b2b;
+    box-shadow: var(--mh-brilho);
+}
+
+.perfil-nav__item:focus-visible,
+.botao:focus-visible,
+.conta-foto__trocar:focus-within {
+    outline: 2px solid var(--mh-rosa);
+    outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Cartão escuro reutilizável (Pagamentos, Localização)
+   -------------------------------------------------------------------------- */
+
+.perfil-cartao {
+    padding: 22px 28px;
+    border: 1px solid var(--mh-cartao-borda);
+    border-radius: 20px;
+    background: var(--mh-cartao);
+}
+
+.perfil-cartao__titulo {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: normal;
+    color: var(--mh-texto-claro);
+}
+
+/* --------------------------------------------------------------------------
+   Aviso de sucesso e utilitários
+   -------------------------------------------------------------------------- */
+
+.perfil-aviso {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    z-index: 10;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    border-radius: 20px;
+    background: var(--mh-salvar), #1a0a11;
+    box-shadow: var(--mh-brilho), 0 10px 30px rgba(0, 0, 0, 0.4);
+    font-size: 18px;
+    font-weight: 600;
+    color: #f2f2f2;
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.perfil-aviso--saindo {
+    opacity: 0;
+    transform: translate(-50%, -12px);
+}
+
+.visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Telas menores
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+    .perfil-titulo { margin-top: 0; font-size: 40px; }
+    .perfil-titulo--esquerda,
+    .perfil-subtitulo { text-align: center; }
+
+    .perfil-acoes { margin-top: 48px; }
+}
+
+@media (max-width: 720px) {
+    .botao { width: 150px; font-size: 26px; }
+    .botao--pequeno { width: auto; font-size: 17px; }
+    .perfil-cartao { padding: 22px 20px; }
+}
+
 a.navbar-brand {
   white-space: normal;
   text-align: center;

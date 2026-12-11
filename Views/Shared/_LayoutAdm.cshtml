@@ -1,4 +1,6 @@
-﻿<!DOCTYPE html>
+﻿@using MusicHub.ViewModels
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
@@ -20,10 +22,19 @@
     <link rel="stylesheet" href="~/css/Shared/entrada.css" asp-append-version="true" />
 </head>
 
+
 <body>
 
+    @{
+        var itens = new[]
+        {
+        new { Action = "Artista", Rotulo = "Artista", Icone = "fa-regular fa-circle-user", Escuro = false },
+        new { Action = "Usuario", Rotulo = "Usuário", Icone = "fa-solid fa-gear", Escuro = false },
+        new { Action = "Musica", Rotulo = "Música", Icone = "fa-solid fa-circle-info", Escuro = false },
+        };
+    }
     <canvas id="bg3d" aria-hidden="true"
-        style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
+            style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></canvas>
 
     @if (ViewData["Ondas"] is true)
     {
