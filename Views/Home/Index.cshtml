@@ -10,9 +10,10 @@
     var banners = new[]
     {
         // Cover = true: a imagem preenche o banner inteiro
-        new { Imagem = "banner",  Cor = "#5e1030", Destaque = "#ff4d94", Particulas = "#a87885", Cover = false, Posicao = "right bottom" },
-        new { Imagem = "banner2", Cor = "#7a0c12", Destaque = "#ffd400", Particulas = "#a88478", Cover = true,  Posicao = "center top" },
-        new { Imagem = "banner3", Cor = "#102a5e", Destaque = "#4da3ff", Particulas = "#7889a8", Cover = true,  Posicao = "center" }
+        new { Imagem = "banner", Cor = "#5e1030", Destaque = "#ff4d94", Particulas = "#a87885", Cover = false, Posicao = "right bottom" },
+        new { Imagem = "banner2", Cor = "#7a0c12", Destaque = "#ffd400", Particulas = "#a88478", Cover = true, Posicao = "center top" },
+        new { Imagem = "banner3", Cor = "#102a5e", Destaque = "#4da3ff", Particulas = "#7889a8", Cover = true, Posicao =
+"center" }
     };
 
     string? Arquivo(string nome) => new[] { "svg", "png", "jpg", "jpeg", "webp" }
@@ -29,26 +30,9 @@
 
 <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 
-<style>
-    :root {
-        --banner-cor: @banner.Cor;
-        --banner-destaque: @banner.Destaque;
-        --accent: @banner.Particulas;
-        @if (imagemBanner != null)
-        {
-            @:--banner-imagem: url('@Url.Content("~" + imagemBanner)');
-        }
-        @if (banner.Cover)
-        {
-            @:--banner-tamanho: cover;
-            @:--banner-posicao: @banner.Posicao;
-            // escurece o lado esquerdo para o texto continuar legível
-            @:--banner-sombra: linear-gradient(90deg, @banner.Cor 20%, transparent 65%);
-        }
-    }
-</style>
-
-<div class="home">
+<body class="musica-page">
+    <div class="page-bg">
+    </div>
 
     <section class="banner flutua" data-z="10" data-amp="4" aria-label="Destaque">
         <div class="banner__texto">
@@ -164,5 +148,4 @@
             <p class="secao__vazio">Você ainda não curtiu nenhuma música.</p>
         }
     </section>
-
-</div>
+</body>
