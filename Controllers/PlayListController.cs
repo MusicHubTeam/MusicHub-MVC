@@ -56,7 +56,6 @@ public class PlaylistController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> CriarPlaylist(CriarPlayViewModel? model)
     {
         if (model == null || string.IsNullOrWhiteSpace(model.Nome))
@@ -125,7 +124,6 @@ public class PlaylistController : Controller
     }
 
     [HttpPost]
-    [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditarPlaylist(int id, Playlist playlistAtualizada)
     {
         if (id != playlistAtualizada.IdPlaylist)

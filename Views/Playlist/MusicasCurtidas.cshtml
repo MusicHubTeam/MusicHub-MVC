@@ -6,6 +6,9 @@
 
 @{
   ViewData["Title"] = "Músicas Curtidas";
+  int? idSelecionada = ViewBag.PlaylistSelecionadaId as int?;
+  var playlistAtual = Model?.FirstOrDefault(p => p.IdFav == idSelecionada) ?? Model?.FirstOrDefault();
+  int idDaPlaylistAtual = playlistAtual?.IdFav ?? 0;
 
   var listaFavoritos = Model?.ToList() ?? new List<MusicHub.Models.Favorito>();
   var musicas = listaFavoritos
@@ -15,6 +18,10 @@
 
   var totalSegundos = musicas.Sum(m => m.DuracaoSeg.HasValue ? m.DuracaoSeg.Value.ToTimeSpan().TotalSeconds : 0);
   var totalMinutos = (int)Math.Round(totalSegundos / 60);
+
+  var curtidasIds = ViewBag.MusicasCurtidasIds as List<int> ?? new List<int>();
+  var offlineIds = ViewBag.PlaylistsOfflineIds as List<int> ?? new List<int>();
+  bool jaBaixada = offlineIds.Contains(idDaPlaylistAtual);
 }
 
 <main class="conteudo">
@@ -22,7 +29,7 @@
   <!-- ===== Topo da página de Favoritos ===== -->
   <section class="playlist">
     <div class="playlist__capa">
-      <img src="~/imgs/Shared/icon-favoritar.svg" alt="Músicas Curtidas" style="padding: 80px; object-fit: contain;">
+      <img src="~/imgs/Shared/icon-favoritar.svg" alt="Músicas Curtidas">
     </div>
 
 
@@ -47,74 +54,94 @@
           <img src="~/imgs/Shared/icon-play.svg" alt="">
           <span>Play</span>
         </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== Lista de músicas curtidas ===== -->
-  <section class="lista vidro" aria-label="Lista de músicas curtidas">
-    <table class="tabela">
-      <thead>
-        <tr>
-          <th scope="col" class="col-numero">#</th>
-          <th scope="col" class="col-titulo">TÍTULO</th>
-          <th scope="col" class="col-artista">ARTISTA</th>
-          <th scope="col" class="col-album">ÁLBUM</th>
-          <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
-          <th scope="col" class="col-duracao">
-            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
-              <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5" />
-              <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @if (musicas.Any())
+        <div class="playlist__controles" style="position: relative; display: flex; gap: 10px;">
+          <button asp-action="OrdemAleatoria" type="button" class="botao-circular vidro" aria-label="Ordem aleatória">
+            <img src="~/imgs/Shared/icon-shuffle.svg" alt="">
+          </button>
+        </div>
+        @if (ViewBag.PermiteOffline == true)
         {
-          int numero = 1;
-          foreach (var musica in musicas)
-          {
-            var artistas = musica.MusicaArtista != null && musica.MusicaArtista.Any()
-                ? string.Join(", ", musica.MusicaArtista.Select(ma => ma.IdArtistaNavigation?.NomeArtistico))
-                : "Artista desconhecido";
-
-            var album = musica.AlbumMusica?.FirstOrDefault()?.IdAlbumNavigation?.Titulo ?? "Single";
-
-            <tr>
-              <td class="col-numero">@numero</td>
-              <td class="col-titulo">
-                <div class="tabela__musica">
-                  <img src="@Url.Content(musica.CapaUrl ?? "/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo"
-                       class="tabela__capa">
-                  <span>@musica.Titulo</span>
-                </div>
-              </td>
-              <td class="col-artista">@artistas</td>
-              <td class="col-album">@album</td>
-              <td class="col-favorito">
-                <form asp-controller="Playlist" asp-action="AlternarCurtida" method="post" style="display:inline;">
-                  <input type="hidden" name="idMusica" value="@musica.IdMusica" />
-                  <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
-                  <button type="submit" class="botao-favorito" aria-pressed="true" title="Remover das curtidas">
-                    <img src="~/imgs/Shared/icon-favoritar.svg" alt="Descurtir">
-                  </button>
-                </form>
-              </td>
-              <td class="col-duracao">@(musica.DuracaoSeg?.ToString("m\\:ss") ?? "0:00")</td>
-            </tr>
-            numero++;
-          }
+          <form asp-controller="Playlist" asp-action="SalvarOffline" method="post" style="display: inline;">
+            <button type="submit" class="botao-baixar vidro">
+              @(jaBaixada ? "Baixada ✓" : "Baixar")
+            </button>
+          </form>
         }
         else
         {
-          <tr>
-            <td colspan="6" style="text-align: center; padding: 24px; opacity: 0.8;">
-              Você ainda não curtiu nenhuma música.
-            </td>
-          </tr>
+          <button type="button" class="botao-baixar vidro" disabled style="opacity: 0.5; cursor: not-allowed;"
+                  title="Desbloqueie com um de nossos planos">
+            Baixar
+          </button>
         }
-      </tbody>
-    </table>
-  </section>
-</main>
+      </div>
+
+    </section>
+
+    <!-- ===== Lista de músicas curtidas ===== -->
+    <section class="lista vidro" aria-label="Lista de músicas curtidas">
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col" class="col-numero">#</th>
+            <th scope="col" class="col-titulo">TÍTULO</th>
+            <th scope="col" class="col-artista">ARTISTA</th>
+            <th scope="col" class="col-album">ÁLBUM</th>
+            <th scope="col" class="col-favorito"><span class="sr-only">Curtida</span></th>
+            <th scope="col" class="col-duracao">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-label="Duração" role="img">
+                <circle cx="10" cy="10" r="8.75" stroke="#fff" stroke-width="1.5" />
+                <path d="M10 5v5l3 2" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (musicas.Any())
+          {
+            int numero = 1;
+            foreach (var musica in musicas)
+            {
+              var artistas = musica.MusicaArtista != null && musica.MusicaArtista.Any()
+                  ? string.Join(", ", musica.MusicaArtista.Select(ma => ma.IdArtistaNavigation?.NomeArtistico))
+                  : "Artista desconhecido";
+
+              var album = musica.AlbumMusica?.FirstOrDefault()?.IdAlbumNavigation?.Titulo ?? "Single";
+
+              <tr>
+                <td class="col-numero">@numero</td>
+                <td class="col-titulo">
+                  <div class="tabela__musica">
+                    <img src="@Url.Content(musica.CapaUrl ?? "~/imgs/Shared/logo-hub.svg")" alt="@musica.Titulo"
+                         class="tabela__capa">
+                    <span>@musica.Titulo</span>
+                  </div>
+                </td>
+                <td class="col-artista">@artistas</td>
+                <td class="col-album">@album</td>
+                <td class="col-favorito">
+                  <form asp-controller="Playlist" asp-action="AlternarCurtida" method="post" style="display:inline;">
+                    <input type="hidden" name="idMusica" value="@musica.IdMusica" />
+                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                    <button type="submit" class="botao-favorito" aria-pressed="true" title="Remover das curtidas">
+                      <img src="~/imgs/Shared/icon-favoritar.svg" alt="Descurtir">
+                    </button>
+                  </form>
+                </td>
+                <td class="col-duracao">@(musica.DuracaoSeg?.ToString("m\\:ss") ?? "0:00")</td>
+              </tr>
+              numero++;
+            }
+          }
+          else
+          {
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 24px; opacity: 0.8;">
+                Você ainda não curtiu nenhuma música.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  </main>
