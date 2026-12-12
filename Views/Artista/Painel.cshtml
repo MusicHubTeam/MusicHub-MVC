@@ -1,0 +1,93 @@
+@model MusicHub.ViewModels.PainelArtistaViewModel
+
+@{
+    ViewData["Title"] = "Painel do artista";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/painel-artista.css" asp-append-version="true" />
+
+<div class="colecao painel">
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Painel de @Model.NomeArtistico</h2>
+            <a asp-action="Perfil" asp-route-id="@Model.IdArtista">Ver meu perfil público</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="colecao__aviso" role="status">@TempData["Sucesso"]</div>
+        }
+
+        <div class="painel__numeros">
+            <div class="painel__numero"><strong>@Model.Seguidores.ToString("N0")</strong><span>seguidores</span></div>
+            <div class="painel__numero"><strong>@Model.Reproducoes.ToString("N0")</strong><span>reproduções</span></div>
+            <div class="painel__numero"><strong>@Model.Musicas.Count</strong><span>@(Model.Musicas.Count == 1 ? "música" : "músicas")</span></div>
+            <div class="painel__numero"><strong>@Model.Albuns.Count</strong><span>@(Model.Albuns.Count == 1 ? "álbum" : "álbuns")</span></div>
+        </div>
+
+        <div class="painel__acoes">
+            <a class="painel__botao" asp-controller="Musica" asp-action="Adicionar">+ Adicionar música</a>
+            <a class="painel__botao" asp-controller="Album" asp-action="Criar" asp-route-artista="@Model.IdArtista">+ Novo álbum</a>
+            <a class="painel__botao painel__botao--vazado" asp-action="Editar" asp-route-id="@Model.IdArtista">Editar perfil e banner</a>
+            <a class="painel__botao painel__botao--vazado" asp-controller="Musica" asp-action="Index">Gerenciar músicas</a>
+        </div>
+    </section>
+
+    <section class="secao">
+        <div class="secao__topo"><h2>Minhas músicas</h2></div>
+
+        @if (Model.Musicas.Any())
+        {
+            <ol class="painel__lista">
+                @foreach (var m in Model.Musicas)
+                {
+                    <li class="painel__musica">
+                        <a class="mini-tocar" href="@Url.Content("~/playing/" + m.IdMusica)" aria-label="Tocar @m.Titulo">
+                            <span class="painel__capa">
+                                @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
+                                {
+                                    <img src="@Url.Content("~" + m.CapaUrl)" alt="" />
+                                }
+                            </span>
+                            <span class="mini-tocar__icone"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+                        </a>
+                        <span class="painel__titulo">
+                            <a href="@Url.Content("~/playing/" + m.IdMusica)">@m.Titulo</a>
+                            @if (!m.TemAudio)
+                            {
+                                <small class="painel__alerta">sem áudio: não toca</small>
+                            }
+                        </span>
+                        <span class="painel__dado">@m.Reproducoes.ToString("N0") ouvidas</span>
+                        <span class="painel__dado">@(m.Duracao?.ToString("m\\:ss") ?? "-")</span>
+                        <a class="painel__link" asp-controller="Musica" asp-action="Editar" asp-route-IdMusica="@m.IdMusica">Editar</a>
+                    </li>
+                }
+            </ol>
+        }
+        else
+        {
+            <p class="secao__vazio">Você ainda não publicou nenhuma música.</p>
+        }
+    </section>
+
+    <section class="secao">
+        <div class="secao__topo"><h2>Meus álbuns</h2></div>
+
+        @if (Model.Albuns.Any())
+        {
+            <div class="grade">
+                @foreach (var album in Model.Albuns)
+                {
+                    <partial name="_Cartao" model="album" view-data='new ViewDataDictionary(ViewData) { { "z", 20 } }' />
+                }
+            </div>
+        }
+        else
+        {
+            <p class="secao__vazio">Nenhum álbum ainda.</p>
+        }
+    </section>
+</div>

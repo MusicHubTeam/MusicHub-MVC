@@ -55,9 +55,14 @@
                     @foreach (var item in secao.Itens)
                     {
                         <div class="resultado--@secao.Tipo">
-                            @* por enquanto só as músicas têm página própria *@
                             <a class="capa" title="@item.Titulo"
-                               href="@(secao.Tipo == "musica" ? Url.Content($"~/playing/{item.Id}") : null)">
+                               href="@Url.Content(secao.Tipo switch
+                               {
+                                   "musica" => $"~/playing/{item.Id}",
+                                   "artista" => $"~/Artista/Perfil/{item.Id}",
+                                   "album" => $"~/Album/Detalhes/{item.Id}",
+                                   _ => $"~/Playlist/Detalhes/{item.Id}"
+                               })">
                                 @if (!string.IsNullOrWhiteSpace(item.CapaUrl))
                                 {
                                     <img src="@item.CapaUrl" alt="" />
@@ -65,6 +70,10 @@
                                 else
                                 {
                                     <span>@item.Titulo</span>
+                                }
+                                @if (secao.Tipo == "musica")
+                                {
+                                    <span class="tocar-selo"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
                                 }
                             </a>
                             <p class="resultado__nome">@item.Titulo</p>

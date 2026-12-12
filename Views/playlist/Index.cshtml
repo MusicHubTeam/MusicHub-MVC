@@ -1,0 +1,40 @@
+@model List<MusicHub.ViewModels.CardViewModel>
+
+@{
+    ViewData["Title"] = "Suas Playlists";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Suas Playlists</h2>
+            <a asp-controller="Home" asp-action="Index">Voltar</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="colecao__aviso" role="status">@TempData["Sucesso"]</div>
+        }
+
+        <div class="grade">
+            <a class="cartao cartao--nova flutua" data-z="20" asp-action="Criar" title="Criar playlist">
+                <span class="capa"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
+                <strong class="cartao__titulo">Nova playlist</strong>
+                <small class="cartao__sub">Crie a sua</small>
+            </a>
+
+            @foreach (var playlist in Model)
+            {
+                <partial name="_Cartao" model="playlist" view-data='new ViewDataDictionary(ViewData) { { "z", 20 } }' />
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="secao__vazio" style="margin-top: 24px;">Você ainda não tem playlists. Crie a primeira!</p>
+        }
+    </section>
+</div>

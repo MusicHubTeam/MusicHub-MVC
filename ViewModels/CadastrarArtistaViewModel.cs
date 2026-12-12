@@ -6,8 +6,15 @@ namespace MusicHub.ViewModels
     {
         public int IdArtista { get; set; }
 
-        [Display(Name = "Foto")]
+        [EmailAddress(ErrorMessage = "Digite um e-mail válido.")]
+        [Display(Name = "E-mail do usuário (opcional)")]
+        public string? EmailUsuario { get; set; }
+
+        [Display(Name = "Foto do artista")]
         public IFormFile? Foto { get; set; }
+
+        [Display(Name = "Banner do perfil")]
+        public IFormFile? Banner { get; set; }
 
         [Required(ErrorMessage = "O campo Nome Artístico é obrigatório.")]
         [Display(Name = "Nome Artístico")]

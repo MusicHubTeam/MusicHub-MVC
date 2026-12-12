@@ -12,10 +12,20 @@
 
 <div class="artista-perfil-page">
     <main class="artista-perfil">
-        <section class="artista-hero">
-            <div class="artista-hero__arte" aria-hidden="true"> 
+        <section class="artista-hero @(string.IsNullOrEmpty(Model.CaminhoBanner) ? "" : "artista-hero--banner")">
+            @if (!string.IsNullOrEmpty(Model.CaminhoBanner))
+            {
+                @* o banner cobre o topo inteiro; cor-imagem.js tira a cor principal dele e muda a página *@
+                <img class="artista-hero__banner" src="@Url.Content("~" + Model.CaminhoBanner)"
+                     alt="Banner de @Model.NomeArtistico" data-cor-dinamica data-saturacao-minima="0.35" />
+                <div class="artista-hero__arte artista-hero__arte--vazio" aria-hidden="true"></div>
+            }
+            else
+            {
+                <div class="artista-hero__arte" aria-hidden="true">
                     <div class="artista-hero__iniciais">@iniciais</div>
-            </div>
+                </div>
+            }
 
             <div class="artista-hero__rodape">
                 <div>
@@ -31,6 +41,11 @@
                     </p>
                 </div>
 
+                <div class="artista-hero__acoes">
+                @if (Model.PodeGerenciar)
+                {
+                    <a class="artista-botao artista-botao--seguindo" asp-action="Editar" asp-route-id="@Model.IdArtista">Editar perfil</a>
+                }
                 @if (User.Identity?.IsAuthenticated == true)
                 {
                     if (Model.Seguindo)
@@ -56,6 +71,7 @@
                 {
                     <a class="artista-botao" asp-controller="Login" asp-action="Index">Entrar para seguir</a>
                 }
+                </div>
             </div>
         </section>
 
@@ -63,6 +79,43 @@
         {
             <div class="artista-aviso" role="status">@TempData["Sucesso"]</div>
         }
+
+        <section class="artista-albuns">
+            <div class="artista-card__topo">
+                <h2>Álbuns</h2>
+                @if (Model.PodeGerenciar)
+                {
+                    <a class="artista-albuns__novo" asp-controller="Album" asp-action="Criar" asp-route-artista="@Model.IdArtista">+ Novo álbum</a>
+                }
+            </div>
+
+            @if (Model.Albuns.Any())
+            {
+                <div class="artista-albuns__grade">
+                    @foreach (var album in Model.Albuns)
+                    {
+                        <a class="artista-album" href="@Url.Content("~" + album.Url)" title="@album.Titulo">
+                            <span class="artista-album__capa">
+                                @if (!string.IsNullOrWhiteSpace(album.CapaUrl))
+                                {
+                                    <img src="@Url.Content("~" + album.CapaUrl)" alt="" />
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-compact-disc" aria-hidden="true"></i>
+                                }
+                            </span>
+                            <strong>@album.Titulo</strong>
+                            <small>@album.Subtitulo</small>
+                        </a>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="artista-vazio">Nenhum álbum publicado ainda.</p>
+            }
+        </section>
 
         <div class="artista-conteudo">
             <section class="artista-card artista-sobre">
@@ -90,16 +143,19 @@
                         {
                             <li>
                                 <span class="artista-musicas__posicao">@((Model.MusicasPopulares.IndexOf(musica)) + 1)</span>
-                                @if (!string.IsNullOrWhiteSpace(musica.CapaUrl))
-                                {
-                                    <img src="@musica.CapaUrl" alt="Capa de @musica.Titulo" />
-                                }
-                                else
-                                {
-                                    <div class="artista-musicas__sem-capa" aria-hidden="true">♪</div>
-                                }
+                                <a class="mini-tocar" href="~/playing/@(musica.IdMusica)?origem=artista&amp;oid=@Model.IdArtista" aria-label="Tocar @musica.Titulo">
+                                    @if (!string.IsNullOrWhiteSpace(musica.CapaUrl))
+                                    {
+                                        <img src="@musica.CapaUrl" alt="" />
+                                    }
+                                    else
+                                    {
+                                        <span class="artista-musicas__sem-capa" aria-hidden="true">♪</span>
+                                    }
+                                    <span class="mini-tocar__icone"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+                                </a>
                                 <div class="artista-musicas__info">
-                                    <strong>@musica.Titulo</strong>
+                                    <strong><a href="~/playing/@(musica.IdMusica)?origem=artista&amp;oid=@Model.IdArtista">@musica.Titulo</a></strong>
                                     <small>@musica.Reproducoes.ToString("N0") reproduções</small>
                                 </div>
                             </li>
@@ -141,3 +197,14 @@
         </div>
     </main>
 </div>
+
+@section Scripts {
+    <script>
+        // cor padrão (vermelho). Com banner, o cor-imagem.js troca por a cor principal dele.
+        (function () {
+            var padrao = '#d0222d';
+            document.documentElement.style.setProperty('--accent', padrao);
+            window.dispatchEvent(new CustomEvent('cor-accent-mudou', { detail: padrao }));
+        })();
+    </script>
+}

@@ -5,8 +5,8 @@
     var itens = new[]
     {
         new { Id = "home", Rotulo = "Início", Icone = "icon-home.svg", Classe = "sidebar__icon--home", Controller = "Home", Action = "Index" },
-        new { Id = "biblioteca", Rotulo = "Biblioteca", Icone = "icon-biblioteca.svg", Classe = "", Controller = "Home", Action = "Playlists" },
-        new { Id = "favoritos", Rotulo = "Favoritos", Icone = "icon-favoritos.svg", Classe = "", Controller = "Home", Action = "Curtidas" }
+        new { Id = "biblioteca", Rotulo = "Biblioteca", Icone = "icon-biblioteca.svg", Classe = "", Controller = "Playlist", Action = "Index" },
+        new { Id = "favoritos", Rotulo = "Favoritos", Icone = "icon-favoritos.svg", Classe = "", Controller = "Playlist", Action = "Curtidas" }
     };
 }
 
@@ -14,9 +14,13 @@
     @foreach (var item in itens)
     {
         // destaca o botão da página aberta
+        var controllerAtual = ViewContext.RouteData.Values["controller"]?.ToString();
+        var actionAtual = ViewContext.RouteData.Values["action"]?.ToString();
         var atual = item.Id == ativo
-            || (item.Controller == ViewContext.RouteData.Values["controller"]?.ToString()
-                && item.Action == ViewContext.RouteData.Values["action"]?.ToString());
+            || (item.Controller == controllerAtual
+                && (item.Action == actionAtual
+                    // Biblioteca vale para todas as telas de playlist, menos as curtidas
+                    || (item.Id == "biblioteca" && actionAtual != "Curtidas")));
         var classeAtivo = atual ? "sidebar__item--active" : "";
 
         <a class="sidebar__item @classeAtivo"

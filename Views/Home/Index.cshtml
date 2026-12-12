@@ -4,7 +4,6 @@
 @{
     ViewData["Title"] = "Home";
     ViewData["Ondas"] = true;
-    var destaque = Model.Recentes.FirstOrDefault();
 
 
     var banners = new[]
@@ -60,11 +59,11 @@
                 e conecte-se com o que te move.
             </p>
 
-            @if (destaque != null)
+            @if (Model.IdDestaque != null)
             {
                 <div class="banner__acoes">
-                    <a class="banner__botao" href="~/playing/@destaque.Id">OUÇA AGORA</a>
-                    <a class="banner__play" href="~/playing/@destaque.Id" aria-label="Tocar @destaque.Titulo">
+                    <a class="banner__botao" href="~/playing/@Model.IdDestaque">OUÇA AGORA</a>
+                    <a class="banner__play" href="~/playing/@Model.IdDestaque" aria-label="Ouça agora">
                         <i class="fa-solid fa-play"></i>
                     </a>
                 </div>
@@ -72,40 +71,81 @@
         </div>
     </section>
 
-    <section class="secao">
-        <div class="secao__topo">
-            <h2>Recentes</h2>
-            <a asp-controller="Musica" asp-action="Index">Mostrar tudo</a>
-        </div>
+    @if (Model.Recentes.Any())
+    {
+        <section class="secao">
+            <div class="secao__topo">
+                <h2>Recentes</h2>
+                <a asp-controller="Home" asp-action="Recentes">Mostrar tudo</a>
+            </div>
 
-        @if (Model.Recentes.Any())
-        {
             <div class="grade">
                 @foreach (var m in Model.Recentes)
                 {
-                    <a class="capa flutua" data-z="20" href="~/playing/@m.Id" title="@m.Titulo">
-                        @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
-                        {
-                            <img src="@m.CapaUrl" alt="@m.Titulo" />
-                        }
-                        else
-                        {
-                            <span>@m.Titulo</span>
-                        }
-                    </a>
+                    <partial name="_Cartao" model="m" view-data='new ViewDataDictionary(ViewData) { { "z", 20 } }' />
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.Artistas.Any())
+    {
+        <section class="secao">
+            <div class="secao__topo">
+                <h2>Artistas</h2>
+            </div>
+
+            <div class="grade">
+                @foreach (var a in Model.Artistas)
+                {
+                    <partial name="_Cartao" model="a" view-data='new ViewDataDictionary(ViewData) { { "z", 24 }, { "Redondo", true } }' />
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.Aleatorias.Any())
+    {
+        <section class="secao">
+            <div class="secao__topo">
+                <h2>Músicas aleatórias</h2>
+                <a asp-controller="Home" asp-action="Index">Sortear de novo</a>
+            </div>
+
+            <div class="grade">
+                @foreach (var m in Model.Aleatorias)
+                {
+                    <partial name="_Cartao" model="m" view-data='new ViewDataDictionary(ViewData) { { "z", 18 } }' />
+                }
+            </div>
+        </section>
+    }
+
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Álbuns</h2>
+            <a asp-controller="Album" asp-action="Index">Mostrar tudo</a>
+        </div>
+
+        @if (Model.Albuns.Any())
+        {
+            <div class="grade">
+                @foreach (var a in Model.Albuns)
+                {
+                    <partial name="_Cartao" model="a" view-data='new ViewDataDictionary(ViewData) { { "z", 22 } }' />
                 }
             </div>
         }
         else
         {
-            <p class="secao__vazio">Nenhuma música cadastrada ainda.</p>
+            <p class="secao__vazio">Nenhum álbum cadastrado ainda.</p>
         }
     </section>
 
     <section class="secao">
         <div class="secao__topo">
             <h2>Suas Playlists</h2>
-            <a asp-controller="Home" asp-action="Playlists">Mostrar tudo</a>
+            <a asp-controller="Playlist" asp-action="Index">Mostrar tudo</a>
         </div>
 
         @if (Model.Playlists.Any())
@@ -113,29 +153,23 @@
             <div class="grade">
                 @foreach (var p in Model.Playlists)
                 {
-                    <div class="capa flutua" data-z="25" title="@p.Titulo">
-                        @if (!string.IsNullOrWhiteSpace(p.CapaUrl))
-                        {
-                            <img src="@p.CapaUrl" alt="@p.Titulo" />
-                        }
-                        else
-                        {
-                            <span>@p.Titulo</span>
-                        }
-                    </div>
+                    <partial name="_Cartao" model="p" view-data='new ViewDataDictionary(ViewData) { { "z", 25 } }' />
                 }
             </div>
         }
         else
         {
-            <p class="secao__vazio">Você ainda não criou nenhuma playlist.</p>
+            <p class="secao__vazio">
+                Você ainda não criou nenhuma playlist.
+                <a asp-controller="Playlist" asp-action="Criar">Criar playlist</a>
+            </p>
         }
     </section>
 
     <section class="secao">
         <div class="secao__topo">
             <h2>Músicas Curtidas</h2>
-            <a asp-controller="Home" asp-action="Curtidas">Mostrar tudo</a>
+            <a asp-controller="Playlist" asp-action="Curtidas">Mostrar tudo</a>
         </div>
 
         @if (Model.Curtidas.Any())
@@ -143,16 +177,7 @@
             <div class="grade">
                 @foreach (var m in Model.Curtidas)
                 {
-                    <a class="capa flutua" data-z="15" href="~/playing/@m.Id" title="@m.Titulo">
-                        @if (!string.IsNullOrWhiteSpace(m.CapaUrl))
-                        {
-                            <img src="@m.CapaUrl" alt="@m.Titulo" />
-                        }
-                        else
-                        {
-                            <span>@m.Titulo</span>
-                        }
-                    </a>
+                    <partial name="_Cartao" model="m" view-data='new ViewDataDictionary(ViewData) { { "z", 15 } }' />
                 }
             </div>
         }

@@ -33,8 +33,6 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.LoginPath = "/Login/Index";
         options.AccessDeniedPath = "/Login/AcessoNegado";
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
-        options.AccessDeniedPath = "/Home/AcessoNegado";
-        options.ExpireTimeSpan = TimeSpan.FromHours(2);
     });
 
 var app = builder.Build();

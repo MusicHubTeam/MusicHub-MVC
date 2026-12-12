@@ -17,6 +17,9 @@ public partial class Musica
 
     public TimeOnly? DuracaoSeg { get; set; }
 
+    // caminho do arquivo .mp3 (ex.: /audio/xxx.mp3)
+    public string? CaminhoAudio { get; set; }
+
     public bool Excluido { get; set; }
 
     public virtual ICollection<AlbumMusica> AlbumMusica { get; set; } = new List<AlbumMusica>();

@@ -2,83 +2,71 @@
 
 @{
     ViewData["Title"] = "Artistas";
+    Layout = "_LayoutGestao";
 }
 
-<link rel="stylesheet" href="~/css/artista.css" asp-append-version="true" />
-<div class="page-bg"></div>
+<div class="adm-topo">
+    <h1 class="config-titulo">Artistas</h1>
+    <a asp-action="Cadastrar" class="config-botao config-botao--salvar">Novo artista</a>
+</div>
 
-<div class="artista-page">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Artistas</h1>
-        <a asp-action="Cadastrar" class="btn btn-primary">Novo artista</a>
-    </div>
+@if (TempData["Sucesso"] != null)
+{
+    <div class="perfil-aviso adm-aviso" role="status">@TempData["Sucesso"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="perfil-aviso adm-aviso" role="alert">@TempData["Erro"]</div>
+}
 
-    @if (TempData["Sucesso"] != null)
+<div class="config-card adm-lista">
+    @foreach (var artista in Model)
     {
-        <div class="alert alert-success">@TempData["Sucesso"]</div>
-    }
-    @if (TempData["Erro"] != null)
-    {
-        <div class="alert alert-danger">@TempData["Erro"]</div>
+        <div class="config-linha">
+            <span class="config-info">
+                <span class="adm-capa adm-capa--redonda">
+                    @if (!string.IsNullOrWhiteSpace(artista.CaminhoFoto))
+                    {
+                        <img src="@Url.Content("~" + artista.CaminhoFoto)" alt="" />
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-microphone-lines" aria-hidden="true"></i>
+                    }
+                </span>
+                <span>
+                    <span class="config-rotulo">
+                        <a asp-action="Perfil" asp-route-id="@artista.IdArtista">@artista.NomeArtistico</a>
+                    </span>
+                    <span class="config-descricao">
+                        C.A.E.I.P.I. @artista.Caeipi
+                        @if (artista.DataNasc.HasValue)
+                        {
+                            <text>• nascimento @artista.DataNasc.Value.ToString("dd/MM/yyyy")</text>
+                        }
+                    </span>
+                </span>
+            </span>
+
+            <span class="adm-acoes">
+                @if (artista.Excluido)
+                {
+                    <span class="adm-selo">Excluído</span>
+                }
+                <a asp-action="Editar" asp-route-id="@artista.IdArtista" class="config-botao config-botao--pequeno">Editar</a>
+                @if (!artista.Excluido)
+                {
+                    <form asp-action="Excluir" asp-route-id="@artista.IdArtista" method="post"
+                          onsubmit="return confirm('Deseja realmente excluir este artista?');">
+                        <button type="submit" class="config-botao config-botao--pequeno config-botao--perigo">Excluir</button>
+                    </form>
+                }
+            </span>
+        </div>
     }
 
     @if (!Model.Any())
     {
-        <div class="alert alert-info">Nenhum artista cadastrado.</div>
-    }
-    else
-    {
-        <div class="table-responsive artista-card">
-            <table class="table table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Id</th>
-                        <th>Nome Artístico</th>
-                        <th>Caeipi</th>
-                        <th>Nascimento</th>
-                        <th>Biografia</th>
-                        <th>Status</th>
-                        <th class="text-end">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var artista in Model)
-                    {
-                        <tr>
-                            <td>@artista.IdArtista</td>
-                            <td>
-                                <a asp-action="Perfil" asp-route-id="@artista.IdArtista" class="link-artista">
-                                    @artista.NomeArtistico
-                                </a>
-                            </td>
-                            <td>@artista.Caeipi</td>
-                            <td>@(artista.DataNasc.HasValue ? artista.DataNasc.Value.ToString("dd/MM/yyyy") : "-")</td>
-                            
-                            <td class="text-truncate" style="max-width: 240px;" title="@artista.Biografia">
-                                @artista.Biografia
-                            </td>
-                            <td>
-                                @if (artista.Excluido)
-                                {
-                                    <span class="badge bg-danger">Excluído</span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-success">Ativo</span>
-                                }
-                            </td>
-                            <td class="text-end">
-                                <a asp-action="Editar" asp-route-id="@artista.IdArtista"
-                                   class="btn btn-sm btn-outline-primary">Editar</a>
-                                <form asp-action="Excluir" asp-route-id="@artista.IdArtista" method="post" class="d-inline"
-                                      onsubmit="return confirm('Deseja realmente excluir este artista?');">
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">Excluir</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <p class="adm-vazio">Nenhum artista cadastrado.</p>
     }
 </div>

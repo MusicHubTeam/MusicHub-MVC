@@ -35,6 +35,21 @@ namespace MusicHub.Controllers
                 new Claim(ClaimTypes.Role, role)
             };
 
+            // usuário ligado a um artista também entra como "Artista" e ganha o painel dele
+            if (role == "Usuario")
+            {
+                var idArtista = await _context.Artista
+                    .Where(a => a.IdUsuario == usuario.IdUsuario && !a.Excluido)
+                    .Select(a => (int?)a.IdArtista)
+                    .FirstOrDefaultAsync();
+
+                if (idArtista != null)
+                {
+                    claims.Add(new Claim(ClaimTypes.Role, "Artista"));
+                    claims.Add(new Claim("IdArtista", idArtista.Value.ToString()));
+                }
+            }
+
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
 
             await HttpContext.SignInAsync(

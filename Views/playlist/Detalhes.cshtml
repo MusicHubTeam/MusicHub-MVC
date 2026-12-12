@@ -1,0 +1,99 @@
+@using MusicHub.Controllers
+@model MusicHub.ViewModels.PlaylistDetalhesViewModel
+
+@{
+    ViewData["Title"] = Model.Titulo;
+    var primeira = Model.Faixas.FirstOrDefault();
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="colecao__aviso" role="status">@TempData["Sucesso"]</div>
+    }
+
+    <section class="colecao__hero">
+        <div class="colecao__capa">
+            @if (!string.IsNullOrEmpty(Model.CapaUrl))
+            {
+                <img src="@Url.Content("~" + Model.CapaUrl)" alt="Capa de @Model.Titulo" />
+            }
+            else
+            {
+                <i class="fa-solid fa-music" aria-hidden="true"></i>
+            }
+        </div>
+
+        <div class="colecao__texto">
+            <p class="colecao__tipo">PLAYLIST @(Model.Publica ? "PÚBLICA" : "PRIVADA")</p>
+            <h1 class="colecao__titulo">@Model.Titulo</h1>
+            <p class="colecao__meta">
+                @Model.Dono • @ColecaoHelper.RotuloMusicas(Model.Faixas.Count)
+                @if (Model.Faixas.Count > 0)
+                {
+                    <text> • @ColecaoHelper.RotuloDuracao(Model.Faixas.Select(f => f.Duracao))</text>
+                }
+            </p>
+
+            <div class="colecao__acoes">
+                @if (primeira != null)
+                {
+                    <a class="col-botao col-botao--principal" href="~/playing/@(primeira.IdMusica)?origem=playlist&amp;oid=@Model.IdPlaylist">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Tocar
+                    </a>
+                }
+                @if (Model.EhDono)
+                {
+                    <a class="col-botao" asp-action="Editar" asp-route-id="@Model.IdPlaylist">
+                        <i class="fa-solid fa-pen" aria-hidden="true"></i> Editar
+                    </a>
+                    <form asp-action="Excluir" asp-route-id="@Model.IdPlaylist" method="post"
+                          onsubmit="return confirm('Excluir esta playlist?');">
+                        <button type="submit" class="col-botao col-botao--perigo">
+                            <i class="fa-solid fa-trash" aria-hidden="true"></i> Excluir
+                        </button>
+                    </form>
+                }
+                <a class="col-botao" asp-action="Index">Todas as playlists</a>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.Faixas.Count > 0)
+    {
+        <partial name="_Faixas" model="Model.Faixas"
+                 view-data='new ViewDataDictionary(ViewData) { { "Modo", Model.EhDono ? "playlist-dono" : "" }, { "IdPlaylist", Model.IdPlaylist }, { "Origem", "playlist" }, { "OrigemId", Model.IdPlaylist } }' />
+    }
+    else
+    {
+        <div class="faixas"><p class="colecao__vazio">
+            @(Model.EhDono ? "Essa playlist ainda está vazia. Adicione músicas abaixo." : "Essa playlist ainda não tem músicas.")
+        </p></div>
+    }
+
+    @if (Model.EhDono)
+    {
+        <section class="colecao__secao">
+            <h2>Adicionar músicas</h2>
+            <p class="colecao__dica">Busque pelo nome da música ou do artista.</p>
+
+            <form class="colecao__busca" method="get" asp-action="Detalhes" asp-route-id="@Model.IdPlaylist">
+                <input type="search" name="busca" value="@Model.Busca" placeholder="Buscar músicas..." />
+                <button type="submit" class="col-botao">Buscar</button>
+            </form>
+
+            @if (Model.Sugestoes.Count > 0)
+            {
+                <partial name="_Faixas" model="Model.Sugestoes"
+                         view-data='new ViewDataDictionary(ViewData) { { "Modo", "sugestao" }, { "IdPlaylist", Model.IdPlaylist }, { "Busca", Model.Busca } }' />
+            }
+            else
+            {
+                <div class="faixas"><p class="colecao__vazio">Nenhuma música para adicionar.</p></div>
+            }
+        </section>
+    }
+</div>

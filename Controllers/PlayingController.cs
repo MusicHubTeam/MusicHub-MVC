@@ -31,7 +31,11 @@ public class PlayingController : Controller
                 DataLancamento = m.DataLancamento,
                 Duracao = m.DuracaoSeg,
                 Artistas = m.MusicaArtista
-                    .Select(ma => ma.IdArtistaNavigation.NomeArtistico)
+                    .Select(ma => new ArtistaTocandoViewModel
+                    {
+                        IdArtista = ma.IdArtista,
+                        Nome = ma.IdArtistaNavigation.NomeArtistico
+                    })
                     .ToList(),
                 Letra = m.Letra
                     .Select(l => l.TextoLetra)

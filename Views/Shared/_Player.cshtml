@@ -6,24 +6,34 @@
 
 <div class="player" id="player">
     <div class="player__musica">
-        <img class="player__capa" id="player-capa" src="@Url.Content("~" + capaPlayer)" alt="" width="50" height="50">
+        <a class="player__capa-link" id="player-capa-link" href="@(musica == null ? null : Url.Content("~/playing/" + musica.IdMusica))"
+           aria-label="Abrir a tela da música">
+            <img class="player__capa" id="player-capa" src="@Url.Content("~" + capaPlayer)" alt="" width="50" height="50">
+        </a>
         <div class="player__info">
             @if (musica != null)
             {
                 <a href="~/playing/@musica.IdMusica" class="player__titulo" id="player-titulo">@musica.Titulo</a>
-                <a asp-controller="Artista" class="player__artista" id="player-artista">@string.Join(", ", musica.Artistas)</a>
+                @if (musica.Artistas.Count > 0)
+                {
+                    <span class="player__artistas" id="player-artista">
+                        @for (var i = 0; i < musica.Artistas.Count; i++)
+                        {
+                            var artista = musica.Artistas[i];
+                            <a class="player__artista" asp-controller="Artista" asp-action="Perfil"
+                               asp-route-id="@artista.IdArtista">@artista.Nome</a>@(i < musica.Artistas.Count - 1 ? ", " : "")
+                        }
+                    </span>
+                }
             }
             else
             {
                 <span class="player__titulo" id="player-titulo">Nenhuma música tocando</span>
             }
         </div>
-        @if (musica != null)
-        {
-            <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Favoritar" aria-pressed="false">
-                <img src="~/imgs/Shared/icon-favoritar.svg" alt="" width="17" height="15">
-            </button>
-        }
+        <button class="player__favoritar" type="button" id="btn-favoritar" aria-label="Curtir" aria-pressed="false" hidden>
+            <img src="~/imgs/Shared/icon-favoritar-vazio.svg" alt="" width="17" height="15">
+        </button>
     </div>
 
     <div class="player__centro">
@@ -47,7 +57,7 @@
 
         <div class="player__tempo">
             <span class="player__tempo-texto" id="tempo-atual">0:00</span>
-            <input class="barra player__progresso" type="range" id="progresso" min="0" max="165" value="84"
+            <input class="barra player__progresso" type="range" id="progresso" min="0" max="100" value="0"
                    aria-label="Posição da música">
             <span class="player__tempo-texto" id="tempo-total">0:00</span>
         </div>

@@ -1,0 +1,83 @@
+@* Lista de músicas (playlist, curtidas, álbum).
+   ViewData["Modo"]: "playlist-dono" (botão remover), "curtidas" (botão descurtir), "sugestao" (botão adicionar), "" (só tocar)
+   ViewData["IdPlaylist"] e ViewData["Busca"] são usados pelos modos de playlist *@
+@using MusicHub.Controllers
+@model List<MusicHub.ViewModels.FaixaViewModel>
+
+@{
+    var modo = ViewData["Modo"] as string ?? "";
+    var idPlaylist = ViewData["IdPlaylist"];
+    var busca = ViewData["Busca"] as string;
+    var numero = 0;
+
+    // de onde vem a lista: o player monta a fila com ela (próxima, anterior...)
+    var origem = ViewData["Origem"] as string;
+    var consulta = string.IsNullOrEmpty(origem) ? "" : $"?origem={origem}&oid={ViewData["OrigemId"]}";
+}
+
+<ol class="faixas">
+    @foreach (var f in Model)
+    {
+        numero++;
+        <li class="faixa">
+            <span class="faixa__numero">@numero</span>
+
+            <a class="faixa__capa" href="~/playing/@(f.IdMusica + consulta)" aria-label="Tocar @f.Titulo">
+                @if (!string.IsNullOrWhiteSpace(f.CapaUrl))
+                {
+                    <img src="@Url.Content("~" + f.CapaUrl)" alt="" />
+                }
+                else
+                {
+                    <i class="fa-solid fa-music" aria-hidden="true"></i>
+                }
+                <span class="faixa__tocar"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+            </a>
+
+            <div class="faixa__info">
+                <a class="faixa__titulo" href="~/playing/@(f.IdMusica + consulta)">@f.Titulo</a>
+                <span class="faixa__artistas">
+                    @for (var i = 0; i < f.Artistas.Count; i++)
+                    {
+                        <a href="~/Artista/Perfil/@f.Artistas[i].IdArtista">@f.Artistas[i].Nome</a>@(i < f.Artistas.Count - 1 ? ", " : "")
+                    }
+                </span>
+            </div>
+
+            <span class="faixa__duracao">@ColecaoHelper.Duracao(f.Duracao)</span>
+
+            <div class="faixa__acoes">
+                @if (modo == "playlist-dono")
+                {
+                    <form asp-controller="Playlist" asp-action="RemoverMusica" method="post">
+                        <input type="hidden" name="idPlaylist" value="@idPlaylist" />
+                        <input type="hidden" name="idMusica" value="@f.IdMusica" />
+                        <button type="submit" class="faixa__botao" title="Tirar da playlist" aria-label="Tirar da playlist">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                }
+                else if (modo == "curtidas")
+                {
+                    <form asp-controller="Playlist" asp-action="Descurtir" method="post">
+                        <input type="hidden" name="idMusica" value="@f.IdMusica" />
+                        <button type="submit" class="faixa__botao faixa__botao--coracao" title="Descurtir" aria-label="Descurtir">
+                            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                }
+                else if (modo == "sugestao")
+                {
+                    <form asp-controller="Playlist" asp-action="AdicionarMusica" method="post">
+                        <input type="hidden" name="idPlaylist" value="@idPlaylist" />
+                        <input type="hidden" name="idMusica" value="@f.IdMusica" />
+                        <input type="hidden" name="busca" value="@busca" />
+                        <button type="submit" class="faixa__botao" title="Adicionar à playlist" aria-label="Adicionar à playlist">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                }
+            </div>
+        </li>
+    }
+</ol>

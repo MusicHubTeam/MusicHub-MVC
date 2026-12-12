@@ -122,8 +122,23 @@
   gap: 10px;
 }
 
+/* repetir uma música: bolinha com "1" */
+.player__botao[data-modo="one"] {
+  position: relative;
+}
+
+.player__botao[data-modo="one"]::after {
+  content: "1";
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+
 .player__tempo-texto {
-  width: 24px;
+  width: 34px;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
@@ -173,3 +188,44 @@
   height: 3px;
   background: var(--color-white);
 }
+/* capa do player: leva para a tela da música */
+.player__capa-link { display: block; flex: none; line-height: 0; }
+.player__capa-link[href]:hover .player__capa { filter: brightness(1.2); }
+
+/* símbolo de play em cima das capas (cartões e busca) */
+.capa { position: relative; }
+.capa .tocar-selo {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .92);
+  color: #1a1426;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .45);
+  transition: transform .15s;
+}
+.capa .tocar-selo i { font-size: 14px; opacity: 1; }
+a:hover .tocar-selo { transform: scale(1.1); }
+
+/* miniaturas de lista (populares, músicas do admin e do painel) */
+.mini-tocar { position: relative; display: block; flex: none; line-height: normal; }
+.mini-tocar__icone {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, .35);
+  color: #fff;
+  font-size: 14px;
+}
+.mini-tocar:hover .mini-tocar__icone { background: rgba(0, 0, 0, .55); }
+.mini-tocar .artista-musicas__sem-capa { display: block; }
+
+.tocando-agora .tocar-selo { background: #fff; }
+a.faixa__titulo.tocando-agora { text-decoration: underline; }

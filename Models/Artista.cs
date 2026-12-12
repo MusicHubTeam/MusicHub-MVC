@@ -25,6 +25,15 @@ public partial class Artista
 
     public int Visualicao { get; set; }
 
+    // caminho do banner do perfil (ex.: /imgs/banners-artistas/xxx.jpg)
+    public string? CaminhoBanner { get; set; }
+
+    // foto redonda do artista (home e busca), ex.: /imgs/fotos-artistas/xxx.jpg
+    public string? CaminhoFoto { get; set; }
+
+    // usuário que gerencia este artista (login com papel "Artista"); null = ninguém
+    public int? IdUsuario { get; set; }
+
     public virtual ICollection<Album> Album { get; set; } = new List<Album>();
 
     public virtual ICollection<MusicaArtista> MusicaArtista { get; set; } = new List<MusicaArtista>();

@@ -4,6 +4,7 @@
 
 @{
     ViewData["Title"] = "Editar música";
+    Layout = "_LayoutGestao";
     var generos = new SelectList((IEnumerable<Genero>)ViewBag.Generos, "IdGenero", "Nome", Model.IdGenero);
 }
 

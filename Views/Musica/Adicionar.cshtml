@@ -4,7 +4,9 @@
 
 @{
     ViewData["Title"] = "Adicionar música";
+    Layout = "_LayoutGestao";
     var generos = new SelectList((IEnumerable<Genero>)ViewBag.Generos, "IdGenero", "Nome", Model?.IdGenero);
+    var artistas = new SelectList((IEnumerable<Artista>)ViewBag.Artistas, "IdArtista", "NomeArtistico", Model?.IdArtista);
 }
 
 <link rel="stylesheet" href="~/css/musica-crud.css" asp-append-version="true" />
@@ -38,6 +40,21 @@
             </div>
 
             <div class="grupo">
+                <label class="grupo__label" asp-for="IdArtista">Artista</label>
+                <select class="campo" asp-for="IdArtista" asp-items="artistas">
+                    <option value="0">Selecione o artista</option>
+                </select>
+                <span class="grupo__erro" asp-validation-for="IdArtista"></span>
+            </div>
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="Audio">Arquivo de áudio (.mp3)</label>
+                <input class="campo" asp-for="Audio" type="file" accept=".mp3,audio/mpeg" />
+                <span class="grupo__dica" id="duracao-detectada">A duração é lida do arquivo automaticamente.</span>
+                <span class="grupo__erro" asp-validation-for="Audio"></span>
+            </div>
+
+            <div class="grupo">
                 <label class="grupo__label" asp-for="CapaUrl">Capa</label>
                 <input class="campo" asp-for="CapaUrl" accept=".png,.jpg,.jpeg,.webp" />
                 <span class="grupo__dica">Formatos aceitos: PNG, JPG, JPEG ou WEBP.</span>
@@ -51,11 +68,6 @@
                     <span class="grupo__erro" asp-validation-for="DataLancamento"></span>
                 </div>
 
-                <div class="grupo">
-                    <label class="grupo__label" asp-for="DuracaoSeg">Duração (hh:mm:ss)</label>
-                    <input class="campo" asp-for="DuracaoSeg" type="time" step="1" />
-                    <span class="grupo__erro" asp-validation-for="DuracaoSeg"></span>
-                </div>
             </div>
 
             <div class="grupo">
@@ -71,3 +83,29 @@
         </form>
     </main>
 </div>
+
+@section Scripts {
+    <script>
+        // mostra a duracao do mp3 assim que o arquivo e escolhido (o servidor le de novo ao salvar)
+        document.getElementById('Audio')?.addEventListener('change', function () {
+            const aviso = document.getElementById('duracao-detectada');
+            const arquivo = this.files[0];
+            if (!arquivo) return;
+
+            const audio = new Audio();
+            audio.preload = 'metadata';
+            audio.src = URL.createObjectURL(arquivo);
+            audio.addEventListener('loadedmetadata', function () {
+                const total = Math.round(audio.duration);
+                const h = Math.floor(total / 3600);
+                const m = Math.floor((total % 3600) / 60);
+                const s = String(total % 60).padStart(2, '0');
+                aviso.textContent = 'Dura\u00e7\u00e3o detectada: ' + (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + s;
+                URL.revokeObjectURL(audio.src);
+            });
+            audio.addEventListener('error', function () {
+                aviso.textContent = 'N\u00e3o consegui ler esse arquivo.';
+            });
+        });
+    </script>
+}

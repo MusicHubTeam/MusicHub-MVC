@@ -1,0 +1,73 @@
+/* Painel do artista: números, atalhos e lista das próprias músicas */
+.painel__numeros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.painel__numero {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .07);
+    border: 1px solid rgba(255, 255, 255, .1);
+}
+.painel__numero strong { font-size: 24px; font-weight: 800; }
+.painel__numero span { font-size: 12px; opacity: .7; }
+
+.painel__acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+.painel__botao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 18px;
+    border-radius: 999px;
+    border: 1px solid #fff;
+    background: #fff;
+    color: #231a33;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none;
+    transition: transform .15s ease, opacity .15s ease;
+}
+.painel__botao:hover { transform: translateY(-2px); opacity: .92; }
+.painel__botao--vazado { background: transparent; color: #fff; }
+
+.painel__lista { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+
+.painel__musica {
+    display: grid;
+    grid-template-columns: 44px 1fr 110px 60px 60px;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .06);
+}
+
+.painel__capa {
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, .1);
+}
+.painel__capa img { width: 100%; height: 100%; object-fit: cover; }
+
+.painel__titulo { display: flex; flex-direction: column; min-width: 0; }
+.painel__titulo a { color: #fff; font-weight: 700; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.painel__titulo a:hover { text-decoration: underline; }
+.painel__alerta { color: #ffd37a; font-size: 11px; }
+.painel__dado { font-size: 12px; opacity: .75; }
+.painel__link { color: #fff; font-size: 12px; font-weight: 700; opacity: .85; }
+
+@media (max-width: 640px) {
+    .painel__musica { grid-template-columns: 44px 1fr 60px; }
+    .painel__musica .painel__dado:nth-of-type(1) { display: none; }
+}

@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Cadastrar Artista";
+    Layout = "_LayoutGestao";
 }
 
 <link rel="stylesheet" href="~/css/artista.css" asp-append-version="true" />
@@ -14,9 +15,15 @@
         <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
         <div class="mb-3">
-            <label asp-for="Foto" class="form-label">Foto</label>
+            <label asp-for="Foto" class="form-label">Foto do artista</label>
             <input asp-for="Foto" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
             <span asp-validation-for="Foto" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Banner" class="form-label">Banner do perfil</label>
+            <input asp-for="Banner" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            <span asp-validation-for="Banner" class="text-danger"></span>
         </div>
 
         <div class="row">
@@ -39,6 +46,12 @@
                 <input asp-for="DataNasc" type="date" class="form-control" />
                 <span asp-validation-for="DataNasc" class="text-danger"></span>
             </div>
+
+         <div class="mb-3">
+            <label asp-for="EmailUsuario" class="form-label">E-mail do usuário que vai gerenciar o artista (opcional)</label>
+            <input asp-for="EmailUsuario" type="email" class="form-control" placeholder="usuario@email.com" />
+            <span asp-validation-for="EmailUsuario" class="text-danger"></span>
+         </div>
 
          <div class="mb-3">
             <label asp-for="Biografia" class="form-label">Biografia</label>

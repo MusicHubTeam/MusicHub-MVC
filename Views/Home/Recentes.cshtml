@@ -1,0 +1,44 @@
+@using MusicHub.Controllers
+@model List<MusicHub.ViewModels.FaixaViewModel>
+
+@{
+    ViewData["Title"] = "Tocadas recentemente";
+    var primeira = Model.FirstOrDefault();
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    <section class="colecao__hero">
+        <div class="colecao__capa colecao__capa--coracao">
+            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+        </div>
+
+        <div class="colecao__texto">
+            <p class="colecao__tipo">HISTÓRICO</p>
+            <h1 class="colecao__titulo">Tocadas recentemente</h1>
+            <p class="colecao__meta">@ColecaoHelper.RotuloMusicas(Model.Count)</p>
+
+            <div class="colecao__acoes">
+                @if (primeira != null)
+                {
+                    <a class="col-botao col-botao--principal" href="~/playing/@(primeira.IdMusica)?origem=recentes">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Tocar
+                    </a>
+                }
+                <a class="col-botao" asp-controller="Home" asp-action="Index">Voltar</a>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.Count > 0)
+    {
+        <partial name="_Faixas" model="Model"
+                 view-data='new ViewDataDictionary(ViewData) { { "Origem", "recentes" } }' />
+    }
+    else
+    {
+        <div class="faixas"><p class="colecao__vazio">Você ainda não ouviu nenhuma música.</p></div>
+    }
+</div>

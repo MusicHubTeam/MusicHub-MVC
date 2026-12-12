@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Editar Artista";
+    Layout = "_LayoutGestao";
 }
 
 <link rel="stylesheet" href="~/css/artista.css" />
@@ -15,11 +16,27 @@
 
         <input type="hidden" asp-for="IdArtista" />
 
-        @* <div class="mb-3">
+        <div class="mb-3">
+            @if (!string.IsNullOrEmpty(Model.FotoAtual))
+            {
+                <img src="@Url.Content("~" + Model.FotoAtual)" alt="Foto atual"
+                     style="display: block; width: 96px; height: 96px; object-fit: cover; border-radius: 50%; margin-bottom: 8px;" />
+            }
             <label asp-for="Foto" class="form-label">Nova foto (opcional)</label>
             <input asp-for="Foto" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
             <span asp-validation-for="Foto" class="text-danger"></span>
-        </div> *@
+        </div>
+
+        <div class="mb-3">
+            @if (!string.IsNullOrEmpty(Model.BannerAtual))
+            {
+                <img src="@Url.Content("~" + Model.BannerAtual)" alt="Banner atual"
+                     style="width: 100%; max-height: 140px; object-fit: cover; border-radius: 12px; margin-bottom: 8px;" />
+            }
+            <label asp-for="Banner" class="form-label">Novo banner (opcional)</label>
+            <input asp-for="Banner" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+            <span asp-validation-for="Banner" class="text-danger"></span>
+        </div>
 
         <div class="row">
             <div class="col-md-6 mb-3">
@@ -43,6 +60,15 @@
             </div>
         </div>
 
+        @if (User.IsInRole("Admin") || User.IsInRole("Administrador"))
+        {
+            <div class="mb-3">
+                <label asp-for="EmailUsuario" class="form-label">E-mail do usuário que gerencia o artista (vazio = ninguém)</label>
+                <input asp-for="EmailUsuario" type="email" class="form-control" placeholder="usuario@email.com" />
+                <span asp-validation-for="EmailUsuario" class="text-danger"></span>
+            </div>
+        }
+
         <div class="mb-3">
             <label asp-for="Biografia" class="form-label">Biografia</label>
             <textarea asp-for="Biografia" class="form-control" rows="4" maxlength="500"></textarea>
@@ -52,7 +78,14 @@
 
         <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Salvar alterações</button>
-            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            @if (User.IsInRole("Admin") || User.IsInRole("Administrador"))
+            {
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            }
+            else
+            {
+                <a asp-action="Painel" class="btn btn-outline-secondary">Cancelar</a>
+            }
         </div>
     </form>
 </div>

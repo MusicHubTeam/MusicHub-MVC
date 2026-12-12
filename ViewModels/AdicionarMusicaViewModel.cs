@@ -17,8 +17,13 @@
         [Required(ErrorMessage = "A data de lançamento da música é obrigatória.")]
         public DateTime DataLancamento { get; set; }
 
-        [Required(ErrorMessage = "A duração da música é obrigatória.")]
-        public TimeOnly DuracaoSeg { get; set; }
+        [Required(ErrorMessage = "Selecione o artista da música.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Selecione o artista da música.")]
+        public int IdArtista { get; set; }
+
+        // a duração é lida do próprio arquivo .mp3 no servidor
+        [Required(ErrorMessage = "Selecione o arquivo .mp3 da música.")]
+        public IFormFile Audio { get; set; } = null!;
 
         [Required(ErrorMessage = "O ID da música é obrigatório.")]
         public int IdMusica { get; set; }

@@ -1,0 +1,153 @@
+/* Telas de gestão: completam o configuracoes.css (abas, cartão, linhas e botões vêm de lá) */
+
+.config-pagina--gestao { max-width: 900px; }
+
+/* título + botão de ação */
+.adm-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.adm-topo .config-titulo { margin: 0; }
+
+/* lista: cada item é uma linha igual à das Configurações */
+.adm-lista { padding-top: 0; padding-bottom: 0; }
+.adm-lista .config-linha { padding: 16px 0; flex-wrap: wrap; }
+.adm-lista .config-linha:last-child { border-bottom: 0; }
+.adm-lista .config-info { min-width: 0; flex: 1 1 240px; }
+.adm-lista .config-info > span:last-child { min-width: 0; }
+.adm-lista .config-rotulo a { color: #fff; text-decoration: none; }
+.adm-lista .config-rotulo a:hover { text-decoration: underline; }
+
+a.config-linha { color: #fff; text-decoration: none; }
+a.config-linha:hover { color: #fff; }
+a.config-linha:hover .config-rotulo { text-decoration: underline; }
+
+.adm-capa {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: rgba(255, 255, 255, .1);
+    font-size: 18px;
+}
+.adm-capa--redonda { border-radius: 50%; }
+.adm-capa img { width: 100%; height: 100%; object-fit: cover; }
+
+.adm-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.adm-acoes form { margin: 0; }
+
+.adm-selo {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    font-size: 12px;
+    font-weight: 700;
+}
+.adm-selo--destaque { background: #ffe9f1; color: #3a0018; }
+
+.config-botao.config-botao--pequeno { padding: 6px 16px; font-size: 13px; }
+.config-botao--perigo:hover { background: rgba(220, 53, 69, .55); filter: none; }
+
+.adm-vazio { padding: 32px 0; margin: 0; text-align: center; color: var(--color-text-muted); }
+
+/* busca e filtros */
+.adm-busca { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 16px; }
+.adm-busca .adm-campo { flex: 1 1 220px; }
+.adm-campo {
+    height: 44px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, .28);
+    color: #fff;
+    color-scheme: dark;
+}
+.adm-campo:focus { outline: none; border-color: rgba(255, 255, 255, .6); }
+.adm-campo option { background: #2a0a17; }
+
+/* ---------- formulários já existentes, com o mesmo visual ---------- */
+.config-pagina--gestao .crud-page { min-height: 0; padding: 0; }
+
+.config-pagina--gestao .crud,
+.config-pagina--gestao .artista-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.config-pagina--gestao .crud__titulo,
+.config-pagina--gestao .artista-page h1 {
+    margin: 0 0 20px;
+    font-size: 32px;
+    font-weight: 700;
+}
+.config-pagina--gestao .crud__topo { margin-bottom: 0; }
+
+.config-pagina--gestao .vidro,
+.config-pagina--gestao .artista-card {
+    padding: 28px;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-edge), 0 20px 50px rgba(0, 0, 0, .35);
+}
+
+.config-pagina--gestao .campo,
+.config-pagina--gestao .form-control {
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background-color: rgba(0, 0, 0, .28);
+    box-shadow: none;
+    color: #fff;
+}
+.config-pagina--gestao .campo:focus,
+.config-pagina--gestao .form-control:focus {
+    outline: none;
+    border-color: rgba(255, 255, 255, .6);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, .12);
+}
+.config-pagina--gestao select option { background: #2a0a17; color: #fff; }
+
+.config-pagina--gestao .grupo__label,
+.config-pagina--gestao .form-label { font-size: 14px; font-weight: 600; }
+
+.config-pagina--gestao .form__acoes,
+.config-pagina--gestao .artista-card .d-flex.gap-2 { justify-content: flex-end; gap: 12px !important; }
+
+.config-pagina--gestao .artista-card .btn,
+.config-pagina--gestao .form__acoes .botao {
+    height: auto;
+    padding: 10px 26px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    background: var(--glass-bg);
+    box-shadow: var(--glass-edge);
+    color: #fff;
+}
+.config-pagina--gestao .artista-card .btn-primary,
+.config-pagina--gestao .form__acoes .botao--principal {
+    background: #ffe9f1;
+    box-shadow: none;
+    color: #3a0018;
+}
+
+/* aviso de sucesso/erro no mesmo tom do perfil, dentro da página */
+.config-pagina--gestao .adm-aviso {
+    position: static;
+    transform: none;
+    animation: none;
+    margin: 0 0 16px;
+    padding: 12px 18px;
+    border-radius: 14px;
+}

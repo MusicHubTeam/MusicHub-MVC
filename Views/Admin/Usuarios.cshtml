@@ -1,0 +1,87 @@
+@model List<MusicHub.Models.Usuario>
+@{
+    ViewData["Title"] = "Usuários";
+    Layout = "_LayoutGestao";
+    var meuId = ViewBag.MeuId is int id ? id : 0;
+}
+
+<div class="adm-topo">
+    <h1 class="config-titulo">Usuários</h1>
+</div>
+
+@if (TempData["Sucesso"] != null)
+{
+    <div class="perfil-aviso adm-aviso" role="status">@TempData["Sucesso"]</div>
+}
+@if (TempData["Erro"] != null)
+{
+    <div class="perfil-aviso adm-aviso" role="alert">@TempData["Erro"]</div>
+}
+
+<form method="get" class="adm-busca">
+    <input class="adm-campo" type="search" name="busca" value="@ViewBag.Busca"
+           placeholder="Buscar por nome ou e-mail" aria-label="Buscar usuário" />
+    <button class="config-botao" type="submit">Buscar</button>
+</form>
+
+<div class="config-card adm-lista">
+    @foreach (var u in Model)
+    {
+        bool isAdm = u.Email.EndsWith("@musichub.com", StringComparison.OrdinalIgnoreCase);
+
+        <div class="config-linha">
+            <span class="config-info">
+                <span class="adm-capa adm-capa--redonda">
+                    @if (!string.IsNullOrWhiteSpace(u.CaminhoFotoPerfil))
+                    {
+                        <img src="@Url.Content("~" + u.CaminhoFotoPerfil)" alt="" />
+                    }
+                    else
+                    {
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    }
+                </span>
+                <span>
+                    <span class="config-rotulo">@u.Nome</span>
+                    <span class="config-descricao">@u.Email • desde @u.DataCadastro.ToString("dd/MM/yyyy")</span>
+                </span>
+            </span>
+
+            <span class="adm-acoes">
+                @if (isAdm)
+                {
+                    <span class="adm-selo adm-selo--destaque">Admin</span>
+                }
+                @if (u.Excluido)
+                {
+                    <span class="adm-selo">Excluído</span>
+                }
+
+                @if (u.IdUsuario == meuId)
+                {
+                    <span class="adm-selo">Você</span>
+                }
+                else if (u.Excluido)
+                {
+                    <form asp-action="Reativar" method="post">
+                        <input type="hidden" name="id" value="@u.IdUsuario" />
+                        <button class="config-botao config-botao--pequeno" type="submit">Reativar</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Excluir" method="post" data-nome="@u.Nome"
+                          onsubmit="return confirm('Excluir a conta de ' + this.dataset.nome + '?')">
+                        <input type="hidden" name="id" value="@u.IdUsuario" />
+                        <button class="config-botao config-botao--pequeno config-botao--perigo" type="submit">Excluir</button>
+                    </form>
+                }
+            </span>
+        </div>
+    }
+
+    @if (Model.Count == 0)
+    {
+        <p class="adm-vazio">Nenhum usuário encontrado.</p>
+    }
+</div>

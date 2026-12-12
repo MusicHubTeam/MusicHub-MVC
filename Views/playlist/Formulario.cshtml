@@ -1,0 +1,59 @@
+@model MusicHub.ViewModels.PlaylistFormViewModel
+
+@{
+    var editando = Model.IdPlaylist != 0;
+    ViewData["Title"] = editando ? "Editar playlist" : "Nova playlist";
+}
+
+<link rel="stylesheet" href="~/css/musica-crud.css" asp-append-version="true" />
+
+<div class="crud-page">
+    <main class="crud crud--form">
+        <div class="crud__topo">
+            <div>
+                <h1 class="crud__titulo">@ViewData["Title"]</h1>
+                <p class="crud__sub">@(editando ? "Mude o nome, a capa ou quem pode ver." : "Dê um nome e comece a montar sua coleção.")</p>
+            </div>
+        </div>
+
+        <form class="form vidro" method="post" asp-action="@(editando ? "Editar" : "Criar")" enctype="multipart/form-data">
+            <div class="form__erros" asp-validation-summary="ModelOnly"></div>
+
+            <input type="hidden" asp-for="IdPlaylist" />
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="Titulo">Nome</label>
+                <input class="campo" asp-for="Titulo" placeholder="Minha playlist" maxlength="100" autofocus />
+                <span class="grupo__erro" asp-validation-for="Titulo"></span>
+            </div>
+
+            <div class="grupo">
+                <label class="grupo__label" asp-for="Capa">Capa (opcional)</label>
+                @if (!string.IsNullOrEmpty(Model.CapaAtual))
+                {
+                    <img src="@Url.Content("~" + Model.CapaAtual)" alt="Capa atual"
+                         style="width: 96px; height: 96px; object-fit: cover; border-radius: 12px; margin-bottom: 8px;" />
+                }
+                <input class="campo" asp-for="Capa" type="file" accept=".png,.jpg,.jpeg,.webp" />
+                <span class="grupo__dica">Sem capa, usamos a da primeira música.</span>
+                <span class="grupo__erro" asp-validation-for="Capa"></span>
+            </div>
+
+            <div class="grupo">
+                <label class="grupo__label">
+                    <input type="checkbox" asp-for="Publica" /> Playlist pública
+                </label>
+                <span class="grupo__dica">Quem tiver o link pode ouvir. Desmarcada, só você vê.</span>
+            </div>
+
+            <div class="form__acoes">
+                <a class="botao" href="@(editando ? Url.Action("Detalhes", new { id = Model.IdPlaylist }) : Url.Action("Index"))">Cancelar</a>
+                <button type="submit" class="botao botao--principal">@(editando ? "Salvar alterações" : "Criar playlist")</button>
+            </div>
+        </form>
+    </main>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

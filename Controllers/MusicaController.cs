@@ -8,7 +8,10 @@ using MusicHub.ViewModels;
 
 namespace MusicHub.Controllers;
 
+// admin mexe em todas as músicas; o artista só nas dele
+
 // [Authorize(Roles = "Administrador,Aluno")]
+[Authorize(Roles = "Admin,Administrador,Artista")]
 public class MusicaController : Controller
 {
     private readonly MusicHubContext _context;
@@ -31,6 +34,25 @@ public class MusicaController : Controller
     // CARREGAR GÊNEROS
     // ---------------------------------------------------------------
 
+    // artista (que não é admin) só enxerga o próprio perfil
+    private int? ArtistaRestrito => User.EhAdmin() ? null : User.IdArtista();
+
+    private async Task<bool> PodeMexerNaMusicaAsync(int idMusica)
+    {
+        if (User.EhAdmin()) return true;
+        var meu = User.IdArtista();
+        return meu != null && await _context.MusicaArtista.AnyAsync(ma => ma.IdMusica == idMusica && ma.IdArtista == meu);
+    }
+
+    private async Task CarregarArtistas()
+    {
+        var restrito = ArtistaRestrito;
+        ViewBag.Artistas = await _context.Artista
+            .Where(a => !a.Excluido && (restrito == null || a.IdArtista == restrito))
+            .OrderBy(a => a.NomeArtistico)
+            .ToListAsync();
+    }
+
     private async Task CarregarGeneros()
     {
         ViewBag.Generos = await _context.Genero
@@ -51,6 +73,10 @@ public class MusicaController : Controller
                 .ThenInclude(ma => ma.IdArtistaNavigation)
             .Where(m => m.Excluido != true)
             .AsQueryable();
+
+        var restrito = ArtistaRestrito;
+        if (restrito != null)
+            query = query.Where(m => m.MusicaArtista.Any(ma => ma.IdArtista == restrito));
 
         // Busca por título ou nome artístico
         if (!string.IsNullOrWhiteSpace(busca))
@@ -89,6 +115,7 @@ public class MusicaController : Controller
     public async Task<IActionResult> Adicionar()
     {
         await CarregarGeneros();
+        await CarregarArtistas();
         return View();
     }
 
@@ -99,9 +126,15 @@ public class MusicaController : Controller
     // [Authorize(Roles = "Administrador")]
     [HttpPost("AdicionarMusica")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(100_000_000)]
+    [RequestFormLimits(MultipartBodyLengthLimit = 100_000_000)]
     public async Task<IActionResult> Adicionar(AdicionarMusicaViewModel model)
     {
         ModelState.Remove(nameof(model.IdMusica));
+        ModelState.Remove(nameof(model.Audio)); // validado abaixo, com mensagem própria
+
+        // artista só publica no próprio perfil, mesmo que mande outro id
+        if (ArtistaRestrito is int meuArtista) model.IdArtista = meuArtista;
 
         if (!ModelState.IsValid || model.IdGenero == 0)
         {
@@ -114,6 +147,7 @@ public class MusicaController : Controller
             }
 
             await CarregarGeneros();
+            await CarregarArtistas();
             return View(model);
         }
 
@@ -128,6 +162,7 @@ public class MusicaController : Controller
             );
 
             await CarregarGeneros();
+            await CarregarArtistas();
             return View(model);
         }
 
@@ -142,6 +177,7 @@ public class MusicaController : Controller
             );
 
             await CarregarGeneros();
+            await CarregarArtistas();
             return View(model);
         }
 
@@ -154,6 +190,7 @@ public class MusicaController : Controller
             );
 
             await CarregarGeneros();
+            await CarregarArtistas();
             return View(model);
         }
 
@@ -167,6 +204,61 @@ public class MusicaController : Controller
             );
 
             await CarregarGeneros();
+            await CarregarArtistas();
+            return View(model);
+        }
+
+        // Artista que criou a música
+        bool artistaExiste = await _context.Artista
+            .AnyAsync(a => a.IdArtista == model.IdArtista && !a.Excluido);
+
+        if (!artistaExiste)
+        {
+            ModelState.AddModelError(nameof(model.IdArtista), "Selecione o artista da música.");
+
+            await CarregarGeneros();
+            await CarregarArtistas();
+            return View(model);
+        }
+
+        // Arquivo .mp3
+        if (model.Audio == null || model.Audio.Length == 0
+            || Path.GetExtension(model.Audio.FileName).ToLowerInvariant() != ".mp3")
+        {
+            ModelState.AddModelError(nameof(model.Audio), "Selecione um arquivo .mp3.");
+
+            await CarregarGeneros();
+            await CarregarArtistas();
+            return View(model);
+        }
+
+        var pastaAudio = Path.Combine(_environment.WebRootPath, "audio");
+        Directory.CreateDirectory(pastaAudio);
+
+        var nomeAudio = Guid.NewGuid() + ".mp3";
+        var caminhoAudio = Path.Combine(pastaAudio, nomeAudio);
+
+        await using (var streamAudio = new FileStream(caminhoAudio, FileMode.Create))
+        {
+            await model.Audio.CopyToAsync(streamAudio);
+        }
+
+        // A duração vem do próprio arquivo (não é digitada)
+        TimeOnly duracao;
+        try
+        {
+            using var arquivoAudio = TagLib.File.Create(caminhoAudio);
+            var segundos = Math.Round(arquivoAudio.Properties.Duration.TotalSeconds);
+            if (segundos < 1 || segundos >= 86400) throw new InvalidDataException();
+            duracao = TimeOnly.FromTimeSpan(TimeSpan.FromSeconds(segundos));
+        }
+        catch (Exception)
+        {
+            System.IO.File.Delete(caminhoAudio);
+            ModelState.AddModelError(nameof(model.Audio), "Não consegui ler a duração desse arquivo. Ele é um .mp3 válido?");
+
+            await CarregarGeneros();
+            await CarregarArtistas();
             return View(model);
         }
 
@@ -193,9 +285,16 @@ public class MusicaController : Controller
             IdGenero = model.IdGenero,
             CapaUrl = "/imgs/capas/" + nomeArquivo,
             DataLancamento = model.DataLancamento,
-            DuracaoSeg = model.DuracaoSeg,
+            DuracaoSeg = duracao,
+            CaminhoAudio = "/audio/" + nomeAudio,
             Excluido = false
         };
+
+        novaMusica.MusicaArtista.Add(new MusicaArtista
+        {
+            IdArtista = model.IdArtista,
+            TipoParticipacao = "Principal"
+        });
 
         _context.Musica.Add(novaMusica);
 
@@ -214,6 +313,7 @@ public class MusicaController : Controller
     [HttpGet]
     public async Task<IActionResult> Editar(int IdMusica)
     {
+        if (!await PodeMexerNaMusicaAsync(IdMusica)) return Forbid();
         var musica = await _context.Musica
             .FirstOrDefaultAsync(m =>
                 m.IdMusica == IdMusica &&
@@ -250,6 +350,7 @@ public class MusicaController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Editar(EditarMusicaViewModel model)
     {
+        if (!await PodeMexerNaMusicaAsync(model.IdMusica)) return Forbid();
         if (!ModelState.IsValid || model.IdGenero == 0)
         {
             if (model.IdGenero == 0)
@@ -329,6 +430,7 @@ public class MusicaController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Excluir(int IdMusica)
     {
+        if (!await PodeMexerNaMusicaAsync(IdMusica)) return Forbid();
         var musica = await _context.Musica
             .FirstOrDefaultAsync(m => m.IdMusica == IdMusica);
 

@@ -1,9 +1,11 @@
-﻿<!DOCTYPE html>
+﻿@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+<!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <script>
         (function () {
             var c = localStorage.getItem('accent');
@@ -58,6 +60,7 @@
     </script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/shared.js"></script>
+    <script src="~/js/player.js" asp-append-version="true"></script>
     <script src="~/js/cor-imagem.js"></script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

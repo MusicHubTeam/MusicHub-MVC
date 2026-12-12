@@ -42,7 +42,7 @@ public class BuscaController : Controller
         vm.Artistas = await _context.Artista
             .Where(a => !a.Excluido && a.NomeArtistico.ToLower().Contains(busca))
             .OrderBy(a => a.NomeArtistico)
-            .Select(a => new CardViewModel { Id = a.IdArtista, Titulo = a.NomeArtistico })
+            .Select(a => new CardViewModel { Id = a.IdArtista, Titulo = a.NomeArtistico, CapaUrl = a.CaminhoFoto })
             .Take(LimitePorTipo)
             .ToListAsync();
 

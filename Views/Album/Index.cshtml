@@ -1,0 +1,104 @@
+@model List<MusicHub.ViewModels.CardViewModel>
+
+@{
+    ViewData["Title"] = "Álbuns";
+    var podeEditar = ViewBag.PodeEditar is true;
+    var gestao = User.IsInRole("Admin");
+    if (gestao)
+    {
+        Layout = "_LayoutGestao";
+    }
+}
+
+@if (gestao)
+{
+    <div class="adm-topo">
+        <h1 class="config-titulo">Álbuns</h1>
+        <a class="config-botao config-botao--salvar" asp-action="Criar">Novo álbum</a>
+    </div>
+
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="perfil-aviso adm-aviso" role="status">@TempData["Sucesso"]</div>
+    }
+
+    <div class="config-card adm-lista">
+        @foreach (var album in Model)
+        {
+            <div class="config-linha">
+                <span class="config-info">
+                    <span class="adm-capa">
+                        @if (!string.IsNullOrWhiteSpace(album.CapaUrl))
+                        {
+                            <img src="@Url.Content("~" + album.CapaUrl)" alt="" />
+                        }
+                        else
+                        {
+                            <i class="fa-solid fa-compact-disc" aria-hidden="true"></i>
+                        }
+                    </span>
+                    <span>
+                        <span class="config-rotulo">
+                            <a asp-action="Detalhes" asp-route-id="@album.Id">@album.Titulo</a>
+                        </span>
+                        <span class="config-descricao">@album.Subtitulo</span>
+                    </span>
+                </span>
+
+                <span class="adm-acoes">
+                    <a class="config-botao config-botao--pequeno" asp-action="Editar" asp-route-id="@album.Id">Editar</a>
+                    <form asp-action="Excluir" method="post" data-titulo="@album.Titulo"
+                          onsubmit="return confirm('Excluir o álbum ' + this.dataset.titulo + '?')">
+                        <input type="hidden" name="id" value="@album.Id" />
+                        <button type="submit" class="config-botao config-botao--pequeno config-botao--perigo">Excluir</button>
+                    </form>
+                </span>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <p class="adm-vazio">Nenhum álbum cadastrado ainda.</p>
+        }
+    </div>
+}
+else
+{
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Álbuns</h2>
+            <a asp-controller="Home" asp-action="Index">Voltar</a>
+        </div>
+
+        @if (TempData["Sucesso"] != null)
+        {
+            <div class="colecao__aviso" role="status">@TempData["Sucesso"]</div>
+        }
+
+        <div class="grade">
+            @if (podeEditar)
+            {
+                <a class="cartao cartao--nova flutua" data-z="20" asp-action="Criar" title="Criar álbum">
+                    <span class="capa"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
+                    <strong class="cartao__titulo">Novo álbum</strong>
+                    <small class="cartao__sub">Cadastrar</small>
+                </a>
+            }
+
+            @foreach (var album in Model)
+            {
+                <partial name="_Cartao" model="album" view-data='new ViewDataDictionary(ViewData) { { "z", 20 } }' />
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="secao__vazio" style="margin-top: 24px;">Nenhum álbum cadastrado ainda.</p>
+        }
+    </section>
+</div>
+}

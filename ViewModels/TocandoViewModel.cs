@@ -14,9 +14,15 @@ public class TocandoViewModel
 
     public TimeOnly? Duracao { get; set; }
 
-    public List<string> Artistas { get; set; } = new();
+    public List<ArtistaTocandoViewModel> Artistas { get; set; } = new();
 
     public string? Letra { get; set; }
 
     public string? Idioma { get; set; }
+}
+
+public class ArtistaTocandoViewModel
+{
+    public int IdArtista { get; set; }
+    public string Nome { get; set; } = string.Empty;
 }

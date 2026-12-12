@@ -43,6 +43,18 @@
             <a class="perfil-menu__item" asp-controller="Perfil" asp-action="Conta">
                 <i class="fa-solid fa-user"></i> Perfil
             </a>
+            @if (User.IsInRole("Artista"))
+            {
+                <a class="perfil-menu__item" asp-controller="Artista" asp-action="Painel">
+                    <i class="fa-solid fa-microphone-lines"></i> Painel do artista
+                </a>
+            }
+            @if (User.IsInRole("Admin") || User.IsInRole("Administrador"))
+            {
+                <a class="perfil-menu__item" asp-controller="Admin" asp-action="Index">
+                    <i class="fa-solid fa-gauge"></i> Painel Administrador
+                </a>
+            }
             <a class="perfil-menu__item" asp-controller="Perfil" asp-action="Configuracoes">
                 <i class="fa-solid fa-gear"></i> Configurações
             </a>

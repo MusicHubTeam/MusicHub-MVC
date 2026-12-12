@@ -1,0 +1,25 @@
+@*
+    Layout das telas de gestão (painel do admin, listas e formulários).
+    Mesmo visual de Configurações: abas em cima, título e cartão de vidro.
+*@
+@{
+    Layout = "_Layout";
+    ViewData["Ondas"] = true;
+    ViewData["OndasAtivas"] = true;
+}
+
+<link rel="stylesheet" href="~/css/configuracoes.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
+<div class="config-pagina config-pagina--gestao">
+    @if (User.IsInRole("Admin"))
+    {
+        <partial name="_NavAdmin" />
+    }
+
+    @RenderBody()
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

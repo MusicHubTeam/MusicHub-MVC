@@ -24,6 +24,8 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<Genero> Genero { get; set; }
 
+    public virtual DbSet<ArtistaSeguidor> ArtistaSeguidor { get; set; }
+
     public virtual DbSet<HistoricoMusica> HistoricoMusica { get; set; }
 
     public virtual DbSet<HistoricoReproducao> HistoricoReproducao { get; set; }
@@ -96,6 +98,21 @@ public partial class MusicHubContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasColumnName("CAEIPI");
+            entity.Property(e => e.CaminhoBanner)
+                .HasMaxLength(2000)
+                .IsUnicode(false);
+            entity.Property(e => e.CaminhoFoto)
+                .HasMaxLength(2000)
+                .IsUnicode(false);
+
+            // um usuário gerencia no máximo um artista (e um artista tem no máximo um usuário)
+            entity.HasIndex(e => e.IdUsuario, "UQ_Artista_IdUsuario")
+                .IsUnique()
+                .HasFilter("[IdUsuario] IS NOT NULL");
+            entity.HasOne<Usuario>().WithMany()
+                .HasForeignKey(e => e.IdUsuario)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_Artista_Usuario");
             entity.Property(e => e.CodVerifEmail)
                 .HasMaxLength(10)
                 .IsUnicode(false);
@@ -103,6 +120,27 @@ public partial class MusicHubContext : DbContext
             entity.Property(e => e.NomeArtistico)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ArtistaSeguidor>(entity =>
+        {
+            entity.HasKey(e => new { e.IdArtista, e.IdOuvinte });
+
+            entity.ToTable("Artista_Seguidor");
+
+            entity.Property(e => e.SeguidoEm)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdArtistaNavigation).WithMany()
+                .HasForeignKey(d => d.IdArtista)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArtistaSeguidor_Artista");
+
+            entity.HasOne(d => d.IdOuvinteNavigation).WithMany()
+                .HasForeignKey(d => d.IdOuvinte)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArtistaSeguidor_Ouvinte");
         });
 
         modelBuilder.Entity<Assinatura>(entity =>
@@ -222,6 +260,9 @@ public partial class MusicHubContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.DataLancamento).HasColumnType("datetime");
             entity.Property(e => e.DuracaoSeg).HasPrecision(0);
+            entity.Property(e => e.CaminhoAudio)
+                .HasMaxLength(2000)
+                .IsUnicode(false);
             entity.Property(e => e.Titulo)
                 .HasMaxLength(50)
                 .IsUnicode(false);

@@ -1,48 +1,34 @@
-@model List<MusicHub.Models.Usuario>
+@model MusicHub.ViewModels.PainelAdminViewModel
 @{
-    ViewData["Title"] = "Painel Administrativo - MusicHub";
-    Layout = "~/Views/Shared/_LayoutAdm.cshtml";
+    ViewData["Title"] = "Painel Administrador";
+    Layout = "_LayoutGestao";
+
+    var areas = new[]
+    {
+        new { Rotulo = "Músicas", Descricao = "Cadastre, edite e exclua músicas.", Icone = "fa-music", Controller = "Musica", Action = "Index", Total = Model.Musicas },
+        new { Rotulo = "Álbuns", Descricao = "Monte os álbuns de cada artista.", Icone = "fa-compact-disc", Controller = "Album", Action = "Index", Total = Model.Albuns },
+        new { Rotulo = "Artistas", Descricao = "Perfis, banners e quem gerencia cada um.", Icone = "fa-microphone-lines", Controller = "Artista", Action = "Index", Total = Model.Artistas },
+        new { Rotulo = "Usuários", Descricao = "Contas cadastradas no MusicHub.", Icone = "fa-users", Controller = "Admin", Action = "Usuarios", Total = Model.Usuarios }
+    };
 }
 
-<div class="container py-5 text-white">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Painel do Administrador</h2>
-        <span class="badge bg-success fs-6">Logado como: @User.Identity?.Name</span>
-    </div>
+<h1 class="config-titulo">Painel Administrador</h1>
 
-    <div class="card bg-dark border-secondary">
-        <div class="card-header border-secondary">
-            <h5 class="mb-0">Usuários Cadastrados (@Model.Count)</h5>
-        </div>
-        <div class="card-body p-0">
-            <table class="table table-dark table-hover mb-0">
-                <thead>
-                    <tr>
-                        <th>Nome</th>
-                        <th>E-mail</th>
-                        <th>País</th>
-                        <th>Cadastro</th>
-                        <th>Perfil</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var u in Model)
-                    {
-                        bool isAdm = u.Email.EndsWith("@musichub.com", StringComparison.OrdinalIgnoreCase);
-                        <tr>
-                            <td>@u.Nome</td>
-                            <td>@u.Email</td>
-                            <td>@(u.PaisOrigem ?? "-")</td>
-                            <td>@u.DataCadastro.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                <span class="badge @(isAdm ? "bg-warning text-dark" : "bg-secondary")">
-                                    @(isAdm ? "Admin" : "Usuário")
-                                </span>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+<div class="config-card adm-lista">
+    @foreach (var area in areas)
+    {
+        <a class="config-linha" asp-controller="@area.Controller" asp-action="@area.Action">
+            <span class="config-info">
+                <i class="fa-solid @area.Icone config-icone" aria-hidden="true"></i>
+                <span>
+                    <span class="config-rotulo">@area.Rotulo</span>
+                    <span class="config-descricao">@area.Descricao</span>
+                </span>
+            </span>
+            <span class="adm-acoes">
+                <span class="adm-selo">@area.Total</span>
+                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </span>
+        </a>
+    }
 </div>

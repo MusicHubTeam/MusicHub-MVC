@@ -1,0 +1,32 @@
+@* Cartão padrão: capa, nome embaixo e uma linha menor (artista, "5 músicas"...).
+   ViewData["z"] = profundidade do efeito flutuar; ViewData["Redondo"] = capa redonda (artistas) *@
+@model MusicHub.ViewModels.CardViewModel
+
+@{
+    var z = ViewData["z"] ?? 20;
+    var redondo = ViewData["Redondo"] is true;
+    var ehMusica = Model.Url?.StartsWith("/playing/") == true;
+}
+
+<a class="cartao flutua @(redondo ? "cartao--redondo" : "")" data-z="@z" title="@Model.Titulo"
+   href="@(string.IsNullOrEmpty(Model.Url) ? null : Url.Content("~" + Model.Url))">
+    <span class="capa">
+        @if (!string.IsNullOrWhiteSpace(Model.CapaUrl))
+        {
+            <img src="@Url.Content("~" + Model.CapaUrl)" alt="" />
+        }
+        else
+        {
+            <i class="fa-solid @(redondo ? "fa-user" : "fa-music")" aria-hidden="true"></i>
+        }
+        @if (ehMusica)
+        {
+            <span class="tocar-selo"><i class="fa-solid fa-play" aria-hidden="true"></i></span>
+        }
+    </span>
+    <strong class="cartao__titulo">@Model.Titulo</strong>
+    @if (!string.IsNullOrWhiteSpace(Model.Subtitulo))
+    {
+        <small class="cartao__sub">@Model.Subtitulo</small>
+    }
+</a>

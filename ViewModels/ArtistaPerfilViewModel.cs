@@ -8,6 +8,8 @@ public class ArtistaPerfilViewModel
 
     public string? CaminhoFoto { get; set; }
 
+    public string? CaminhoBanner { get; set; }
+
 
 
     public string NomeArtistico { get; set; } = string.Empty;
@@ -15,8 +17,12 @@ public class ArtistaPerfilViewModel
     public int TotalSeguidores { get; set; }
     public int TotalReproducoes { get; set; }
     public bool Seguindo { get; set; }
+
+    // admin ou o próprio artista: mostra "Editar perfil" e "+ Novo álbum"
+    public bool PodeGerenciar { get; set; }
     public MusicaPerfilArtistaViewModel? UltimoLancamento { get; set; }
     public List<MusicaPerfilArtistaViewModel> MusicasPopulares { get; set; } = new();
+    public List<CardViewModel> Albuns { get; set; } = new();
 }
 
 public class MusicaPerfilArtistaViewModel

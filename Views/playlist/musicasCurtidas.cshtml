@@ -1,0 +1,50 @@
+@using MusicHub.Controllers
+@model MusicHub.ViewModels.CurtidasViewModel
+
+@{
+    ViewData["Title"] = "Músicas Curtidas";
+    var primeira = Model.Faixas.FirstOrDefault();
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    <section class="colecao__hero">
+        <div class="colecao__capa colecao__capa--coracao">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+        </div>
+
+        <div class="colecao__texto">
+            <p class="colecao__tipo">PLAYLIST</p>
+            <h1 class="colecao__titulo">Músicas Curtidas</h1>
+            <p class="colecao__meta">
+                @ColecaoHelper.RotuloMusicas(Model.Faixas.Count)
+                @if (Model.Faixas.Count > 0)
+                {
+                    <text> • @ColecaoHelper.RotuloDuracao(Model.Faixas.Select(f => f.Duracao))</text>
+                }
+            </p>
+
+            <div class="colecao__acoes">
+                @if (primeira != null)
+                {
+                    <a class="col-botao col-botao--principal" href="~/playing/@(primeira.IdMusica)?origem=curtidas">
+                        <i class="fa-solid fa-play" aria-hidden="true"></i> Tocar
+                    </a>
+                }
+                <a class="col-botao" asp-controller="Home" asp-action="Index">Voltar</a>
+            </div>
+        </div>
+    </section>
+
+    @if (Model.Faixas.Count > 0)
+    {
+        <partial name="_Faixas" model="Model.Faixas"
+                 view-data='new ViewDataDictionary(ViewData) { { "Modo", "curtidas" }, { "Origem", "curtidas" } }' />
+    }
+    else
+    {
+        <div class="faixas"><p class="colecao__vazio">Você ainda não curtiu nenhuma música. Toque no coração do player para curtir.</p></div>
+    }
+</div>

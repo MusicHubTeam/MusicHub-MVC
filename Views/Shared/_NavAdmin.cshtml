@@ -1,0 +1,25 @@
+@* Abas de gestão do administrador (mesmas abas do perfil) *@
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var acao = ViewContext.RouteData.Values["action"]?.ToString();
+
+    var itens = new[]
+    {
+        new { Rotulo = "Painel", Icone = "fa-gauge", Controller = "Admin", Action = "Index", Ativo = controlador == "Admin" && acao == "Index" },
+        new { Rotulo = "Músicas", Icone = "fa-music", Controller = "Musica", Action = "Index", Ativo = controlador == "Musica" },
+        new { Rotulo = "Álbuns", Icone = "fa-compact-disc", Controller = "Album", Action = "Index", Ativo = controlador == "Album" },
+        new { Rotulo = "Artistas", Icone = "fa-microphone-lines", Controller = "Artista", Action = "Index", Ativo = controlador == "Artista" },
+        new { Rotulo = "Usuários", Icone = "fa-users", Controller = "Admin", Action = "Usuarios", Ativo = controlador == "Admin" && acao == "Usuarios" }
+    };
+}
+
+<nav class="config-abas" aria-label="Gestão do administrador">
+    @foreach (var item in itens)
+    {
+        <a class="config-aba @(item.Ativo ? "config-aba--ativa" : "")"
+           asp-controller="@item.Controller" asp-action="@item.Action"
+           aria-current="@(item.Ativo ? "page" : null)">
+            <i class="fa-solid @item.Icone" aria-hidden="true"></i> @item.Rotulo
+        </a>
+    }
+</nav>

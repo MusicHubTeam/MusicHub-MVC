@@ -10,20 +10,21 @@
 }
 
 /* Fundo da página (mesmo estilo da tela de música) */
+/* sem cor própria: quem pinta o fundo é o canvas do three.js, que fica atrás */
 .page-bg {
+  display: none;
+}
+
+/* mesma textura das outras páginas, na tela inteira */
+body::after {
+  content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-color: var(--ar-bg);
-}
-
-.page-bg::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("../assets/musica/bg-textura.png") center / cover no-repeat;
+  background: url("/imgs/bg-textura.jpg") center / cover no-repeat;
   mix-blend-mode: multiply;
-  opacity: 0.1;
+  opacity: 0.15;
+  pointer-events: none;
 }
 
 /* Container principal */
