@@ -46,24 +46,71 @@ public class PlaylistController : Controller
     {
         int idUsuario = UsuarioLogadoId();
 
+        var idsSalvas = _context.PlaylistSalva.Where(s => s.IdOuvinte == idUsuario).Select(s => s.IdPlaylist);
+
+        // as suas e as que você salvou (uma salva some se o dono excluir ou deixar privada)
         var playlists = await _context.Playlist
-            .Where(p => p.IdOuvinte == idUsuario && !p.Excluido)
+            .Where(p => !p.Excluido && (p.IdOuvinte == idUsuario || (p.Publica && idsSalvas.Contains(p.IdPlaylist))))
+            .OrderByDescending(p => p.IdOuvinte == idUsuario)
+            .ThenByDescending(p => p.DataCriacao)
+            .ParaCartoes(idUsuario)
+            .ToListAsync();
+
+        // playlists públicas de outras pessoas que ainda não foram salvas
+        ViewBag.Descobrir = await _context.Playlist
+            .Where(p => !p.Excluido && p.Publica && p.IdOuvinte != idUsuario
+                && !idsSalvas.Contains(p.IdPlaylist)
+                && p.PlaylistMusica.Any(pm => !pm.IdMusicaNavigation.Excluido))
             .OrderByDescending(p => p.DataCriacao)
-            .Select(p => new CardViewModel
-            {
-                Id = p.IdPlaylist,
-                Titulo = p.Titulo,
-                CapaUrl = p.CaminhoImagemCapa ?? p.PlaylistMusica
-                    .OrderBy(pm => pm.OrdemFaixa)
-                    .Select(pm => pm.IdMusicaNavigation.CapaUrl)
-                    .FirstOrDefault(),
-                Subtitulo = ColecaoHelper.RotuloMusicas(p.PlaylistMusica.Count(pm => !pm.IdMusicaNavigation.Excluido))
-                    + (p.Publica ? " • Pública" : " • Privada"),
-                Url = "/Playlist/Detalhes/" + p.IdPlaylist
-            })
+            .Take(10)
+            .ParaCartoes(idUsuario)
             .ToListAsync();
 
         return View(playlists);
+    }
+
+    // ---------------------------------------------------------------
+    // SALVAR / REMOVER playlist de outra pessoa
+    // ---------------------------------------------------------------
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Salvar(int id)
+    {
+        int idUsuario = UsuarioLogadoId();
+        var playlist = await _context.Playlist.AsNoTracking().FirstOrDefaultAsync(p => p.IdPlaylist == id && !p.Excluido);
+
+        if (playlist is null) return NotFound();
+        if (playlist.IdOuvinte == idUsuario) return RedirectToAction(nameof(Detalhes), new { id });
+        if (!playlist.Publica) return Forbid();
+
+        await GarantirOuvinteAsync(idUsuario);
+
+        if (!await _context.PlaylistSalva.AnyAsync(s => s.IdPlaylist == id && s.IdOuvinte == idUsuario))
+        {
+            _context.PlaylistSalva.Add(new PlaylistSalva { IdPlaylist = id, IdOuvinte = idUsuario, SalvaEm = DateTime.Now });
+            await _context.SaveChangesAsync();
+        }
+
+        TempData["Sucesso"] = "Playlist salva na sua biblioteca.";
+        return RedirectToAction(nameof(Detalhes), new { id });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoverSalva(int id)
+    {
+        int idUsuario = UsuarioLogadoId();
+        var salva = await _context.PlaylistSalva.FirstOrDefaultAsync(s => s.IdPlaylist == id && s.IdOuvinte == idUsuario);
+
+        if (salva != null)
+        {
+            _context.PlaylistSalva.Remove(salva);
+            await _context.SaveChangesAsync();
+        }
+
+        TempData["Sucesso"] = "Playlist removida da sua biblioteca.";
+        return RedirectToAction(nameof(Detalhes), new { id });
     }
 
     // ---------------------------------------------------------------
@@ -217,6 +264,7 @@ public class PlaylistController : Controller
             Publica = playlist.Publica,
             Dono = playlist.Dono,
             EhDono = ehDono,
+            Salva = !ehDono && await _context.PlaylistSalva.AnyAsync(s => s.IdPlaylist == id && s.IdOuvinte == idUsuario),
             Faixas = faixas,
             Busca = busca,
             CapaUrl = playlist.CaminhoImagemCapa ?? faixas.FirstOrDefault(f => !string.IsNullOrEmpty(f.CapaUrl))?.CapaUrl

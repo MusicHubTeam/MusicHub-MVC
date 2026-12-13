@@ -32,6 +32,23 @@ public static class ColecaoHelper
                 .Where(h => h.IdHistoricoNavigation.IdUsuario == idUsuario)
                 .Max(h => h.IdHistoricoNavigation.ReproduzidoEm));
 
+    // Cartões de playlist: as suas mostram a quantidade, as dos outros mostram o dono
+    public static IQueryable<CardViewModel> ParaCartoes(this IQueryable<Playlist> playlists, int idUsuario) =>
+        playlists.Select(p => new CardViewModel
+        {
+            Id = p.IdPlaylist,
+            Titulo = p.Titulo,
+            // sem capa própria, usa a capa da primeira música
+            CapaUrl = p.CaminhoImagemCapa ?? p.PlaylistMusica
+                .OrderBy(pm => pm.OrdemFaixa)
+                .Select(pm => pm.IdMusicaNavigation.CapaUrl)
+                .FirstOrDefault(),
+            Subtitulo = p.IdOuvinte == idUsuario
+                ? RotuloMusicas(p.PlaylistMusica.Count(pm => !pm.IdMusicaNavigation.Excluido))
+                : "de " + p.IdOuvinteNavigation.IdOuvinteNavigation.Nome,
+            Url = "/Playlist/Detalhes/" + p.IdPlaylist
+        });
+
     // "Banda Luz, Dani"
     public static string? NomesDosArtistas(IEnumerable<ArtistaTocandoViewModel> artistas)
     {

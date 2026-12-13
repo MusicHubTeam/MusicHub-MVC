@@ -229,3 +229,9 @@ a:hover .tocar-selo { transform: scale(1.1); }
 
 .tocando-agora .tocar-selo { background: #fff; }
 a.faixa__titulo.tocando-agora { text-decoration: underline; }
+
+/* troca de tela sem parar a música: a próxima tela abre num quadro e o player continua por cima */
+#mh-quadro { position: fixed; inset: 0; z-index: 150; width: 100%; height: 100%; border: 0; }
+body.com-quadro { overflow: hidden; }
+body.com-quadro > *:not(#mh-quadro):not(.player):not(#player-aviso) { visibility: hidden; }
+.em-quadro .player { display: none; }

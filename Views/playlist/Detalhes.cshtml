@@ -57,6 +57,15 @@
                         </button>
                     </form>
                 }
+                @if (!Model.EhDono)
+                {
+                    <form asp-action="@(Model.Salva ? "RemoverSalva" : "Salvar")" asp-route-id="@Model.IdPlaylist" method="post">
+                        <button type="submit" class="col-botao">
+                            <i class="fa-solid @(Model.Salva ? "fa-check" : "fa-plus")" aria-hidden="true"></i>
+                            @(Model.Salva ? "Salva (remover)" : "Salvar na biblioteca")
+                        </button>
+                    </form>
+                }
                 <a class="col-botao" asp-action="Index">Todas as playlists</a>
             </div>
         </div>

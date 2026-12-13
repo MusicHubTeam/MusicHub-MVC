@@ -20,6 +20,7 @@ public class PlaylistDetalhesViewModel
     public bool Publica { get; set; }
     public string Dono { get; set; } = string.Empty;
     public bool EhDono { get; set; }
+    public bool Salva { get; set; } // playlist de outra pessoa guardada na biblioteca
     public List<FaixaViewModel> Faixas { get; set; } = new();
 
     // só para o dono: músicas que ainda não estão na playlist

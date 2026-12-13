@@ -99,6 +99,28 @@ namespace MusicHub.Controllers
         return codigo;
     }
 
+    // "Mostrar todos" da home: /Artista/Todos
+    [AllowAnonymous]
+    [HttpGet]
+    public async Task<IActionResult> Todos()
+    {
+        var artistas = await _context.Artista
+            .AsNoTracking()
+            .Where(a => !a.Excluido)
+            .OrderBy(a => a.NomeArtistico)
+            .Select(a => new MusicHub.ViewModels.CardViewModel
+            {
+                Id = a.IdArtista,
+                Titulo = a.NomeArtistico,
+                CapaUrl = a.CaminhoFoto,
+                Subtitulo = "Artista",
+                Url = "/Artista/Perfil/" + a.IdArtista
+            })
+            .ToListAsync();
+
+        return View(artistas);
+    }
+
     // Página pública do artista: /Artista/Perfil/5 (o player linka para cá)
     [AllowAnonymous]
     [HttpGet]

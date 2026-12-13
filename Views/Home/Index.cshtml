@@ -93,9 +93,18 @@
         <section class="secao">
             <div class="secao__topo">
                 <h2>Artistas</h2>
+                <div class="secao__botoes">
+                    <a asp-controller="Artista" asp-action="Todos">Mostrar todos</a>
+                    <button type="button" class="seta" data-lado="-1" aria-label="Artistas anteriores">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="seta" data-lado="1" aria-label="Próximos artistas">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="grade">
+            <div class="carrossel" id="carrossel-artistas">
                 @foreach (var a in Model.Artistas)
                 {
                     <partial name="_Cartao" model="a" view-data='new ViewDataDictionary(ViewData) { { "z", 24 }, { "Redondo", true } }' />
@@ -188,3 +197,25 @@
     </section>
 
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const fileira = document.getElementById('carrossel-artistas');
+            if (!fileira) return;
+            const setas = fileira.closest('section').querySelectorAll('.seta');
+
+            // desliga a seta quando não há mais para onde ir
+            function atualizar() {
+                const fim = fileira.scrollWidth - fileira.clientWidth - 2;
+                setas.forEach(s => s.disabled = s.dataset.lado === '-1' ? fileira.scrollLeft <= 2 : fileira.scrollLeft >= fim);
+            }
+
+            setas.forEach(s => s.addEventListener('click', () =>
+                fileira.scrollBy({ left: Number(s.dataset.lado) * fileira.clientWidth * 0.8 })));
+            fileira.addEventListener('scroll', atualizar);
+            window.addEventListener('resize', atualizar);
+            atualizar();
+        })();
+    </script>
+}

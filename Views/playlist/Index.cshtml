@@ -37,4 +37,20 @@
             <p class="secao__vazio" style="margin-top: 24px;">Você ainda não tem playlists. Crie a primeira!</p>
         }
     </section>
+
+    @if (ViewBag.Descobrir is List<MusicHub.ViewModels.CardViewModel> { Count: > 0 } descobrir)
+    {
+        <section class="secao">
+            <div class="secao__topo">
+                <h2>Playlists de outras pessoas</h2>
+            </div>
+
+            <div class="grade">
+                @foreach (var playlist in descobrir)
+                {
+                    <partial name="_Cartao" model="playlist" view-data='new ViewDataDictionary(ViewData) { { "z", 18 } }' />
+                }
+            </div>
+        </section>
+    }
 </div>

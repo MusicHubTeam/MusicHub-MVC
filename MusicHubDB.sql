@@ -72,12 +72,18 @@ GO
 
 CREATE TABLE Ouvinte (
     IdOuvinte INT PRIMARY KEY,
-    Celular VARCHAR(20) UNIQUE,
+    Celular VARCHAR(20) NULL,
     DataNasc DATETIME,
-    CodVerifEmail VARCHAR(10) UNIQUE,
+    CodVerifEmail VARCHAR(10) NULL,
     EmailVerif BIT NOT NULL DEFAULT 0,
     CONSTRAINT FK_Ouvinte_Usuario FOREIGN KEY (IdOuvinte) REFERENCES Usuario(IdUsuario)
 );
+GO
+
+-- UNIQUE comum aceita um unico NULL; estes indices ignoram os vazios
+CREATE UNIQUE INDEX UQ_Ouvinte_Celular ON Ouvinte(Celular) WHERE Celular IS NOT NULL;
+GO
+CREATE UNIQUE INDEX UQ_Ouvinte_CodVerifEmail ON Ouvinte(CodVerifEmail) WHERE CodVerifEmail IS NOT NULL;
 GO
 
 CREATE TABLE Musica (
@@ -179,6 +185,17 @@ CREATE TABLE Playlist_Musica (
     PRIMARY KEY (IdMusica, IdPlaylist),
     CONSTRAINT FK_PlaylistMusica_Musica FOREIGN KEY (IdMusica) REFERENCES Musica(IdMusica),
     CONSTRAINT FK_PlaylistMusica_Playlist FOREIGN KEY (IdPlaylist) REFERENCES Playlist(IdPlaylist)
+);
+GO
+
+-- playlists de outras pessoas guardadas na biblioteca
+CREATE TABLE Playlist_Salva (
+    IdPlaylist INT NOT NULL,
+    IdOuvinte INT NOT NULL,
+    SalvaEm DATETIME NOT NULL DEFAULT GETDATE(),
+    PRIMARY KEY (IdPlaylist, IdOuvinte),
+    CONSTRAINT FK_PlaylistSalva_Playlist FOREIGN KEY (IdPlaylist) REFERENCES Playlist(IdPlaylist),
+    CONSTRAINT FK_PlaylistSalva_Ouvinte FOREIGN KEY (IdOuvinte) REFERENCES Ouvinte(IdOuvinte)
 );
 GO
 

@@ -1,0 +1,29 @@
+@model List<MusicHub.ViewModels.CardViewModel>
+
+@{
+    ViewData["Title"] = "Todos os artistas";
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/colecao.css" asp-append-version="true" />
+
+<div class="colecao">
+    <section class="secao">
+        <div class="secao__topo">
+            <h2>Todos os artistas</h2>
+            <a asp-controller="Home" asp-action="Index">Voltar</a>
+        </div>
+
+        <div class="grade">
+            @foreach (var artista in Model)
+            {
+                <partial name="_Cartao" model="artista" view-data='new ViewDataDictionary(ViewData) { { "z", 20 }, { "Redondo", true } }' />
+            }
+        </div>
+
+        @if (!Model.Any())
+        {
+            <p class="secao__vazio">Nenhum artista cadastrado ainda.</p>
+        }
+    </section>
+</div>

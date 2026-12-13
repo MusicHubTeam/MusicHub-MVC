@@ -7,6 +7,16 @@
   const player = document.getElementById('player');
   if (!player) return;
 
+  // Página aberta dentro do quadro: quem toca é o player da janela de fora (assim a música não para)
+  const quadroPai = window.frameElement && window.frameElement.id === 'mh-quadro' && window.parent.mhPlayer;
+  if (quadroPai) {
+    document.documentElement.classList.add('em-quadro');
+    document.addEventListener('click', function (e) { quadroPai.clique(e); });
+    document.addEventListener('keydown', function (e) { quadroPai.tecla(e); });
+    quadroPai.paginaAberta(window);
+    return;
+  }
+
   const CHAVE = 'mh_player';
   const RAIZ = (window.CAMINHO_ASSETS || '/imgs').replace(/\/imgs\/?$/, '');
   const ICONES = RAIZ + '/imgs/Shared/';
@@ -154,9 +164,9 @@
   }
 
   // troca o play por pause na música que está tocando
-  function marcarNaPagina() {
+  function marcarNaPagina(doc) {
     const atual = faixa();
-    document.querySelectorAll('a[href*="/playing/"]').forEach(function (link) {
+    (doc || documentoVisivel()).querySelectorAll('a[href*="/playing/"]').forEach(function (link) {
       if (player.contains(link)) return;
       const ehAtual = !!atual && idDoLink(link) === atual.id;
       link.classList.toggle('tocando-agora', ehAtual);
@@ -167,14 +177,18 @@
     });
   }
 
-  document.addEventListener('click', function (e) {
+  function cliqueNaPagina(e) {
     if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
 
     const link = e.target.closest && e.target.closest('a[href]');
-    if (!link || player.contains(link)) return; // os links do player abrem a tela normalmente
+    if (!link) return;
 
-    const id = idDoLink(link);
-    if (!id) return;
+    // links do player e links comuns abrem a tela; os de música tocam aqui mesmo
+    const id = player.contains(link) ? 0 : idDoLink(link);
+    if (!id) {
+      mandarProQuadro(link);
+      return;
+    }
     e.preventDefault();
 
     const params = new URLSearchParams(link.search);
@@ -188,7 +202,8 @@
       return;
     }
     carregarFila(id, origem, oid, true).then(function () { seguirNaTela(faixa()); });
-  });
+  }
+  document.addEventListener('click', cliqueNaPagina);
 
   // ===== Coração =====
   function mostrarCurtida(curtida) {
@@ -314,12 +329,92 @@
     return estado.repetir === 'all' || !automatico ? 0 : -1;
   }
 
+  // ===== Quadro: troca de tela sem recarregar o player =====
+  const NOME_QUADRO = 'mh-quadro';
+  let quadro = null;        // iframe que mostra as outras telas enquanto a música toca
+  let urlOriginal = '';
+
+  // a janela/documento que o usuário está vendo
+  const janelaVisivel = () => (quadro && quadro.contentWindow) || window;
+  const documentoVisivel = () => janelaVisivel().document;
+
+  function abrirQuadro() {
+    if (quadro) return;
+    urlOriginal = window.location.pathname + window.location.search;
+    quadro = document.createElement('iframe');
+    quadro.id = NOME_QUADRO;
+    quadro.name = NOME_QUADRO;
+    quadro.title = 'MusicHub';
+    quadro.hidden = true; // aparece quando a primeira tela terminar de carregar
+    document.body.appendChild(quadro);
+
+    let primeira = true;
+    quadro.addEventListener('load', function () {
+      let destino;
+      try {
+        destino = quadro.contentWindow.location;
+        if (destino.href === 'about:blank') return;
+      } catch (e) { return; }
+
+      // telas sem player (login, por exemplo) abrem na janela inteira
+      if (!quadro.contentDocument.getElementById('player')) {
+        window.location.href = destino.href;
+        return;
+      }
+
+      const url = destino.pathname + destino.search;
+      document.body.appendChild(player); // fica por cima do quadro
+      document.body.classList.add('com-quadro');
+      quadro.hidden = false;
+      document.title = quadro.contentDocument.title;
+      if (primeira) window.history.pushState(null, '', url);
+      else window.history.replaceState(null, '', url);
+      primeira = false;
+    });
+  }
+
+  function fecharQuadro() {
+    if (!quadro) return;
+    quadro.remove();
+    quadro = null;
+    document.body.classList.remove('com-quadro');
+  }
+
+  // botão "voltar" até a tela onde o quadro começou
+  window.addEventListener('popstate', function () {
+    if (quadro && window.location.pathname + window.location.search === urlOriginal) fecharQuadro();
+  });
+
+  function navegar(url) {
+    if (quadro) quadro.contentWindow.location.href = url;
+    else if (estado.tocando) { abrirQuadro(); quadro.src = url; }
+    else window.location.href = url;
+  }
+
+  // com música tocando, links e formulários passam a abrir no quadro
+  function mandarProQuadro(link) {
+    if (!quadro && !estado.tocando) return;
+    if (link.target && link.target !== '_self') return;
+    if (link.origin !== window.location.origin || link.hasAttribute('download')) return;
+    if (link.pathname === window.location.pathname && link.hash) return;
+    abrirQuadro();
+    link.target = NOME_QUADRO;
+  }
+
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (e.defaultPrevented || (!quadro && !estado.tocando)) return;
+    if (form.target && form.target !== '_self') return;
+    abrirQuadro();
+    form.target = NOME_QUADRO;
+  });
+
   // se estiver na tela da música, ela acompanha a faixa que passou a tocar
   function seguirNaTela(f) {
-    const pagina = document.querySelector('main.musica[data-id-musica]');
+    const pagina = documentoVisivel().querySelector('main.musica[data-id-musica]');
     if (pagina && f && Number(pagina.dataset.idMusica) !== f.id) {
       salvar();
-      window.location.href = RAIZ + '/playing/' + f.id;
+      navegar(RAIZ + '/playing/' + f.id);
     }
   }
 
@@ -471,7 +566,7 @@
     salvar();
   });
 
-  document.addEventListener('keydown', function (e) {
+  function teclaNaPagina(e) {
     // barra de espaço pausa/toca, menos quando está digitando
     const alvo = e.target;
     const digitando = alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.tagName === 'SELECT' || alvo.isContentEditable);
@@ -479,7 +574,8 @@
       e.preventDefault();
       alternar();
     }
-  });
+  }
+  document.addEventListener('keydown', teclaNaPagina);
 
   if ('mediaSession' in navigator) {
     navigator.mediaSession.setActionHandler('play', alternar);
@@ -517,14 +613,15 @@
   }
 
   // A tela /playing/{id} começa a tocar a música dela
-  function iniciarPelaPagina() {
-    const pagina = document.querySelector('main.musica[data-id-musica]');
+  function iniciarPelaPagina(janela) {
+    janela = janela || window;
+    const pagina = janela.document.querySelector('main.musica[data-id-musica]');
     if (!pagina) return;
 
     const id = Number(pagina.dataset.idMusica);
     if (!id) return;
 
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(janela.location.search);
     const origem = params.get('origem') || '';
     const oid = params.get('oid') || '';
 
@@ -536,6 +633,16 @@
     }
     carregarFila(id, origem, oid, true);
   }
+
+  // o que as telas abertas no quadro podem pedir ao player
+  window.mhPlayer = {
+    clique: cliqueNaPagina,
+    tecla: teclaNaPagina,
+    paginaAberta: function (janela) {
+      marcarNaPagina(janela.document);
+      iniciarPelaPagina(janela);
+    }
+  };
 
   // ===== Início =====
   mostrarModos();

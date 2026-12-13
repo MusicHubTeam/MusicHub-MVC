@@ -238,3 +238,40 @@ body::after {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ===== Fileira que anda para os lados (artistas) ===== */
+.secao__botoes { display: flex; align-items: center; gap: 10px; }
+
+.seta {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgba(255, 255, 255, .25);
+    border-radius: 50%;
+    background: var(--glass-bg);
+    color: #fff;
+    cursor: pointer;
+}
+.seta:hover:not(:disabled) { background: #fff; color: #000; }
+.seta:disabled { opacity: .35; cursor: default; }
+
+.carrossel {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 80px) / 5); /* 5 por vez, como na grade */
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding: 12px;   /* folga para o zoom e a sombra não serem cortados */
+    margin: -12px;
+    scroll-padding: 0 12px;
+}
+.carrossel::-webkit-scrollbar { display: none; }
+.carrossel > * { scroll-snap-align: start; }
+
+@media (max-width: 768px) {
+    .carrossel { grid-auto-columns: calc((100% - 20px) / 2); }
+}

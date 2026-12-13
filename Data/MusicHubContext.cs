@@ -44,6 +44,8 @@ public partial class MusicHubContext : DbContext
 
     public virtual DbSet<PlaylistMusica> PlaylistMusica { get; set; }
 
+    public virtual DbSet<PlaylistSalva> PlaylistSalva { get; set; }
+
     public virtual DbSet<Status> Status { get; set; }
 
     public virtual DbSet<Usuario> Usuario { get; set; }
@@ -298,9 +300,9 @@ public partial class MusicHubContext : DbContext
         {
             entity.HasKey(e => e.IdOuvinte).HasName("PK__Ouvinte__FD677C5E28A324ED");
 
-            entity.HasIndex(e => e.Celular, "UQ__Ouvinte__0E9B6C3BE43ED888").IsUnique();
+            entity.HasIndex(e => e.Celular, "UQ_Ouvinte_Celular").IsUnique().HasFilter("[Celular] IS NOT NULL");
 
-            entity.HasIndex(e => e.CodVerifEmail, "UQ__Ouvinte__7584A7F0FF580FEF").IsUnique();
+            entity.HasIndex(e => e.CodVerifEmail, "UQ_Ouvinte_CodVerifEmail").IsUnique().HasFilter("[CodVerifEmail] IS NOT NULL");
 
             entity.Property(e => e.IdOuvinte).ValueGeneratedNever();
             entity.Property(e => e.Celular)
@@ -356,6 +358,23 @@ public partial class MusicHubContext : DbContext
                 .HasForeignKey(d => d.IdOuvinte)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Playlist_Ouvinte");
+        });
+
+        modelBuilder.Entity<PlaylistSalva>(entity =>
+        {
+            entity.HasKey(e => new { e.IdPlaylist, e.IdOuvinte });
+            entity.ToTable("Playlist_Salva");
+            entity.Property(e => e.SalvaEm)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.HasOne<Playlist>().WithMany()
+                .HasForeignKey(e => e.IdPlaylist)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PlaylistSalva_Playlist");
+            entity.HasOne<Ouvinte>().WithMany()
+                .HasForeignKey(e => e.IdOuvinte)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_PlaylistSalva_Ouvinte");
         });
 
         modelBuilder.Entity<PlaylistMusica>(entity =>

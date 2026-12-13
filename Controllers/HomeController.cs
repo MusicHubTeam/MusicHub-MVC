@@ -78,24 +78,16 @@ public class HomeController : Controller
                 Subtitulo = "Artista",
                 Url = "/Artista/Perfil/" + a.IdArtista
             })
-            .Take(10)
+            .Take(30)
             .ToListAsync();
 
+        // as suas e as que você salvou
+        var idsSalvas = _context.PlaylistSalva.Where(s => s.IdOuvinte == idUsuario).Select(s => s.IdPlaylist);
         var playlists = await _context.Playlist
-            .Where(p => p.IdOuvinte == idUsuario && !p.Excluido)
-            .OrderByDescending(p => p.DataCriacao)
-            .Select(p => new CardViewModel
-            {
-                Id = p.IdPlaylist,
-                Titulo = p.Titulo,
-                // sem capa própria, usa a capa da primeira música
-                CapaUrl = p.CaminhoImagemCapa ?? p.PlaylistMusica
-                    .OrderBy(pm => pm.OrdemFaixa)
-                    .Select(pm => pm.IdMusicaNavigation.CapaUrl)
-                    .FirstOrDefault(),
-                Subtitulo = ColecaoHelper.RotuloMusicas(p.PlaylistMusica.Count(pm => !pm.IdMusicaNavigation.Excluido)),
-                Url = "/Playlist/Detalhes/" + p.IdPlaylist
-            })
+            .Where(p => !p.Excluido && (p.IdOuvinte == idUsuario || (p.Publica && idsSalvas.Contains(p.IdPlaylist))))
+            .OrderByDescending(p => p.IdOuvinte == idUsuario)
+            .ThenByDescending(p => p.DataCriacao)
+            .ParaCartoes(idUsuario)
             .Take(5)
             .ToListAsync();
 
